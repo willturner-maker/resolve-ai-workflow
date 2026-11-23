@@ -389,6 +389,14 @@ the same day it shipped.
 - `No current timeline` on a fresh project → create via `media_pool.create_timeline`.
 - MCP behaves like the old version after an update → the running process predates
   the sync; `/mcp` → reconnect **both** servers; proof is the tool count, not the version string.
+- An empty reply (`content: null`, or `""`) from a small `max_tokens` request is usually the
+  **thinking budget crowding out the visible side**, not a broken engine: reasoning tokens count
+  inside `completion_tokens`. Measured 2026-11-22 on the pinned stack: `max_tokens=16` →
+  `completion_tokens=16` with `reasoning_tokens=16` and `content=null`; the same prompt at
+  `max_tokens=200` → `READY.` with 23 reasoning tokens. So correctness-sensitive requests need
+  room (≥256 in practice) or thinking off for that request — and the opposite applies to bench
+  stages that deliberately send 8-token completions: they measure prompt-side accounting only,
+  never the answer.
 - Engine not answering → `tail -f ~/Library/Logs/splash/splash.err.log`; first run downloads the model.
 - Port 8000 busy → the launcher kills prior instances by pidfile/name; `stop.sh` first.
 - Resolve free edition → Workspace ▸ Scripts ▸ `resolve_bridge`; the community server auto-uses it on 21.0.x.
