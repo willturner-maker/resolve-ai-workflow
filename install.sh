@@ -47,7 +47,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --vision) VISION=1; shift ;;
     --lsp)    LSP=1; shift ;;
-    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
+    -h|--help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     *) die "unknown option: $1 (see: bash install.sh --help)" ;;
   esac
 done
@@ -76,9 +76,13 @@ if command -v opencode >/dev/null 2>&1; then
 else
   curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai || die "OpenCode install failed"
   export PATH="$HOME/.local/bin:$PATH"
+  # shellcheck disable=SC2016  # single quotes are intentional: $HOME must stay literal in .zprofile
   grep -q '\.local/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
-  command -v opencode >/dev/null 2>&1 && ok "OpenCode $(opencode --version 2>/dev/null)" || \
+  if command -v opencode >/dev/null 2>&1; then
+    ok "OpenCode $(opencode --version 2>/dev/null)"
+  else
     die "opencode still not on PATH — open a new terminal and re-run"
+  fi
 fi
 
 # ── 3. Media + support tools ───────────────────────────────────────────────
@@ -178,6 +182,7 @@ mkdir -p "$HOME/bin"
 cp "$REPO_DIR/start.sh" "$HOME/bin/start.sh"
 cp "$REPO_DIR/stop.sh"  "$HOME/bin/stop.sh"
 chmod +x "$HOME/bin/start.sh" "$HOME/bin/stop.sh"
+# shellcheck disable=SC2016  # single quotes are intentional: $HOME must stay literal in .zprofile
 grep -q 'HOME/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zprofile
 ok "Launcher installed (start.sh / stop.sh in ~/bin)"
 
@@ -220,11 +225,15 @@ echo
 echo "============================================================"
 echo "  Verification"
 echo "============================================================"
-printf "  splash  : "; command -v splash >/dev/null && ok "$(splash --version 2>/dev/null)" || warn missing
-printf "  opencode: "; command -v opencode >/dev/null && ok "$(opencode --version 2>/dev/null)" || warn missing
-printf "  ffmpeg  : "; command -v ffmpeg >/dev/null && ok present || warn missing
+printf "  splash  : "
+if command -v splash >/dev/null; then ok "$(splash --version 2>/dev/null)"; else warn "missing"; fi
+printf "  opencode: "
+if command -v opencode >/dev/null; then ok "$(opencode --version 2>/dev/null)"; else warn "missing"; fi
+printf "  ffmpeg  : "
+if command -v ffmpeg >/dev/null; then ok present; else warn "missing"; fi
 if [[ "$LSP" == 1 ]]; then
-  printf "  lsp     : "; [[ -d "$HOME/tools/opencode-v2-lsp-support" ]] && ok "plugin cloned" || warn missing
+  printf "  lsp     : "
+  if [[ -d "$HOME/tools/opencode-v2-lsp-support" ]]; then ok "plugin cloned"; else warn "missing"; fi
 fi
 if [[ "$VISION" == 1 ]]; then
   printf "  vision  : "

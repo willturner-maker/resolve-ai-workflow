@@ -100,8 +100,9 @@ case "$REASONING_EFFORT" in
   *) error "invalid effort '$REASONING_EFFORT' — use low, medium, high or xhigh" ;;
 esac
 
-[[ "$QUEUE_SIZE" =~ ^[0-9]+$ ]] && (( QUEUE_SIZE >= 1 )) \
-  || error "invalid QUEUE_SIZE '$QUEUE_SIZE' — must be a positive integer (splash default 32)"
+if ! [[ "$QUEUE_SIZE" =~ ^[0-9]+$ ]] || (( QUEUE_SIZE < 1 )); then
+  error "invalid QUEUE_SIZE '$QUEUE_SIZE' — must be a positive integer (splash default 32)"
+fi
 
 kill_pidfile() {
   local pidfile="$1" label="${2:-process}"
@@ -156,7 +157,7 @@ echo "$SPLASH_PID" > "$SPLASH_PID_FILE"
 
 info "Waiting for Splash to become ready (first model load downloads tens of GB)..."
 READY=no
-for i in {1..90}; do
+for _ in {1..90}; do
   if curl -sf "http://127.0.0.1:${SPLASH_PORT}/status" >/dev/null 2>&1; then
     info "Splash is ready (pid $SPLASH_PID)"; READY=yes; break
   fi
@@ -182,11 +183,16 @@ else
   DASH_ARGS=(--host 127.0.0.1 --port "$DASH_PORT" --engine-port "$SPLASH_PORT" --no-engine-key)
   nohup python3 dash.py "${DASH_ARGS[@]}" > "${HOME}/splash-dashboard.log" 2>&1 &
 fi
-DASH_PID=$!
+DASH_PID=$!   # via start-dash.sh this is the WRAPPER's pid; stop.sh backstops with a name sweep
 echo "$DASH_PID" > "$DASH_PID_FILE"
 sleep 2
-kill -0 "$DASH_PID" 2>/dev/null && info "Dashboard → http://127.0.0.1:${DASH_PORT}" \
-  || warn "Dashboard may have failed — see ~/splash-dashboard.log"
+DASH_UP=no
+if kill -0 "$DASH_PID" 2>/dev/null; then
+  info "Dashboard → http://127.0.0.1:${DASH_PORT}"
+  DASH_UP=yes
+else
+  warn "Dashboard may have failed — see ~/splash-dashboard.log"
+fi
 
 # ── 2b. Metrics + Grafana (brew services; optional) ─────────────────
 # Idempotent: running services are left alone, missing installs are skipped with
@@ -211,12 +217,16 @@ if [[ $OPEN_METRICS -eq 1 ]] && command -v brew >/dev/null 2>&1; then
     fi
   done
   sleep 2
-  curl -sf http://127.0.0.1:3000/api/health >/dev/null 2>&1 \
-    && info "Grafana → http://127.0.0.1:3000/d/splash-overview   (Prometheus → http://127.0.0.1:9090)" \
-    || warn "Grafana not answering on :3000 yet — first start can take ~10 s."
+  if curl -sf http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
+    info "Grafana → http://127.0.0.1:3000/d/splash-overview   (Prometheus → http://127.0.0.1:9090)"
+  else
+    warn "Grafana not answering on :3000 yet — first start can take ~10 s."
+  fi
 fi
 
-open "http://127.0.0.1:${DASH_PORT}" 2>/dev/null || true
+if [[ $DASH_UP == yes ]]; then
+  open "http://127.0.0.1:${DASH_PORT}" 2>/dev/null || true
+fi
 
 # ── 3. MacMon TUI in a second Terminal window ──────────────────────
 if [[ $OPEN_MACMON -eq 1 ]] && command -v macmon >/dev/null 2>&1 && ! pgrep -x macmon >/dev/null 2>&1; then

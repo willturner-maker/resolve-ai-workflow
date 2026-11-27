@@ -19,7 +19,7 @@ for pf in "$SPLASH_PID_FILE" "$SPLASH_PID_FILE_ALT"; do
     pid=$(cat "$pf" 2>/dev/null || true)
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       kill "$pid" 2>/dev/null || true
-      for i in {1..10}; do
+      for _ in {1..10}; do
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.5
       done
@@ -64,8 +64,13 @@ if [[ -f "$DASH_PID_FILE" ]]; then
     warn "Dashboard pid file present but process not running"
   fi
   rm -f "$DASH_PID_FILE"
-elif pkill -f "python3.*dash.py" 2>/dev/null; then
-  info "Dashboard stopped (by process name)"
+fi
+# Unconditional backstop: when the dashboard was launched via start-dash.sh the
+# pid file holds the wrapper's pid, and killing the wrapper can orphan the real
+# dash.py child. Sweep by name as well — no-op when nothing matches. This also
+# covers stale pid files, which the old elif-branch skipped entirely.
+if pkill -f "python3.*dash.py" 2>/dev/null; then
+  info "Dashboard child processes swept (by process name)"
 fi
 
 # ── 2b. Stop the metrics leg (Prometheus + Grafana brew services) ───
