@@ -14,6 +14,7 @@ compare/models
 
 # local tooling (LSP plugin clone + machine-local config)
 .opencode/
+.prismor/
 opencode.json
 .venv/
 pyrightconfig.json
