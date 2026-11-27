@@ -18,6 +18,8 @@
 #   QUEUE_SIZE=64         requests admitted at once, running or waiting; the rest get
 #                         503. Splash default is 32 (measured ceiling 2026-11-19).
 #                         Raise to 96 for a concurrent-load bench day.
+#   DASH_PIN=<sha>        splash-dashboard commit pin (upstream has no tags);
+#                         empty string = track what's on disk.
 # One-off example: MAX_MEMORY=32G MAX_CACHE_DISK=64G ./start.sh
 
 set -euo pipefail
@@ -65,6 +67,10 @@ mkdir -p "$LOG_DIR"
 [[ -L "$LOG_OUT" ]] && rm -f "$LOG_OUT"
 
 DASH_DIR="${HOME}/splash-dashboard"
+# Known-good upstream commit of splash-dashboard. Upstream publishes no tags
+# (verified 2026-11-27), so pin by SHA: b5b82c43 is what the reference host runs.
+# Set DASH_PIN="" to track whatever is on disk; update by bumping the SHA.
+DASH_PIN="${DASH_PIN:-b5b82c43fc1f8f76b471af30e29c3173d613c215}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
@@ -171,6 +177,12 @@ info "Starting Splash dashboard..."
 if [[ ! -d "$DASH_DIR" ]]; then
   info "Cloning splash-dashboard..."
   git clone https://github.com/rickhuizinga/splash-dashboard.git "$DASH_DIR"
+fi
+if [[ -n "$DASH_PIN" ]]; then
+  # Detached checkout of the pinned SHA — keeps an upstream HEAD change from
+  # silently altering the dash.py flags this script depends on.
+  git -C "$DASH_DIR" checkout --quiet --detach "$DASH_PIN" 2>/dev/null \
+    || warn "dashboard pin checkout '$DASH_PIN' failed (offline or dirty tree?) — continuing with what's on disk"
 fi
 kill_pidfile "$DASH_PID_FILE" "dashboard"
 pkill -f "python3.*dash.py" 2>/dev/null || true
