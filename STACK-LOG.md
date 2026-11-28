@@ -331,3 +331,39 @@ inference. Per component:
 **Same day, repo change:** the dated stack history moved out of `README.md` into this file
 (`STACK-LOG.md`); the README keeps the "Verified stack" section as a live-pins snapshot
 plus a pointer. Content was moved verbatim — nothing above was rewritten in the move.
+
+## 2026-11-28 — Splash 1.7.4, Resolve MCP v5.7.3, Blender MCP 2.3.4; `start.sh --headless`
+
+- **Splash 1.7.3 → 1.7.4** (`brew upgrade splash`, binary path confirms 1.7.4): the release is
+  cache/memory + decode work (sliding-window KV release on SWA models, 57-85% fewer SSD cache
+  writes at equal-or-better hit rates, persistent-cache crash recovery, faster long-prompt
+  prefill). Pinned argv untouched — no `--kv-window-trim` in `start.sh` (the upgrade note's
+  removal step is a no-op here). Post-restart health: schema 8, ready, 262,144 ctx, normal
+  memory pressure; **bench consequence: the next benchmark wave on this engine is a 1.7.4
+  epoch** — pre-registered Tier-1 transition probes decide comparability before any claim.
+- **start.sh `--headless` flag** (e156ef9): engine+metrics only, skips dashboard/macmon and the
+  final `exec opencode`. Found the hard way by the cross-model chain: `exec opencode` never
+  returns when stdin isn't a TTY, wedging any script that calls start.sh (this is what broke
+  chain2's engine swap and opened the dashboard twice). Required flag for scripted model swaps;
+  chains that use it must relaunch the dashboard themselves after restore (stop.sh takes it down).
+- **davinci-resolve-mcp v5.7.1 → v5.7.3** (`git checkout`; root `package.json` delta is the
+  version bump only, `resolve-advanced/package.json` untouched — no npm step). Delta: 5.7.2 =
+  panel Host/Origin loopback-validation hardening (control-panel auth tests +67 lines) —
+  security, not measurement; 5.7.3 = deliverable-QC Windows render-path filename fix (PR #404).
+  **Nothing in the F1/F2/T8 measurement surface.** Verification on 5.7.3: instrument_replay_test
+  ALL PASS + grader_selftest 69/69; old stdio servers killed so OpenCode respawns 5.7.3 on the
+  next MCP call (Resolve itself untouched — killed only `src/server.py` + the advanced bridge).
+  #389-refusal + trap re-arm deferred to next-wave pre-dispatch per the standing rule.
+- **mcp-for-blender 2.3.3 → 2.3.4**: pin bumped in `~/.config/opencode/opencode.json`;
+  `uvx mcp-for-blender@2.3.4 update` reports both addon copies (Blender 5.2/5.3) already
+  protocol-current. Release carries addon socket-server survival fixes (#429/#437) — the
+  "socket dies under bad scripts" class we hit early in the Blender work.
+- **Checked current, no update needed**: Prismor **1.80.11**, `@opencode/cli` **2.4.2**,
+  `@brave/brave-search-mcp-server` **2.2.0**, opencv(+contrib) **5.1.0.95** (vision-venv
+  standing check), macmon 0.12.1.
+- **Upstream issue status** (authored by willturner-maker): Prismor #1034 closed+adopted;
+  Resolve-MCP #389 closed (5.7.1), #367-382 all closed upstream earlier. **Still open**:
+  opencode #65932 — no maintainer reply since our 11-27 census comment (70 sessions, zero
+  hits on completed names; our waves' "pool dead" sessions remain model-side spirals);
+  gorilla #1400 (BFCL board submission) unresponded; harbor #2922-2926 moot while the
+  Terminal-Bench track is retired.
