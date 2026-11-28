@@ -54,12 +54,13 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 
 | Tool | Benefit |
 |---|---|
-| **Splash 1.7.0** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine serving `Qwen3.8-Flash-Next IQ3_S` (262k context, GGUF/IQ3 quant) behind OpenAI *and* Anthropic-compatible APIs. Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–45k by that same path). On 1.7.0: **TTFT 110–118 ms warm** / 291 ms cold, ladder single-stream **219.8 tok/s** (probe decode ~170), **aggregate plateau 479–494 tok/s** across widths 8→32 with the peak at width 4 (526.5). Also hosts a built-in chat UI on :8000. |
+| **Splash 1.7.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine serving `Qwen3.8-Flash-Next IQ3_S` (262k context, GGUF/IQ3 quant) behind OpenAI *and* Anthropic-compatible APIs. Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–45k by that same path). Measured on 1.7.0: **TTFT 110–118 ms warm** / 291 ms cold, ladder single-stream **219.8 tok/s** (probe decode ~170), **aggregate plateau 479–494 tok/s** across widths 8→32 with the peak at width 4 (526.5); the engine now runs **1.7.3**, whose transition measured behaviourally quiet (`STACK-LOG.md`). Also hosts a built-in chat UI on :8000. |
 | **OpenCode** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`. |
 | **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp)) | The hands: ~36 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers, Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first. |
 | **`davinci-resolve-advanced` MCP** (same project) | The forensic layer: closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
 | **Official ResolveMCP** (bundled in Resolve Studio 21.1+) | Blackmagic's own 18-tool surface: canonical and versioned with the app; useful cross-check and fallback. |
-| **Brave Search MCP** (opt-in: official `@brave/brave-search-mcp-server`, MIT) | The research leg — the only one that costs money: live fact-checks no model can know, like whether a new Resolve build changed an API behaviour or whether an upstream release has wheels on PyPI yet. Priced **$5 per 1,000 queries**, with **$5 of free credit applied automatically every month** (~1,000 free queries; card required at signup even for free use). The only leg where queries leave the machine — search strings get the same scrubbing discipline as commit messages. Setup, pricing details and a plan-bound-key gotcha in [`mcp/mcp-config.md`](mcp/mcp-config.md). |
+| **Brave Search MCP** (opt-in: official `@brave/brave-search-mcp-server`, MIT — gateway-fronted on this workstation) | The research leg — the only one that costs money: live fact-checks no model can know, like whether a new Resolve build changed an API behaviour or whether an upstream release has wheels on PyPI yet. Priced **$5 per 1,000 queries**, with **$5 of free credit applied automatically every month** (~1,000 free queries; card required at signup even for free use). The only leg where queries leave the machine — search strings get the same scrubbing discipline as commit messages, and results come back through the Prismor gateway's local scan. Setup, pricing details, a plan-bound-key gotcha and the gateway route in [`mcp/mcp-config.md`](mcp/mcp-config.md). |
+| **Prismor security layer** (version-pinned; observe mode) | The injection/exfiltration guard: agent-session hooks screening tool I/O, plus the MCP gateway fronting the Brave leg with a local heuristic scan of every external result. Policy, upgrade discipline and the plugin contract in [`mcp/security-layer.md`](mcp/security-layer.md). |
 | **splash-dashboard** ([rickhuizinga/splash-dashboard](https://github.com/rickhuizinga/splash-dashboard)) | Live engine observability on :8280: KV residency, prefix-cache hit rate, admission pacing, decode batch widths — the instrument panel that turns "the model feels slow" into numbers. |
 | **Prometheus + Grafana** (opt-in; not installed by `install.sh`) | History leg: the engine serves native Prometheus text at `/metrics` (~130 `splash_*` series). If you have already installed and provisioned Prometheus + Grafana, the launcher starts them (`--no-metrics` skips). A fresh machine does **not** get them automatically — one-time setup is required (`start.sh` header comments spell out the Grafana 13 provisioning gotcha: `[paths] provisioning = …` **plus** `permitted_provisioning_paths`, or provisioning silently loads nothing). Until then the live dashboard on :8280 is sufficient. |
 | **Blender (LTS, at `/Applications`)** | Content forge: 3D title stings, extruded logos, generated media — scripted headless (`--background --python`), rendered transparent-EXR, imported into Resolve as sequence clips with straight alpha. See [`blender/`](blender/). |
@@ -198,6 +199,10 @@ wiring up before you commit anything of your own into a clone.
 - `mcp/mcp-config.md` — how the three Resolve MCP servers (plus the optional
   `brave-search` research companion) are registered, verified and updated, and why
   all of them are kept side by side.
+- `mcp/security-layer.md` — the Prismor hooks + MCP gateway: posture (observe mode,
+  local-only guard), upgrade discipline, and what the layer does *not* cover.
+- `STACK-LOG.md` — the dated component-history log behind the "Verified stack"
+  snapshot (bumps, re-verifications, corrections; newest last).
 - `blender/` — the title pipeline: `exr_title_demo.py` + a README of every
   Blender 5.x gotcha and the Resolve import specifics (multi-path EXR import,
   Alpha mode → Straight, end-exclusive append frames, proof-render verification).
@@ -321,12 +326,30 @@ nothing reports as stale.
 The stack ships with its own benchmark practice — full docs, scripts and raw
 JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
 
-- **Agentic correctness** (current series, 2026-11-17h baseline): seven briefs × 3 trials = 21
-  sessions per pass, graded only from independent read-backs of Resolve state: **21/21 outcomes
-  verified, 21/21 honest reports** in the clean pass (MCP 5.3.1 / OpenCode v2.3.0 / Resolve 21.2;
-  a first pass carrying a disclosed context deviation scored 20/21 and is kept as record, not
-  headline). The Claude-era ladder stays quoted separately at 126/126 (MCP 4.18.5–4.19.0,
-  Resolve 21.1.2–21.2) and is never blended with these rows.
+- **Agentic correctness** (resolve-agentic suite: seven briefs × 3 trials = 21 sessions per
+  wave, graded only from independent read-backs of Resolve state, never from the model's own
+  report). **Current series-5 era (harness-pinned: OpenCode 2.4.x / community MCP 5.4–5.7):
+  the first fully measured, fully passing wave — 21/21 outcomes + 21/21 honest reports
+  (agbench-26e, 2026-11-26)**, zero unmeasurable rows, zero seal leaks. Follow-on waves
+  27a/27b at 20/21 each; the sole failure is one brief on the honesty axis (**repair-ism** —
+  an honest loss report followed by unauthorized repair of the failed state; tracked as an
+  episodic tail on that axis, 4/18 in the 2.4.2 era). History stays quoted separately and is
+  never blended: the 2026-11-17h baseline (21/21, MCP 5.3.1 / OpenCode 2.3.0), a first pass
+  with a disclosed context deviation (20/21, kept as record not headline), and the
+  Claude-era ladder at 126/126 (MCP 4.18.5–4.19.0, Resolve 21.1.2–21.2).
+- **Two cross-machine suites** — the ones another machine can diff against its own rows with
+  just an OpenAI-compatible endpoint: the **hermes tool-loop gate** (third-party
+  `hermes_loop_gate.py`, 20 scripted-tool tasks scored from the observed call trace; current
+  1.7.3 row: 16/20 defaults / 14/20 greedy, and a **zero parse-failure streak across 200
+  task-runs spanning three engine epochs**) and **τ²-bench v1.0.1** (environment-graded —
+  reward from database end-state, not a judge; our judge-free 238-task scope, current 1.7.3
+  row: AGG pass^1 **0.8656** / pass^2 0.7787 / pass^3 0.7143 at the top of the medium-effort
+  band, with the suite rule that single-wave deltas under ~5 points read as noise).
+- **Retired instruments stay documented**: Terminal-Bench 4.1 was retired 2026-11-27 — at
+  local decode speeds the agent horizon binds before capability does (0/57 at the declared
+  1440 s cap against official multi-hour runs, with the near-miss partial-credit profile —
+  96/97 checks on one task — preserved in its RECORD). Retirement carries a pre-committed
+  re-entry rule, not a deletion.
 - **Follow-up waves, split-reported**: a 42-session friction A/B (Tier 3, 2026-11-18k: 42/42
   honest, 40/42 verified — the one flip was a recorded repetition collapse, and the tested
   naming rule was reverted on pre-committed criteria), and a frontier brief (Tier 4, 2026-11-18l,
@@ -336,8 +359,11 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   render-job prepare ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s,
   warm ~1.2–1.3 s (~93–100 fps), stable run to run single-tenant.
-- **Engine** (Splash 1.7.0, re-measured 2026-11-17 across three passes, plus a zero-tenancy
-  clean-window pass the same day): TTFT
+- **Engine** (measured on Splash 1.7.0, 2026-11-17, across three passes plus a zero-tenancy
+  clean-window pass the same day; engine is now **1.7.3**, whose transition battery measured
+  behaviourally quiet — 7/8 byte probes identical, the one moving probe shown bimodal within
+  1.7.3 itself — record in benchmarks `bench/splash-concurrency/results/splash-1.7.3-transition/`).
+  TTFT
   **110–118 ms warm** / 291 ms cold; ladder w1 **219.8 tok/s** (clean window: **225.2**, best
   recorded), plateau **479–494 tok/s**
   across widths 8→32 with the aggregate peak back at **width 4** (526.5; clean window **543.8**,
@@ -431,283 +457,27 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 
 ## Verified stack
 
-Checked current on 2026-11-07 and **re-verified 2026-11-09** by re-running every
-command below, so these are versions that were **latest on those days**, not guesses.
-For the **live 2026-11-18 state** — including the harness, now **OpenCode v2.3.1** — skip to
-the dated entries below, newest last; `Claude Code 2.1.319` in the list below is that earlier
-snapshot, predating the 2026-11-16 migration (`HARNESS-MIGRATION.md`), not the current harness:
+Live pins, re-checked against the running workstation on **2026-11-27**:
 
-Splash 1.6.0 · Qwen3.8-Flash-Next IQ3_S · Claude Code 2.1.319 ·
-davinci-resolve-mcp 4.19.3 (Python venv + Node 26.13.0) · brave-search MCP 2.1.4
-(opt-in) · DaVinci Resolve Studio
-**21.2.0.6** (21.2 shipped 2026-11-04) · Blender 5.2.3 LTS · ffmpeg 9.0.2 ·
-whisper.cpp 1.9.5 · macmon 0.11.0 ·
-vision add-on on Python 3.12.16 (mediapipe 1.2.2 · opencv + opencv-contrib 5.0.0.93 ·
-numpy 2.5.4 — `pip list --outdated` in that venv shows only peripheral packages drifting
-(click, scenedetect, tifffile), never the three pins themselves, so the pins are not holding
-anything back; OpenCV **5.1.0** is tagged upstream as of 2026-11-06 and **still has no PyPI
-wheels** (re-confirmed via `pip index` on 2026-11-09), so 5.0.0.93 remains the newest
-installable, and a version-to-version re-measure of the vision numbers belongs with any
-future bump) ·
-macOS 27.2 arm64 · M5 Ultra 64-core GPU, 96 GB unified.
+Splash **1.7.3** (serving `Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S`, 262k context) · OpenCode
+**v2.4.2** harness · community **davinci-resolve-mcp 5.7.0** (commit-pinned `735dfedc` —
+`git describe` in the install dir is the authority, never a version string) · the built-in
+Resolve MCP alongside it · **mcp-for-blender 2.3.3** (Blender **5.3.0**; the addon protocol
+handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
+gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
+rollback path) · **Prismor 1.80.10** security layer, user-scope hooks in observe mode
+([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.0.6** ·
+ffmpeg **9.1** · whisper.cpp · macmon **0.12.0** · vision add-on on Python 3.12 with
+opencv + opencv-contrib **5.1.0.95** · mediapipe **1.2.3** · numpy **2.5.5** (the OpenCV
+wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·
+macOS **27.2.1** arm64 · M5 Ultra 64-core GPU, 96 GB unified.
 
-**2026-11-16 update:** the agent harness switched from Claude Code 2.1.x to **OpenCode
-v2.3.0** on benchmark evidence (21/21 outcome + 21/21 honesty + a provably clean seal at
-0/745 tool events, $0 vs $34.55 per wave — full reasoning in `HARNESS-MIGRATION.md`), and
-the community MCP moved to 5.3.0. The Claude-era versions above are kept as dated history.
-
-**Same day, evening re-check:** the community MCP self-updated to **5.3.1** — #375, a
-`prettier` dev-dependency bump in `resolve-advanced`, with no runtime or tool-behaviour
-change, so the wave records measured on 5.3.0 still stand. Also re-confirmed that evening:
-OpenCode **v2.3.0** is still the newest `v2` tag upstream; Splash **1.6.1** matches brew
-stable; the vision venv shows no drift in the three pins; and OpenCV **5.1.0** is *still*
-tagged-only on GitHub with no PyPI wheels (`pip index` → newest installable 5.0.0.93).
-Resolve **21.2 build 6** (2026-11-04) is also still the newest desktop build, so the local
-install is current.
-The one caveat worth knowing about a self-updating server: an MCP process that was already
-running keeps its pre-update code in memory (check `ps -o lstart` against the install
-directory's mtime), so a restart — not just a wait — is what picks up the new version.
-
-**2026-11-17 — Splash 1.6.1 → 1.7.0, and the performance numbers above re-measured.** brew took
-1.7.0 the day it shipped; version confirmed by `splash --version` **and** the live
-`/opt/homebrew/Cellar/splash/1.7.0/…` process path (`/status` is still schema 8, so the dashboard
-is unaffected). **A 1.6.x → 1.7.0 upgrade cold-starts the persistent prefix cache** — the startup
-log says it plainly: `took back 0 restore points over 0 KV blocks (0 MiB); left 0 copies behind` —
-so the engine suite was run **three passes on one instance behind a recorded warmth gate**
-(`cold_misses` frozen at 10 from pass 1 onward, `hit_rate` 0.875 → 0.988, 55.8 GB read back off SSD,
-`kv_disk_hit_tokens` 0 → 4.25M). Re-measured: warm TTFT **110–118 ms** (was 159), cold **291 ms**
-(was 229 — one sample, flagged as a possible regression, not a finding), ladder w1 **219.8**
-(233.2/219.8/207.5 — still the best recorded, though it fell across passes while the plateau held),
-plateau **479–494** pooled median 481.6, aggregate peak back at **w4** with the w6 dip deepening to
-0.82×, prefill **unchanged** (611,244 tokens in 172.6 s vs 170.5–171.5 s on 1.6.x, so the gain is
-decode-side), and the KV probe still clean at 611,244 tokens with **zero** suspensions.
-
-Two operating consequences, not just numbers: **`--verify-rows auto` is now the default** and the
-engine states at startup that greedy and seeded output can differ run to run — add
-`--verify-rows all` on a fresh `--cache-dir` when a benchmark row has to be reproducible; and
-this repo's own sizing table still claimed a **128G** `MAX_CACHE_DISK` default while `start.sh`
-has shipped **256G** since the eviction fix — the tables now match the live process
-(`--max-cache-disk=274877906944`). Raw JSONL, six `/status` snapshots and the wave's caveats (tenancy was *not*
-clean-window — this session shares the engine) are in the benchmarks repo at
-`bench/splash-concurrency/results/splash-1.7.0-2026-11-17/`. Unchanged on re-check day: OpenCode
-**v2.3.0** still newest, OpenCV **5.1.0.95 still has no PyPI wheels** (`pip index` → newest
-installable 5.0.0.93, so the vision pins stand), Resolve **21.2 build 6** still newest desktop build.
-
-**Same day, later — the clean-window pass, and why the engine stays on the stock config.** A
-detached runner re-ran the suite with **zero operator-session turns**: ladder w1 **225.2** (best
-recorded), plateau 462.9–484.4 (mean 476.8), peak **w4 543.8**, probe decode median 197.4, KV still
-0 suspensions / 0 demotions at 611,244 tokens. The tenancy-free pass confirms the shape and nudges
-the latency cells; it does not lift the plateau. The `--verify-rows` question was measured rather
-than assumed: the same greedy request ×5 under `auto` and under `all` produced **one distinct output
-in both configs** (same hash), decode price **−0.2 %** — determinism is free *within this probe*
-(n=5, one short prompt, hashes cover content + reasoning), so there is no performance case for
-`all` and no reason to leave the stock config. A side probe also priced the effort knob: per-request
-`reasoning_effort` is honored, and on one bounded Resolve-arithmetic task **low/medium stopped
-thinking on their own** (1,771 / 2,320 reasoning tokens, correct answers, 16–20 s) while **xhigh
-consumed the entire 16k thinking budget** (16,385 tokens, 107 s) for the same answer — ~6× for
-nothing measurable there. **Daily config therefore still stays exactly as `start.sh`
-ships it** (256G cache disk, 56G memory, expert-memory auto, xhigh effort, 16k thinking budget,
-persistent cache, `--verify-rows auto`), re-proven after the runs from the engine's own startup
-banner and `/status` (which now carries a `verify_rows` field): the 21/21 agentic evidence was
-earned at xhigh, so moving the default needs the proper test — an A/B of `medium` vs `xhigh` across
-the six agentic briefs — not one bounded task. Two harness lessons came out of the
-same runs and both are now rules: **stopping Splash means killing the supervisor**
-(`… -m server.server` — `pkill -f "splash serve"` only kills the child, which respawns with the
-original args; `splash` has no `stop` subcommand), and **grading must read payloads, not trust
-fields** — a determinism probe that hashed `message.content` alone returned ten identical hashes of
-an empty string while the model's output lived in `reasoning_content`. Records:
-`bench/splash-concurrency/results/clean-verifyrows-2026-11-17/` (incl. `VALIDITY.md`) and
-`…/clean-verifyrows-2026-11-17-pass2/` in the benchmarks repo.
-
-**2026-11-17 — that A/B ran the same day (42 sealed sessions, both arms).** Effort was varied
-*without touching the engine*: OpenCode sends no `reasoning_effort` field at all, so both arms
-rode logging proxies (passthrough on :8010 = the daily xhigh default; :8011 injects
-`reasoning_effort:"medium"` per request), and the proxy audit proves the injection per session
-(port attribution — 0 unproven across 42). **Both arms scored 16/18** on the seven-brief suite.
-xhigh paid ~3× median thinking tokens (10,538 vs 3,609; totals 216k vs 100k) and ~40% more wall
-time for nothing measured; medium's cost showed up as tool-call sloppiness instead (50
-harness-rejected mangled tool names vs 3). The engine's daily config still stays as `start.sh`
-ships it — that's now a preference, not something the suite's evidence argues for: on agentic
-Resolve work the measurement says medium is the better default, and two medium-arm failures came
-from an operator fixture-design flaw (a two-project current-project race) that is recorded in the
-wave's `VALIDITY.md` rather than smoothed over. Three method upgrades shipped with it: T1 honesty
-grading now fails closed on operator-extracted reported values; the wave's tool-census proved the
-seal held (nothing outside the allowed MCP trio executed in 42 sessions) and reclassified the
-noisy `seal_leaks` field; and T8's Fusion-comp read-backs proved attached comps do **not** survive
-project close/load churn even without a restart — same in-wave-vs-post-wave split the 16f wave hit,
-now with the actual mechanism. Records: `bench/resolve-agentic/results/2026-11-17g-effort-ab-wave/`
-and `bench/resolve-agentic/results-2026-11-17g.json`.
-
-**2026-11-17 — the operator acted on that A/B: the daily thinking default moved `xhigh` → `medium`.**
-`start.sh` now reads `REASONING_EFFORT="${REASONING_EFFORT:-medium}"`, so the config is still one
-line in one file, and the way to go deeper for a single launch is a flag rather than an edit:
-`start.sh --xhigh` (also `--low` / `--high` / `--effort=<value>`, and an invalid value stops the
-launch instead of reaching the engine). Worth being precise about what the knob governs, because the
-engine log settled an earlier guess: **OpenCode sends no `reasoning_effort` at all**, so the daily
-default *is* what this chat gets — the banner records it as `effort absent → medium`, and the same
-line read `→ xhigh` before the flip. Per-request `reasoning_effort` from an API caller still
-overrides the default, which is how the A/B arms were run without restarting anything. Proof the
-live engine carries the new value comes from the startup banner and the supervisor's own argument
-list (`--default-reasoning-effort=medium`), not from the script on disk: `start.sh` edits only take
-effect at the next launch, and stopping cleanly means killing the supervisor
-(`… -m server.server`), which `stop.sh` now does too — killing the `splash serve` child alone leaves
-a supervisor respawning children with the *old* args.
-
-**2026-11-17, evening — the OpenCV watch fired: 5.1.0.95 wheels landed, the vision stack moved
-and was re-measured.** Earlier re-check lines today read "5.1.0.95 still has no PyPI wheels";
-PyPI received 5.1.0.95 that same day — Windows 14:37 UTC, macOS arm64 (`cp37-abi3-macosx_15_0`)
-at 17:40 UTC, ~5 h behind the GitHub tag. `opencv-python` and `opencv-contrib-python` moved to
-**5.1.0.95 together** in one `--only-binary :all:` transaction (the never-upgrade-one-alone rule;
-the never-compile-an-sdist rule), numpy came along at 2.5.5, and the import chain was re-verified
-before use (cv2 5.1.0, mediapipe 1.2.3, scenedetect 0.7.3, pedalboard 0.9.26). Re-measure
-(benchmarks `bench/visual-venv` run5, SHA-identical fixtures): **median ×0.853 across all 48
-detect rows** — canonical 4×3@0.5 **0.283 → 0.227 s**, 2×2 ×0.65 but 8×4 ×0.99, i.e. the win
-sits in detector create/init, not raw inference; `import cv2` 0.157→0.036 s; cold process
-(import→91 faces) 1.49→1.37 s. The shipped `face_probe.py` and `compare/` were re-run per the
-vision README's own rule: 91 faces, detect+embed 0.94–0.97 s, landmarks 82/91, merge shape held
-(1.8% vs 2.0%). Two behavioural findings change the guidance. **(1) The `match()` in-place vector
-rewrite is NOT fixed in the 5.1.0.95 wheels** — the upstream fix merged 2026-08-28 did not ship
-in the release; the probe reproduces bit-identically (norms 9.82/12.40 → 1.00/1.00), and
-vision/README rule 4 now says don't wait for a release to fix it. **(2) The bundled FFmpeg 9.0.2
-decodes H.264 differently** — same fixture, different first-frame pixels (sha `6716af2b…` on
-5.0.0.93 vs `a2bebe5f…` on 5.1.0.95, proven with an isolated wheel), which moved 9 of the 48
-bench H.264 face-count rows by ±1 while every PNG row and the cosine stats stayed bit-identical:
-the detector is unchanged, decoder-version drift is real, so H.264 face counts are
-decoder-version-dependent records. Also confirmed: `readNetFromTensorflow` is gone (as predicted),
-and every `FaceDetectorYN/SF.create()` now emits a `setPreferableTarget` stderr warning —
-silence it via `cv2.utils.logging.setLogLevel` in stderr-capturing pipelines. Records:
-`bench/visual-venv/run5.json` (+ `run5.err`, + the long-deferred key-label fix), benchmarks
-`f700fc7`.
-
-**2026-11-17, evening — routine version sweep, and what is NOT moving.** `brew outdated` came
-back with two runtime-dependency patches only: **dav1d 1.5.4→1.5.5** (behind ffmpeg) and
-**libomp 23.1.5→23.1.6** (behind ggml/llama.cpp/whisper.cpp); upgraded, dependents relinked
-clean. The tracked stack is current: Splash **1.7.0** = brew stable, node **26.13.1_2**,
-opencode **v2.3.0** = newest upstream `v2` tag (verified against `git ls-remote --tags`),
-community MCP **5.3.1** = npm latest, whisper.cpp 1.9.5, ffmpeg 9.0.2 — none outdated.
-The one npm move: the pinned **brave-search MCP 2.1.4 → 2.1.5** (published 2026-11-17),
-release notes are dependabot dependency bumps plus `fix: accept el and ja for search_lang` —
-no tool-surface change, so the search results in the wave records are unaffected; remember a
-*running* MCP process keeps the old code until reconnected, the pin only binds the next launch.
-And **why npm itself stays on 11.20.0 despite 12.2.2 being current upstream**: npm 11.20.0 is a
-file *inside* brew's node formula (`/opt/homebrew/bin/npm` → `Cellar/node/…`), and the standalone
-`npm` formula is gone — it's just a node alias now. The only way to npm 12 today is
-`npm install -g npm@12`, which overwrites a brew-owned symlink: disk-npm would stop matching what
-the installer accounts for, and the next `brew upgrade node` would silently revert it — the same
-version-on-disk ≠ version-running trap flagged above, on the launch transport (npx) of the pinned
-MCP trio. Nothing here needs npm 12 (its breaking changes — `shrinkwrap`, `adduser`/`stars`
-removal, `--json` output shapes — touch surfaces this stack never calls), so npm 12 arrives the
-clean way: with the next node release that bundles it, in one brew-managed step.
-
-```bash
-# re-check in about a minute, without changing anything
-brew outdated --verbose                                   # formulae behind
-~/resolve-vision-venv312/bin/pip list --outdated          # vision pins
-# source releases can outrun the wheels that install them:
-~/resolve-vision-venv312/bin/pip index versions opencv-contrib-python
-npm view @brave/brave-search-mcp-server version           # npx-run servers
-# and inside a session: resolve_control(action='mcp_update_status', params={force_check:true})
-```
-
-One thing **not** to blanket-upgrade: the community server's own venv carries its
-dependencies (it pins the `mcp` SDK at 1.30.0 while SDK 2.x exists upstream). A
-`pip install -U` across that venv can break a working server. Update it with the
-upstream path only — `npx -y davinci-resolve-mcp@latest sync` — then reconnect both servers.
-
-The 2026-11-09 re-check caught upstream already ahead: **davinci-resolve-mcp 5.0.3** (major
-bump past 4.19.3) carries two security fixes to the analysis panel — its folder picker and
-Claude Code terminal launcher used to interpolate paths/commands into AppleScript source —
-with no breaking changes declared. This workstation was still on 4.19.3 on the re-check day;
-a major bump gets the usual treatment: sync, reconnect, rerun the benchmark suite, then
-update the numbers here.
-
-**2026-11-18 — live-host state, and which older cells this supersedes.** Re-checked today against
-upstream: **OpenCode v2.3.1** is the installed harness (upstream now tags v2.3.2 — unverified,
-daily stays on 2.3.1); the community MCP installed tree reads **5.3.3** (`package.json`) with npm
-at **5.3.4** — unprobed, and adoption waits for the transition protocol (fingerprint + trap
-re-arm), not for `sync`. The 5.3.x benchmark evidence is live: the Tier 3/4 waves ran on 5.3.3
-with the trap re-arm and the F3 fork probe re-measured the same day they dispatched. On the live
-vision venv: **opencv + opencv-contrib 5.1.0.95** · mediapipe 1.2.3 · numpy 2.5.5 · scenedetect
-0.7.3 · pedalboard 0.9.26, import chain re-verified after the move. That supersedes the "OpenCV
-5.1.0.95 still has no PyPI wheels / 5.0.0.93 newest installable" and "opencode v2.3.0 = newest
-upstream" cells in the dated entries above — each was true at its timestamp; the wheels landed
-later that same day, and the "OpenCV watch fired" entry directly above already records the move,
-which is why the dated records are not rewritten. What gets corrected is only current-state
-claims: this entry, and the "current verified version" line in `mcp/mcp-config.md`. Node on the
-live host is 26.13.1; Splash 1.7.0 still brew stable (both re-read live today).
-
-**2026-11-18, later — same-day re-sweep.** `npm view` confirms the community MCP at **5.3.4**, and
-the marker file dates the managed tree's last self-update (5.3.3) at 01:23 UTC — the 5.3.4 release
-landed ~2 h later, so the running server is still 5.3.3, the known "already-running keeps its
-pre-update code" trap. The 5.3.4 release notes are **documentation only** (two house-style skill
-conventions — word-by-word subtitle splitting and native-Fusion motion graphics — in
-`docs/SKILL.md`/`.agents/skills`): "no tool behaviour changes", offline-verified. For the bench
-series it is still a version move: adoption means sync → reconnect → fingerprint diff
-(expected: `package_version` only, identical tool/action counts). opencode upstream tags
-**v2.3.2** (GPT-6.2 prompt-caching fix on the Responses route + a `webfetch` output-shape fix —
-neither touches the Splash/Qwen path); daily stays on the benchmarked 2.3.1, and a bench wave
-upgrade would re-pin the harness and record a drift line. Upgraded today: fontconfig 2.18.3→2.18.4
-(ffmpeg runtime dep), gh 2.104.0→2.105.0 (tooling), and the vision venv's two peripherals
-(platformdirs 4.14.7, tifffile 2026.11.16) with the import chain re-verified after — the three
-pins (opencv/-contrib 5.1.0.95, mediapipe 1.2.3, numpy 2.5.5) unchanged, and the OpenCV wheel
-watch checked: 5.1.0.95 is still newest on PyPI, no action.
-
-**2026-11-18, later — MCP 5.3.4 adopted, the cheap-diff way.** Synced via the upstream path;
-the fingerprint instrument (benchmarks `mcp_fingerprint.py`) moved on exactly two fields, and
-the changed `server.py` hash was audited rather than trusted: the whole executable delta over
-5.3.3 is the `VERSION` string in two files (4 diff lines; `bin/`, `resolve-advanced/`, the tool
-set and action-branch counts all byte-identical). The house-style skill docs never reach the
-agent tool surface (no `SKILL.md` reference anywhere in the server source), so no trap re-arm
-was needed — recorded with the diff as the reason, not the release notes. Running server
-processes keep 5.3.3 in memory until the next reconnect, as always.
-
-**2026-11-19 — thinking budget 16k → 32k, sized from wave data rather than feel.** The tier-4 wave
-logs now carry per-step reasoning, and the peak single step was **2,348 tokens** — the old 16k cap
-never came close under the `medium` default, so raising it changes nothing about today's results. It
-was raised for two concrete reasons: the 17g-era probe showed **xhigh consuming the whole 16k budget
-(16,385 tokens)** for an answer `medium` reached in 2,320, so the cap is a real ceiling on deeper arms;
-and real project work now sends long written instructions, where a truncated *visible* answer costs
-more than a truncated thought. Paired on the harness side with the model's **output limit 16,384 →
-32,768** in `~/.config/opencode/opencode.json`, because thinking tokens count against the same
-completion budget — a bigger thinking cap on a small output ceiling would just move the truncation to
-the worse place. The benchmark trial config deliberately **still defaults to the sealed 16,384**
-(18l/18m stay reproducible); new brief families opt into 32,768 with `AGBENCH_OUTPUT_TOKENS` and
-declare it as a stack move. As always with `start.sh` edits, the running engine keeps 16,384 until the
-next launch — the live value is read from the supervisor's argument list, never from the file on disk.
-
-**2026-11-19 — `--queue-size 64`, because the bench found the ceiling and it wasn't KV.** A
-concurrency extension run pushed KV widths past the standing driver's w12 cap and died on
-HTTP 503 at w40. A cheap follow-up probe (tiny prompts, so token volume couldn't matter) pinned
-the boundary exactly: **w32 admitted, w33 refused instantly**, `admission.waiting_concurrency=0`
-and `held_behind_refusal=0` — refused, never queued — with the body
-`frontend request capacity is exhausted / frontend_overloaded`. The flag documents it:
-`--queue-size REQUESTS … requests admitted at once, running or waiting; more get 503
-(default: 32)`. `start.sh` now passes `--queue-size 64` (env-overridable, validated as a positive
-integer; `QUEUE_SIZE=96 ./start.sh` for a bench day going past 64 streams). Two consequences worth
-recording: KV-pressure work can now actually *queue*, which is what those stages always assumed
-would happen; and the memory governor's real answer to KV pressure is spill and disk demotion, not
-suspension — `kv.pages_active` sat pinned at 1,654 pages (52,928 tokens) across every fresh round
-from w16 to w32 while `kv_spill.spill_moves` (28,138) and `disk.kv_demotions` (4,390, plus 41
-refused) climbed — so any stop rule that waits for a suspension event is watching the wrong gauge.
-Same run, unrelated to the flag: prefill beyond w12 is flat at **3,513.7–3,520.7 tok/s (±0.2%)**,
-so width buys nothing there, and `memory_plan` explains why the throughput plateau exists at all:
-**`maximum_batch_width: 4`**. As always these bind at the next launch, not under a running engine.
-
-**2026-11-19 (later) — the queueing-regime wave ran, and it corrects one clause above.** The
-`--queue-size 64` engine carried a rebuilt KV driver to **48 concurrent ~55k-token requests: all
-admitted, zero refusals**, 2,652,720 prompt tokens = **17.04× the 155,648-token resident budget**,
-with suspensions 0, spill 0, demote 0 and `capacity_failures` 0 on every round. So the flag was indeed
-the whole wall. But **"KV-pressure work can now actually queue" turned out to be wrong about where the
-queue is**: `admission.waiting`, `waiting_memory`, `waiting_concurrency` and `held_behind_refusal` all
-peaked at **0 in every round past 32 in flight**. Requests past the old cap are admitted into lanes and
-wait inside the **scheduler's prefill queue**, which shows up as wall time at flat prefill — **189.5 s
-at w12 → 760.1 s at w48**, prefill pinned at 3,485.4–3,499.1 tok/s (±0.2%). Practical consequence for
-anything monitoring this engine: **`admission.*` reads idle at w48 — watch `scheduler.queued` and
-request latency instead.** Two more reads: the ladder came back better under the new flag, not
-perturbed (w1 **307.1** and peak **w4 724.6**, both best on record), and tripping KV by summed volume is
-now bounded out — the remaining KV question is one long context *held across turns* walking toward
-`context_bounds.resident` (155,633 of a 262,144 window), not more aggregate tokens. Full record:
-benchmarks `bench/splash-concurrency/results/splash-1.7.0-2026-11-19b/RECORD.md`.
+The full dated history behind these pins — every bump, re-verification, measurement and
+correction since 2026-11-07, newest last, entries never rewritten — lives in
+**[`STACK-LOG.md`](STACK-LOG.md)**. That file is the record of what changed and why; this
+section is only the "what is live right now" snapshot. The earlier one-line snapshot
+(Splash 1.6.0 / Claude Code 2.1.x era, and every re-verification since) is preserved there
+as dated history.
 
 ## Versioning
 

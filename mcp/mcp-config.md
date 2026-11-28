@@ -7,7 +7,9 @@ Resolve. Two optional non-Resolve companions sit at the end: `brave-search` —
 the only leg that costs money and leaves the machine — and `mcp-for-blender`,
 which drives the headless graphics leg. A last section covers the **LSP layer**:
 not MCP, but it lives in the same config file and restores V1-style language
-intelligence to OpenCode V2.
+intelligence to OpenCode V2. Around all of it sits a security layer — Prismor
+session hooks plus an MCP gateway fronting the one external leg — documented
+separately in [`security-layer.md`](security-layer.md).
 
 ## 1. `davinci-resolve` — community server (Python)
 
@@ -15,10 +17,15 @@ intelligence to OpenCode V2.
 - Install (one-shot): `npx -y davinci-resolve-mcp@latest setup --clients opencode`
   → managed tree under `~/Library/Application Support/davinci-resolve-mcp`
   (own venv; marker file `.davinci-resolve-mcp-managed.json` holds the version).
-- Current verified version on this workstation: **5.3.4** (synced 2026-11-18 via
-  `npx -y davinci-resolve-mcp@latest sync`; transition evidence + the sealed fingerprint
-  instrument live in the benchmarks repo — the executable delta over 5.3.3 is two `VERSION`
-  strings, verified by full-tree diff, not taken from the release notes). The 4.19.x →
+- Current verified version on this workstation: **5.7.0** (clone tag `735dfedc`, checked out
+  2026-11-27; `git describe` in the install dir is the authority — pin tag *and* commit, never
+  a version string). The path from the previous entry here (5.3.4, synced 2026-11-18) ran
+  through 5.4.3 → 5.5.3 → **5.6.0**, which is a **security release** (GHSA-3rvw-8897-xq63:
+  setup could lower the safe-mode/confirm/log guards, log paths now confined;
+  GHSA-c3m4-m58c-4pc7: report/plan path confinement, clip-id/scene-name file injection
+  refused) → 5.7.0; bump procedure and transition evidence live in the benchmarks repo and
+  `STACK-LOG.md`. (The 5.3.4-era note — executable delta over 5.3.3 verified by full-tree
+  diff, not taken from release notes — stands as history.) The 4.19.x →
   5.x majors got the deliberate path (sync → reconnect both → rerun the
   benchmark suite), never a casual `sync`; the new-series wave records
   (2026-11-17h baseline, 21/21) were measured on 5.3.x.
@@ -64,6 +71,18 @@ depends on both), what a vendor actually shipped in a version. WebFetch reads a
 page once you have a URL; this is what finds the URL. Every "verified stack"
 claim in the README was checked through a route like it.
 
+> **2026-11-27 update — this route is now gateway-fronted.** On this workstation the
+> direct registration below is kept `disabled: true` as the rollback path, and live
+> searches go through the **Prismor MCP gateway** (`prismor-brave`): tool names are
+> namespaced (`brave-search__brave_web_search`, `brave-search__brave_llm_context`, …),
+> every result is scanned locally before the model sees it, and a withheld result
+> arrives as a `[Prismor] response withheld:` note — treat it as a blocked lookup and
+> report it, don't work around it. Key handling also changed: keys now live in
+> **mode-600 files** under the user config dir (gateway references them via
+> `BRAVE_API_KEY_FILE`), never inline in an MCP env entry — that supersedes the
+> "key goes into the env entry" line below, which stands as history. Full operating
+> detail: [`security-layer.md`](security-layer.md).
+
 - Package: `@brave/brave-search-mcp-server` (MIT, by Brave) —
   https://github.com/brave/brave-search-mcp-server — run via npx, pinned like
   everything else here.
@@ -107,7 +126,7 @@ claim in the README was checked through a route like it.
   ```jsonc
   "blender": {
     "type": "local",
-    "command": ["uvx", "mcp-for-blender@2.3.1"],
+    "command": ["uvx", "mcp-for-blender@2.3.3"],
     "environment": { "BLENDER_MCP_SAFE_MODE": "1", "DISABLE_TELEMETRY": "true" }
   }
   ```
