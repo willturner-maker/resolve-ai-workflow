@@ -367,3 +367,15 @@ plus a pointer. Content was moved verbatim — nothing above was rewritten in th
   hits on completed names; our waves' "pool dead" sessions remain model-side spirals);
   gorilla #1400 (BFCL board submission) unresponded; harbor #2922-2926 moot while the
   Terminal-Bench track is retired.
+
+**1.7.4 epoch verdict (2026-11-28, same day as the bump):** Tier-0/Tier-1 transition wave run
+against the daily :8000 instance (`bench/splash-concurrency/results/splash-1.7.4-transition/`).
+Quiet: 7/8 golden byte probes identical to the 1.7.3 epoch; the flagged 8th (`toolcall_nested_stream`,
+documented bimodal) landed on the historical canonical args sha and re-quantified **8/8 canonical**
+(was 7:1 on 1.7.3). Model content proven unchanged (HF blob digests match the 1.7.3 record); all
+identity-hash moves attributed to engine-side relabeling + the weights-named cache namespace.
+Epoch-batch flag measurements in the same window (separate-port arms, 22G budget disclosed):
+`--weights auto` and `--cached-states exact` are **byte-neutral** on the probe set — the first is
+an adopt-candidate for the daily pin, the second a bench-only candidate pending a tau2 test.
+Head-state caching observed serving fresh sessions (0→320 tok). No scored-row claim across the
+1.7.3→1.7.4 boundary is made on timing; output-surface claims are supported by this RECORD.
