@@ -379,3 +379,8 @@ Epoch-batch flag measurements in the same window (separate-port arms, 22G budget
 an adopt-candidate for the daily pin, the second a bench-only candidate pending a tau2 test.
 Head-state caching observed serving fresh sessions (0→320 tok). No scored-row claim across the
 1.7.3→1.7.4 boundary is made on timing; output-surface claims are supported by this RECORD.
+
+**`--weights auto` adopted into the pinned argv (2026-11-28):** engine restarted with it; live
+`/status` shows the weights-auto model-layout hash (`509e11b0…` — identical to the transition
+arm's), activations auto, ctx 262,144, dashboard relaunched on :8280. Persistent SSD cache
+refills once under the new namespace (expected, disclosed in the epoch RECORD).
