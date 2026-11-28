@@ -384,3 +384,10 @@ Head-state caching observed serving fresh sessions (0→320 tok). No scored-row 
 `/status` shows the weights-auto model-layout hash (`509e11b0…` — identical to the transition
 arm's), activations auto, ctx 262,144, dashboard relaunched on :8280. Persistent SSD cache
 refills once under the new namespace (expected, disclosed in the epoch RECORD).
+
+**Upstream report filed (2026-11-28):** gorilla **ShishirPatil/gorilla#1404** — the BFCL 28a
+leaderboard-CSV crash, root-caused (unscoped `update_leaderboard_table_with_local_score_file`
+sweep + hard `MODEL_CONFIG_MAPPING[...]` lookup for unregistered score dirs; plus the `_`→`/`
+"inverse" that isn't the inverse of the dir sanitization) and verified still on main. Context
+comment added to our pending board submission #1400. Open upstream asks now: opencode #65932,
+gorilla #1400, gorilla #1404.
