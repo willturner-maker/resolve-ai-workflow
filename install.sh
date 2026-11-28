@@ -35,6 +35,11 @@
 
 set -euo pipefail
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
+
+# Harness pin (npm @opencode/cli). Bump in lockstep with the harness actually
+# verified on this workstation — same discipline as DASH_PIN in start.sh.
+# v2 only: OpenCode 1.x is a different product line (see section 2 below).
+OPENCODE_PIN="2.4.2"
 log()  { printf "${BLUE}→${NC} %s\n" "$*"; }
 ok()   { printf "${GREEN}✓${NC} %s\n" "$*"; }
 warn() { printf "${YELLOW}⚠${NC} %s\n" "$*"; }
@@ -74,7 +79,20 @@ log "Installing OpenCode..."
 if command -v opencode >/dev/null 2>&1; then
   ok "OpenCode already present: $(opencode --version 2>/dev/null || echo installed)"
 else
-  curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai || die "OpenCode install failed"
+  # 2026-11-27 hardening, two findings folded into one line:
+  #  (1) Prismor audit flagged the old `curl …/install | bash` fetch-and-execute here.
+  #  (2) Re-read of the vendor installer showed the OLD line installed the WRONG
+  #      GENERATION: opencode.ai/install only installs OpenCode 1 (it refuses 2.x by
+  #      design), and the `opencode-ai` npm fallback is also the v1 series — this line
+  #      would have pinned us to v1.19.6, not the v2 harness this stack runs.
+  # OpenCode 2 ships as @opencode/cli on npm (the vendor installer says so itself), so
+  # the primary route is the version-pinned npm install: no fetch-and-execute at all.
+  # The v2 installer curl route stays ONLY as the no-node fallback (unpinned by nature;
+  # bump the pin below in lockstep with the harness pin — same discipline as DASH_PIN
+  # in start.sh). @opencode/cli lands in npm's global bin, which is already on PATH.
+  npm install -g "@opencode/cli@${OPENCODE_PIN}" \
+    || curl -fsSL https://opencode.ai/v2/install | bash \
+    || die "OpenCode install failed"
   export PATH="$HOME/.local/bin:$PATH"
   # shellcheck disable=SC2016  # single quotes are intentional: $HOME must stay literal in .zprofile
   grep -q '\.local/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
