@@ -59,6 +59,7 @@ EXTERNAL_CACHE=""
 
 OPEN_MACMON=1               # second Terminal window running the macmon TUI
 OPEN_METRICS=1              # Prometheus (:9090) + Grafana (:3000); --no-metrics skips
+                            # (--headless also skips macmon; dashboard guarded below)
 
 LOG_DIR="${HOME}/Library/Logs/splash"
 LOG_OUT="${LOG_DIR}/splash.out.log"
@@ -86,10 +87,15 @@ for arg in "$@"; do
     --27b) MODEL="$MODEL_27B" ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
+    --headless)
+      # For scripted chains/model swaps: engine + metrics only. Without this the
+      # final `exec opencode` (and the attached dashboard TUI) never returns when
+      # stdin isn't a terminal, which wedges any script that called start.sh.
+      HEADLESS=1; OPEN_MACMON=0 ;;
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics]"
+      echo "Usage: $0 [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--headless]"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow"
       exit 0 ;;
@@ -173,6 +179,10 @@ done
 [[ $READY != yes ]] && { tail_logs_on_failure; error "Splash did not become ready in time"; }
 
 # ── 2. Start the dashboard ─────────────────────────────────────────
+if [[ ${HEADLESS:-0} -eq 1 ]]; then
+  info "Dashboard skipped (--headless)"
+  DASH_UP=no
+else
 info "Starting Splash dashboard..."
 if [[ ! -d "$DASH_DIR" ]]; then
   info "Cloning splash-dashboard..."
@@ -205,6 +215,7 @@ if kill -0 "$DASH_PID" 2>/dev/null; then
 else
   warn "Dashboard may have failed — see ~/splash-dashboard.log"
 fi
+fi   # end of --headless dashboard guard
 
 # ── 2b. Metrics + Grafana (brew services; optional) ─────────────────
 # Idempotent: running services are left alone, missing installs are skipped with
@@ -250,6 +261,10 @@ fi
 
 # ── 4. Launch OpenCode (takes over the terminal) ───────────────────
 # Replaces the old `splash claude` bridge; rationale: HARNESS-MIGRATION.md.
+if [[ ${HEADLESS:-0} -eq 1 ]]; then
+  info "OpenCode skipped (--headless); engine is up, script returns for scripted callers"
+  exit 0
+fi
 info "Starting OpenCode (project: $PROJECT_DIR)..."
 cd "$PROJECT_DIR" 2>/dev/null || warn "PROJECT_DIR '$PROJECT_DIR' missing — starting OpenCode where we are"
 sleep 3
