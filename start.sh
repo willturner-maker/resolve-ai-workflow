@@ -151,7 +151,10 @@ SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
   --expert-memory auto          # elastic expert store (splash >= 1.6.0); a fixed size disables elasticity
   --default-reasoning-effort "$REASONING_EFFORT"
   --thinking-token-budget "$THINKING_BUDGET"
-  --queue-size "$QUEUE_SIZE")
+  --queue-size "$QUEUE_SIZE"
+  --shutdown-timeout 15s)       # splash >= 1.7.4: first SIGTERM drains running requests up to 15 s
+                                # (stop.sh's TERM then finishes in-flight bench trials instead of
+                                # killing them; second signal still stops at once)
 [[ $PERSISTENT_CACHE -eq 1 ]] && SERVE_ARGS+=(--persistent-cache)
 [[ -n "$EXTERNAL_CACHE" ]] && SERVE_ARGS+=(--cache-dir "$EXTERNAL_CACHE")
 
