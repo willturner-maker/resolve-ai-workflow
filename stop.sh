@@ -7,6 +7,7 @@ set -euo pipefail
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 SPLASH_PID_FILE_ALT="${HOME}/.splash-server.pid"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
+PRISMOR_DASH_PID_FILE="${HOME}/.prismor-dashboard.pid"
 
 info()  { echo "→ $*"; }
 warn()  { echo "⚠ $*"; }
@@ -72,6 +73,19 @@ fi
 if pkill -f "python3.*dash.py" 2>/dev/null; then
   info "Dashboard child processes swept (by process name)"
 fi
+
+# ── 2a. Stop Prismor dashboard (viewer only — Prismor's hooks need no process) ──
+if [[ -f "$PRISMOR_DASH_PID_FILE" ]]; then
+  pid=$(cat "$PRISMOR_DASH_PID_FILE" 2>/dev/null || true)
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    sleep 0.5
+    kill -9 "$pid" 2>/dev/null || true
+    info "Prismor dashboard stopped (pid $pid)"
+  fi
+  rm -f "$PRISMOR_DASH_PID_FILE"
+fi
+pkill -f "bin/prismor dashboard" 2>/dev/null || true
 
 # ── 2b. Stop the metrics leg (Prometheus + Grafana brew services) ───
 if command -v brew >/dev/null 2>&1; then

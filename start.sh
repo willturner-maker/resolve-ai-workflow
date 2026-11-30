@@ -1,5 +1,5 @@
 #!/bin/bash
-# start.sh — starts the Splash engine, dashboard, metrics, and OpenCode.
+# start.sh — starts the Splash engine, dashboard, metrics, Prismor dashboard, and OpenCode.
 # Installed as ~/bin/start.sh; ~/start.sh is a link to it.
 #
 # DaVinci Resolve is not launched here — the MCP server starts it headless on
@@ -59,6 +59,7 @@ EXTERNAL_CACHE=""
 
 OPEN_MACMON=1               # second Terminal window running the macmon TUI
 OPEN_METRICS=1              # Prometheus (:9090) + Grafana (:3000); --no-metrics skips
+OPEN_PRISMOR_DASH=1         # Prismor web dashboard (:7070, loopback); --no-prismor skips
                             # (--headless also skips macmon; dashboard guarded below)
 
 LOG_DIR="${HOME}/Library/Logs/splash"
@@ -75,18 +76,29 @@ DASH_PIN="${DASH_PIN:-b5b82c43fc1f8f76b471af30e29c3173d613c215}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
+# Prismor dashboard: served by the pinned user-scope install's CLI (self-hosted,
+# loopback-only). Prismor itself needs no daemon — its hooks ride OpenCode's
+# plugin — so "prismor running" == hooks installed; this leg only adds the viewer.
+PRISMOR_BIN="${PRISMOR_BIN:-$HOME/prismor-venv/bin/prismor}"
+PRISMOR_DASH_PORT="${PRISMOR_DASH_PORT:-7070}"
+PRISMOR_DASH_PID_FILE="${HOME}/.prismor-dashboard.pid"
+
 # Which opencode.json applies at handoff comes from the cwd — the dashboard leg
 # below cds away, so the OpenCode step cds back here explicitly.
 # Override: RESOLVE_AI_PROJECT=~/benchmarks start.sh
 PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 
 # ── Parse flags ────────────────────────────────────────────────────
-MODEL="$MODEL_FLASH"
+# SERVE_MODEL env override (cross-model bench arms, e.g.
+# SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
+# Unset = daily default below; published rows stay reproducible.
+MODEL="${SERVE_MODEL:-$MODEL_FLASH}"
 for arg in "$@"; do
   case "$arg" in
     --27b) MODEL="$MODEL_27B" ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
+    --no-prismor) OPEN_PRISMOR_DASH=0 ;;
     --headless)
       # For scripted chains/model swaps: engine + metrics only. Without this the
       # final `exec opencode` (and the attached dashboard TUI) never returns when
@@ -95,9 +107,9 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--headless]"
+      echo "Usage: $0 [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
-      echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow"
+      echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;
     *) echo "Unknown argument: $arg (try --help)" >&2; exit 1 ;;
   esac
@@ -251,6 +263,34 @@ if [[ $OPEN_METRICS -eq 1 ]] && command -v brew >/dev/null 2>&1; then
     info "Grafana → http://127.0.0.1:3000/d/splash-overview   (Prometheus → http://127.0.0.1:9090)"
   else
     warn "Grafana not answering on :3000 yet — first start can take ~10 s."
+  fi
+fi
+
+# ── 2c. Prismor dashboard (self-hosted, loopback; optional) ─────────
+# `prismor dashboard` serves the local policy/verdicts/sessions viewer from
+# ~/.prismor. Skipped in --headless (viewer-only leg, like the splash dash) and
+# when the pinned CLI is absent (never installed silently).
+if [[ $OPEN_PRISMOR_DASH -eq 1 && ${HEADLESS:-0} -ne 1 ]]; then
+  if [[ -x "$PRISMOR_BIN" ]]; then
+    info "Starting Prismor dashboard..."
+    kill_pidfile "$PRISMOR_DASH_PID_FILE" "prismor dashboard"
+    pkill -f "bin/prismor dashboard" 2>/dev/null || true
+    nohup "$PRISMOR_BIN" dashboard --no-open --port "$PRISMOR_DASH_PORT" \
+      --workspace "$HOME" > "${HOME}/prismor-dashboard.log" 2>&1 &
+    echo "$!" > "$PRISMOR_DASH_PID_FILE"
+    PRISMOR_UP=no
+    for _ in {1..10}; do
+      curl -sf "http://127.0.0.1:${PRISMOR_DASH_PORT}/" >/dev/null 2>&1 && { PRISMOR_UP=yes; break; }
+      sleep 0.5
+    done
+    if [[ $PRISMOR_UP == yes ]]; then
+      info "Prismor dashboard → http://127.0.0.1:${PRISMOR_DASH_PORT}"
+      open "http://127.0.0.1:${PRISMOR_DASH_PORT}" 2>/dev/null || true
+    else
+      warn "Prismor dashboard not answering on :${PRISMOR_DASH_PORT} — see ~/prismor-dashboard.log"
+    fi
+  else
+    info "prismor CLI not at $PRISMOR_BIN — skipping Prismor dashboard leg (PRISMOR_BIN=<path> to point elsewhere)."
   fi
 fi
 
