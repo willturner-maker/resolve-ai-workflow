@@ -464,3 +464,12 @@ grader marker normalization (selftest 73/73), zero-call auto-hold in the driver 
 against both recorded 30d fabrications), claims-extractor T1 parser rewrite (6/7 exact vs sealed GT on
 recorded 30d+30c reports), `--probe-observe` watchdog demotion (30d: 0 fires, single-round 21/21 — the
 demotion bar from the pin notes is met), and the builder pre-clean delete annotated expected-False.
+
+**Prismor 1.80.14 → 1.80.15 (2026-12-02, same-day patch hop; no upstream changelog).** Bump per the
+standing ritual: `pip install prismor==1.80.15` in the pinned venv, `install-hooks --agent opencode
+--scope user --mode observe` re-run, emitted plugin re-verified as the stock V2 contract (one
+`export default { id, server, setup }`, line 126), plugin-health probe HEALTHY (hook events confirmed
+alive on a fresh headless session), policy unchanged: observe + `semantic_guard: heuristic`. Docs
+updated in place (README pins, `mcp/security-layer.md`); the Brave gateway example in `mcp/mcp-config.md`
+also corrected to the live fronted server version `@brave/brave-search-mcp-server@2.2.0` (example text
+lagged at 2.1.5).
