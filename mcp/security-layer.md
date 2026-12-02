@@ -9,7 +9,9 @@ are deliberately referenced by *path convention* below, never by content.
 ## What is installed
 
 - **Prismor** (version-pinned in a dedicated venv under the user home; currently
-  **1.80.10**), providing:
+  **1.80.14** — since 1.80.9 the emitted OpenCode plugin ships the stock V2 contract,
+  a single `export default { id, server, setup }`; re-run `install-hooks` after every
+  bump and verify that shape before trusting it), providing:
   - **Agent-session hooks** — installed into the OpenCode user config as a plugin
     (`plugins/` entry in the OpenCode config dir). They screen tool input/output and
     commit-bound content as the agent works.

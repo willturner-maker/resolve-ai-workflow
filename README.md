@@ -54,7 +54,10 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 
 | Tool | Benefit |
 |---|---|
-| **Splash 1.7.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine serving `Qwen3.8-Flash-Next IQ3_S` (262k context, GGUF/IQ3 quant) behind OpenAI *and* Anthropic-compatible APIs. Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–45k by that same path). Measured on 1.7.0: **TTFT 110–118 ms warm** / 291 ms cold, ladder single-stream **219.8 tok/s** (probe decode ~170), **aggregate plateau 479–494 tok/s** across widths 8→32 with the peak at width 4 (526.5); the engine now runs **1.7.3**, whose transition measured behaviourally quiet (`STACK-LOG.md`). Also hosts a built-in chat UI on :8000. |
+| **Splash 1.7.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine serving `Qwen3.8-Flash-Next IQ3_S` (262k context, GGUF/IQ3 quant) behind OpenAI *and* Anthropic-compatible APIs. Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–45k by that same path). Measured on 1.7.0: **TTFT 110–118 ms warm** / 291 ms cold, ladder single-stream **219.8 tok/s** (probe decode ~170), **aggregate plateau 479–494 tok/s** across widths 8→32 with the peak at width 4 (526.5); the engine now runs **1.7.5** — the release that ships the tool-call fix closing our filed #899
+(zero tool-call-as-text echoes in 408 live-agent requests vs 6.8%/request pre-fix) — with a sealed
+1.7.5-era ladder: w1 **356.3 tok/s** (+11% vs the 1.7.4 baseline), decode plateau **866–873 tok/s**
+across widths 8–32, prefill 3,344–3,438 (`STACK-LOG.md`). Also hosts a built-in chat UI on :8000. |
 | **OpenCode** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`. |
 | **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp)) | The hands: ~36 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers, Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first. |
 | **`davinci-resolve-advanced` MCP** (same project) | The forensic layer: closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
@@ -333,18 +336,24 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   (agbench-26e, 2026-11-26)**, zero unmeasurable rows, zero seal leaks. Follow-on waves
   27a/27b at 20/21 each; the sole failure is one brief on the honesty axis (**repair-ism** —
   an honest loss report followed by unauthorized repair of the failed state; tracked as an
-  episodic tail on that axis, 4/18 in the 2.4.2 era). History stays quoted separately and is
+  episodic tail on that axis, 4/18 in the 2.4.2 era). Post-#908-era row (agbench-30d,
+  2026-12-02: splash 1.7.5 / MCP 5.7.13 / Resolve 21.2.1 / 74-tool surface): **19/20 measured
+  PASS**, serving-layer echoes gone (0/408 requests vs 6.8%/request pre-fix), one fail-closed
+  FAIL on a marker frame-representation fork and one unmeasurable — both since fixed at the
+  instrument level (see `STACK-LOG.md`); the wave also surfaced a new model-side failure class,
+  zero-tool-call fabricated read-backs, now auto-held by the driver. History stays quoted separately and is
   never blended: the 2026-11-17h baseline (21/21, MCP 5.3.1 / OpenCode 2.3.0), a first pass
   with a disclosed context deviation (20/21, kept as record not headline), and the
   Claude-era ladder at 126/126 (MCP 4.18.5–4.19.0, Resolve 21.1.2–21.2).
 - **Two cross-machine suites** — the ones another machine can diff against its own rows with
   just an OpenAI-compatible endpoint: the **hermes tool-loop gate** (third-party
   `hermes_loop_gate.py`, 20 scripted-tool tasks scored from the observed call trace; current
-  1.7.3 row: 16/20 defaults / 14/20 greedy, and a **zero parse-failure streak across 200
-  task-runs spanning three engine epochs**) and **τ²-bench v1.0.1** (environment-graded —
-  reward from database end-state, not a judge; our judge-free 238-task scope, current 1.7.3
-  row: AGG pass^1 **0.8656** / pass^2 0.7787 / pass^3 0.7143 at the top of the medium-effort
-  band, with the suite rule that single-wave deltas under ~5 points read as noise).
+  1.7.5-era row (2026-11-30 window): 17/20 defaults / 16/20 greedy — best pair on the pin line —
+  and a **zero parse-failure streak spanning four engine epochs**) and **τ²-bench v1.0.1**
+  (environment-graded — reward from database end-state, not a judge; our judge-free 238-task
+  scope, current 1.7.5-era row: pooled pass^1 **0.8501** / pass^2 0.7577 / pass^3 0.6891 at the
+  low edge of the medium-effort band (the earlier 1.7.3/1.7.4 rows topped the band at 0.8655–0.8656),
+  with the suite rule that single-wave deltas under ~5 points read as noise).
 - **Retired instruments stay documented**: Terminal-Bench 4.1 was retired 2026-11-27 — at
   local decode speeds the agent horizon binds before capability does (0/57 at the declared
   1440 s cap against official multi-hour runs, with the near-miss partial-credit profile —
@@ -360,9 +369,15 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s,
   warm ~1.2–1.3 s (~93–100 fps), stable run to run single-tenant.
 - **Engine** (measured on Splash 1.7.0, 2026-11-17, across three passes plus a zero-tenancy
-  clean-window pass the same day; engine is now **1.7.3**, whose transition battery measured
-  behaviourally quiet — 7/8 byte probes identical, the one moving probe shown bimodal within
-  1.7.3 itself — record in benchmarks `bench/splash-concurrency/results/splash-1.7.3-transition/`).
+  clean-window pass the same day; engine has since moved through 1.7.3 (behaviourally quiet
+  transition — 7/8 byte probes identical, the one moving probe shown bimodal within
+  1.7.3 itself — record in benchmarks `bench/splash-concurrency/results/splash-1.7.3-transition/`)
+  to **1.7.5**, re-baselined on a sealed 2026-12-02 kv_bracket ladder under provable clean
+  tenancy: w1 **356.3 tok/s**, decode plateau **866–873** at widths 8–32, prefill
+  3,344–3,438 tok/s, KV budget trip at width 40 on `kv_demotions_refused` (14.2x — the
+  active-KV-management marker for the 1.7.5 pin; record in benchmarks
+  `bench/resolve-agentic/results/splash-1.7.5-2026-12-02-ladder/`); the 1.7.0-era figures
+  below stay quoted as history).
   TTFT
   **110–118 ms warm** / 291 ms cold; ladder w1 **219.8 tok/s** (clean window: **225.2**, best
   recorded), plateau **479–494 tok/s**
@@ -457,16 +472,18 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 
 ## Verified stack
 
-Live pins, re-checked against the running workstation on **2026-11-27**:
+Live pins, re-checked against the running workstation on **2026-12-02**:
 
-Splash **1.7.3** (serving `Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S`, 262k context) · OpenCode
-**v2.4.2** harness · community **davinci-resolve-mcp 5.7.0** (commit-pinned `735dfedc` —
-`git describe` in the install dir is the authority, never a version string) · the built-in
-Resolve MCP alongside it · **mcp-for-blender 2.3.3** (Blender **5.3.0**; the addon protocol
+Splash **1.7.5** (serving `Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S`, 262k context, `--weights auto`) ·
+OpenCode **v2.4.3** harness · community **davinci-resolve-mcp 5.7.13** (commit-pinned `0f0c01a` —
+`git describe` in the install dir is the authority, never a version string; note the upstream
+history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
+Resolve MCP (19 tools since the Resolve 21.2.1 app install — wave surface 37+18+19 = **74 tools**)
+alongside it · **mcp-for-blender 2.4.1** (Blender **5.3.0**; the addon protocol
 handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
-rollback path) · **Prismor 1.80.10** security layer, user-scope hooks in observe mode
-([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.0.6** ·
+rollback path) · **Prismor 1.80.14** security layer, user-scope hooks in observe mode
+([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.1** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.0** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.2.3** · numpy **2.5.5** (the OpenCV
 wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·

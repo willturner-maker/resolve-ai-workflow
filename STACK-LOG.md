@@ -391,3 +391,76 @@ sweep + hard `MODEL_CONFIG_MAPPING[...]` lookup for unregistered score dirs; plu
 "inverse" that isn't the inverse of the dir sanitization) and verified still on main. Context
 comment added to our pending board submission #1400. Open upstream asks now: opencode #65932,
 gorilla #1400, gorilla #1404.
+
+## 2026-12-02 — Splash 1.7.5 (#908 echo fix), Resolve Studio 21.2.1, MCP 5.7.13, OpenCode 2.4.3, and the agbench-30d row
+
+Covers the 2026-11-29 → 12-02 window (entries for these bumps were logged only in the benchmarks
+repo at the time; consolidated here, newest last).
+
+**Splash 1.7.4 → 1.7.5 (brew, 2026-12-02; engine restart 19:26 local).** The release that ships
+PR #908 and **closes our filed incoai/splash#899** (tool-call-as-text echo: undeclared-but-well-formed
+calls now return as real tool_calls so the client can answer and the turn continues). Measured on our
+exact 74-tool surface: **0/24 echo battery** pre- and post-Resolve-upgrade, and under real agents:
+agbench-30d saw **0 echoes in 408 guarded requests** vs the 30c row's 6.8%/request — the #899 family
+is dead at schema level, and the `parallel_tool_calls:false` proxy workaround retired (kept census-only).
+The cold-cache confound did NOT recur across the upgrade (warm gate pass-1 already 48,320/48,338 tok
+cached). New pin-era markers: sealed 1.7.5 ladder (w1 **356.3 tok/s**, decode plateau 866–873 w8–w32,
+prefill 3,344–3,438; record `bench/resolve-agentic/results/splash-1.7.5-2026-12-02-ladder/`), and a
+**changed KV profile**: 1.7.5 trips at width 40 (14.2x budget) on `kv_demotions_refused` where 1.7.4
+was inert at 17.04x — active cache management since the idle-release rework. Operational gotchas:
+`brew upgrade` deletes the Cellar dir under the live engine (latent child-respawn failure — kill wrapper
++ serve-native child, relaunch from `start.sh` SERVE_ARGS); the engine is not launchd-managed, and
+OpenCode-auto-spawned argv ≠ start.sh canonical argv.
+
+**DaVinci Resolve Studio app 21.2.0.6 → 21.2.1 (user-installed 2026-12-02).** Installing the app
+replaces the built-in `ResolveMCP` binary: builtin surface drifts 18→19 tools (`get_docs` replaces
+`get_scripting_docs`; new `describe_timeline`/`describe_grade`); the wave surface is now **74 tools
+(37+18+19), ~198–208 KB joined** — 30d is the first row on it. New DB-surface marker: scripting-side
+`ProjectManager.DeleteProject` returns False for every variant — verified failing through BOTH MCP
+servers (builtin `run_script` and the granular `project_manager.delete` wrapper); attribution is
+Blackmagic's scripting policy, NOT either MCP server and NOT a 21.2.1 regression (same False logged in
+the 26c RECORD under 21.2.0.6) — project deletion is a **Project Manager UI leg** in every teardown.
+Operational: disconnect the three resolve MCP entries (`/api/experimental/mcp/<server>/disconnect`)
+before any app swap to avoid the MCP relaunch-mid-install race.
+
+**Resolve MCP (community) 5.7.3 → 5.7.13 (all bump-era batteries green: instrument_replay ALL PASS,
+grader_selftest, live stdio smoke, trap re-arm, probe_409).** Notable stops: **5.7.7** shipped the fix
+for our filed **#408** — confirm tokens now bind to the timeline at issuance, cross-timeline redemption
+refuses with `TIMELINE_CHANGED` (field-confirmed live by `probe_409_binding`, 16/16: race refusal,
+move-back, pinned-write-under-current-theft); **5.7.8** fixed media mixed-rate TC sync; **5.7.11**
+**rewrote upstream git history** ≥2025-03-27 (real source names purged; old tags rehashed — existing
+clones still bump via `git fetch --tags --force && git checkout -f <tag>`, managed-install marker
+hand-bumped); **5.7.12–13** are frame-capture hygiene (render-format restore guard + `RENDER_SETTINGS_UNREADABLE`
+refusal — a wave-hygiene guard near T7 render jobs; page-aware capture errors).
+
+**OpenCode 2.4.2 → 2.4.3 (2026-11-29).** Post-upgrade audit: no wave workaround retired; the #65932
+fix PR #66842 was not in 2.4.3. Pin-era markers: `read` returns whole lines, `grep` windows long lines,
+`edit` replaces all matches in one pass, `opencode run` uses `process.cwd()` not PWD, request bodies
+gzip-compressed. Related maintainer finding (11-30): v2 replays unknown-tool calls under the made-up
+name in later requests — engine-side explanation for repeated-wrong-name confab loops; our tee-proxy
+dropout experiment accepted upstream as decisive (pool dropout reading is dead; the "POOL DEAD"
+sessions were model-side confabulation spirals).
+
+**Prismor 1.80.9 → 1.80.14.** Since 1.80.9 the emitted OpenCode plugin is the stock V2 contract (one
+`export default { id, server, setup }`) — the locally ported V1/V2 bridge plugin is retired (rollback
+copy kept outside `plugins/`). Post-bump ritual: re-run `install-hooks --agent opencode --scope user
+--mode observe`, verify the default-export shape, health probe 7/7. Policy stays observe +
+`semantic_guard: heuristic` (auto mode escalates to a hosted judge — keep heuristic).
+
+**mcp-for-blender 2.3.4 → 2.4.0 → 2.4.1** (`uvx mcp-for-blender@<v> update` refreshes both addon copies
+with `.bak` backups; addon `ADDON_PROTOCOL_VERSION` 17 = server EXPECTED, matched; SAFE_MODE posture
+unchanged — numpy import in `execute_blender_code` blocked by design).
+
+**agbench rows in the window (benchmarks repo, full RECORDs there):** 28d 20/21 (7/28 echo deaths);
+30a 20 PASS + 1 UNMEASURABLE (first within-project cross-timeline contamination; #408 filed upstream);
+30b invalidated as a scored row (12/21 sessions echo-killed; A/B exonerated the observe guard);
+30c 18 PASS + 3 env-lost UNMEASURABLE, 0 FAIL; **30d (first row on the 1.7.5/5.7.13/21.2.1/74-tool
+line): 19/20 measured PASS + 1 fail-closed FAIL (marker frame-representation fork between the built-in
+and MCP marker paths) + 1 UNMEASURABLE (name-confab fallback path didn't arm the F2 trap)**. 30d also
+surfaced a NEW model-side failure class — zero-tool-call fabricated read-back reports (fluent, confident,
+invented geometry, zero completed calls) — and the cross-timeline detector caught its first real
+current-theft attempt (failed no-op, data intact). Instrument fine-tuning shipped same day, battery-green:
+grader marker normalization (selftest 73/73), zero-call auto-hold in the driver probe (replay-pinned
+against both recorded 30d fabrications), claims-extractor T1 parser rewrite (6/7 exact vs sealed GT on
+recorded 30d+30c reports), `--probe-observe` watchdog demotion (30d: 0 fires, single-round 21/21 — the
+demotion bar from the pin notes is met), and the builder pre-clean delete annotated expected-False.
