@@ -50,6 +50,13 @@ mediapipe 1.2.2, opencv(-contrib) 5.0.0.93, numpy 2.5.4, Python 3.12.16 — at t
 `5.0.0.93` was the newest wheel on PyPI (OpenCV 5.1.0 was tagged upstream 2026-11-06 with no
 Python wheels yet). **That ended 2026-11-17:** the 5.1.0.95 wheels landed (macOS arm64 at
 17:40 UTC) and the stack moved to opencv/-contrib **5.1.0.95** · mediapipe 1.2.3 · numpy 2.5.5.
+**2026-12-03 hop: mediapipe 1.3.0** (universal arm64 wheel, no lag; opencv stays 5.1.0.95, still
+latest). 1.3.0 markers: the legacy `mp.solutions` namespace is gone — but the 1.2.3 wheel already
+lacked it, so no regression for us — and the Tasks `Image` constructor changed:
+`Image(image_data=arr)` now raises TypeError, it is `Image(ImageFormat.SRGB, arr)` (new positional
+form; `numpy_view()` round-trip verified). 1.3.0 bundles a LiteRT-LM runtime with benign import-time
+stderr noise ("Engine type already exists: 3"). The face pipeline on this page is OpenCV YuNet/SFace,
+not mediapipe Tasks, so the read-backs below stand unchanged.
 Per this page's own rule, `face_probe.py` and `compare/` were re-run on the same frame that
 evening: **91 faces at 4×3@0.5, detect 0.23 s, detect+embed 0.94–0.97 s, landmarks 82/91**; the
 recognition-merge shape held (1.8% vs 2.0%). Bench-grade re-measure with full grids lives in

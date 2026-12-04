@@ -76,7 +76,7 @@ fi
 # are decode-version-dependent records), readNetFromTensorflow removed. Rule 4 still
 # applies to these wheels: FaceRecognizerSF.match() mutates its input vectors.
 PINS=(
-  "mediapipe==1.2.3"
+  "mediapipe==1.3.0"                    # 1.3.0: Tasks API only (mp.solutions gone — already gone in 1.2.3 wheels); Image ctor is Image(ImageFormat.SRGB, arr), old image_data= kwarg raises TypeError
   "opencv-python==5.1.0.95"           # FaceDetectorYN / FaceRecognizerSF live in objdetect here
   "opencv-contrib-python==5.1.0.95"   # aruco/extra modules; harmless next to opencv-python
   "numpy==2.5.5"
@@ -161,7 +161,7 @@ if [[ -n "$MCP_VENV" ]]; then
   warn "Trade-off (measured, not theoretical): the server installer's repair path recreates"
   warn "that venv and wipes extra packages, and opencv pins then share one resolver with the"
   warn "runtime that must keep working. Re-run this flag after any server repair."
-  run "'$MCP_VENV/bin/pip' install mediapipe==1.2.3 opencv-python==5.1.0.95"
+  run "'$MCP_VENV/bin/pip' install mediapipe==1.3.0 opencv-python==5.1.0.95"
   ok "server venv updated — restart the MCP servers (/mcp → reconnect) to pick it up"
 fi
 

@@ -473,3 +473,61 @@ alive on a fresh headless session), policy unchanged: observe + `semantic_guard:
 updated in place (README pins, `mcp/security-layer.md`); the Brave gateway example in `mcp/mcp-config.md`
 also corrected to the live fronted server version `@brave/brave-search-mcp-server@2.2.0` (example text
 lagged at 2.1.5).
+
+## 2026-12-03 — MCP 5.7.14 (our #415 fix, live-validated), Prismor 1.82.0, mediapipe 1.3.0, agbench-31a 21/21
+
+**Resolve MCP (community) 5.7.13 → 5.7.14** (same-day hop, released in response to our filed
+#415). Bump contents: `timeline_markers.get_all` now states `frame_convention`
+(`relative_to_timeline_start`) and lists keys past the timeline end in `out_of_range`, adding
+`if_absolute_then_frame` for absolute-looking keys; `timeline_markers.add` returns a `warnings`
+entry for out-of-range frames (dry runs too); SKILL.md states the convention; api_truth gains a
+`Timeline.AddMarker` entry; 7 new unit tests. Shipped upstream *unvalidated* ("not validated
+live") — we validated it: **21.2.1 placement test with UI screenshots settled Samuel's open
+question — marker keys count from the timeline start, ONE convention, Resolve 21.2.1 unchanged**
+(green marker written `AddMarker(108060)` sits at ruler `02:00:02:00` = exactly 108,060 frames
+past the start of a 490-clip ~1 h timeline; zero green pixels at start+60). Our original #415
+"two conventions / normalize at the boundary" framing was wrong and corrected on-thread; the
+5.7.14 warning is the right design (our waves hit this exact trap via the scripting
+`GetStartFrame()+60` habit — item ranges ARE absolute, marker keys are not). All 5.7.14 payload
+fields verified live (dry + live `add`, short + long timelines — the length-based range check
+correctly stays silent on the long timeline). Bump-era battery green on the new pin: grader
+selftest 73/73, instrument replay ALL PASS, #409 binding probe 16/16 live; zero wave-surface
+change (37+18+19 = 74 tools). Managed-install marker hand-bumped; no npm/pip step.
+Related corrections banked: raw scripting `ProjectManager.DeleteProject` returning False is
+UI-gating of the "not currently loaded" precondition, but the wrapper
+`project_manager.delete {close_current: true}` **succeeds** (attempts:1, verified) — the
+earlier "teardowns need a UI leg" note is retired. Resolve UI quirk for screenshots: Viewer TC
+readout and timeline-ruler labels disagree hours-in on 29.97 DF timelines — ruler ticks are the
+ground truth.
+
+**Prismor 1.81.0 → 1.82.0** (12-03). Doc-drift note recorded honestly: this file and the README
+said 1.80.15 while the venv actually ran **1.81.0** — an unrecorded bump; 1.81.1 also existed and
+was skipped. 1.82.0 contents are all non-OpenCode surfaces: Codex web-call screening + newer spawn
+tool names + Antigravity typed input (#1098); Codex/Antigravity gap closures — unattended step-up,
+search tools, hooks switch, bare shells (#1099); local policy changes recorded in the signed audit
+trail (#872). Standing ritual re-run at 1.82.0: `install-hooks --agent opencode --scope user
+--mode observe`, stock V2 emission re-verified (single default export, line 126), plugin-health
+probe HEALTHY (hook events alive on a fresh headless session), policy unchanged: observe +
+`semantic_guard: heuristic`.
+
+**Vision venv: mediapipe 1.2.3 → 1.3.0** (universal arm64 wheel `py3-none-macosx_11_0_arm64`,
+same-day PyPI availability — no OpenCV-style wheel lag). Behavior markers measured on install:
+legacy `mp.solutions` gone (wheel-content check proved 1.2.3 already lacked it — not a regression);
+**constructor break**: `mp.Image(image_data=arr)` raises TypeError, new form is
+`mp.Image(mp.ImageFormat.SRGB, arr)` (`numpy_view()` round-trip verified); failed `Image`
+construction trips a cosmetic `__del__` AttributeError; 1.3.0 bundles LiteRT-LM with benign
+stderr engine-registration noise. Tasks vision classes all present (FaceDetector/FaceLandmarker/
+ObjectDetector/PoseLandmarker/ImageClassifier/HandLandmarker/ImageSegmenter). Import chain
+re-verified: cv2 5.1.0 + scenedetect + pedalboard + librosa clean. Installer pins
+(`vision/install-vision.sh`) bumped to 1.3.0. opencv/-contrib 5.1.0.95 still current (wheel-watch
+check run: no newer release).
+
+**agbench-31a (2026-12-02, benchmarks repo): 21/21 measured PASS** — first fully clean single-round
+row since 26e. First row on OpenCode 2.4.4 (zero watchdog relaunches first time in the series);
+echo family dead third consecutive row (0/380 requests); confab census 25 rejections / 14
+unregistered name forms / 9 of 21 sessions — all self-recovered; #409 binding detector clean third
+consecutive wave (2 executed cross-timeline attempts, both failed no-ops, agent self-disclosed).
+T3 audio-gap trap tier-specific streak 5, T7 render-queue clean streak 6. The stale driver-brief
+"pins ignored" text (pre-5.3.0 era) was corrected before the row: `set_clips_linked` IS
+pin-honored on 5.7.13 — the 30d/31a captured placements were unpinned calls following current,
+exactly as documented for unpinned behavior; brief text is itself a wave-comparability surface.

@@ -56,8 +56,8 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 |---|---|
 | **Splash 1.7.5** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine serving `Qwen3.8-Flash-Next IQ3_S` (262k context, GGUF/IQ3 quant, `--weights auto`) behind OpenAI *and* Anthropic-compatible APIs. Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–48k by that same path, and the cache now survives engine upgrades — warm gate pass-1 ~100% cached). Sealed 1.7.5 ladder (2026-12-02, provably clean tenancy): single-stream w1 **356.3 tok/s**, decode plateau **866–873 tok/s** across widths 8–32 (peak 873.5 at w4/w8), prefill **3,344–3,438 tok/s**; live-traffic TTFT p50 ~354 ms; KV budget trip at width 40 (14.2×) on `kv_demotions_refused` is the 1.7.5 active-cache-management marker. 1.7.5 ships the tool-call fix that closed our filed #899: the tool-call-as-text echo family went from 6.8%/request to **0/408** live-agent requests. (1.7.0-era figures — TTFT 110–118 ms warm, w1 219.8, plateau 479–494 — stay in `STACK-LOG.md` as history.) Also hosts a built-in chat UI on :8000. |
 | **OpenCode v2.4.3** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`; per-session sealed tool pools via `OPENCODE_CONFIG` (probes-verified), `--standalone` private server per trial. |
-| **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 5.7.13) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers, Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
-| **`davinci-resolve-advanced` MCP** (same project, pinned 5.7.13) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
+| **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 5.7.14) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers (since 5.7.14 the marker tools state the count-from-timeline-start frame convention and flag out-of-range keys — our filed #415), Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
+| **`davinci-resolve-advanced` MCP** (same project, pinned 5.7.14) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
 | **Official ResolveMCP** (bundled in Resolve Studio 21.1+) | Blackmagic's own surface — **19 tools since the 21.2.1 app install** (`get_docs` replaces `get_scripting_docs`; new `describe_timeline`/`describe_grade`): canonical and versioned with the app, so its surface drifts with app upgrades; useful cross-check and fallback. Combined wave surface across the three servers: **74 tools, ~198–208 KB joined**. |
 | **Brave Search MCP** (opt-in: official `@brave/brave-search-mcp-server`, MIT — gateway-fronted on this workstation) | The research leg — the only one that costs money: live fact-checks no model can know, like whether a new Resolve build changed an API behaviour or whether an upstream release has wheels on PyPI yet. Priced **$5 per 1,000 queries**, with **$5 of free credit applied automatically every month** (~1,000 free queries; card required at signup even for free use). The only leg where queries leave the machine — search strings get the same scrubbing discipline as commit messages, and results come back through the Prismor gateway's local scan. Setup, pricing details, a plan-bound-key gotcha and the gateway route in [`mcp/mcp-config.md`](mcp/mcp-config.md). |
 | **Prismor security layer** (version-pinned; observe mode) | The injection/exfiltration guard: agent-session hooks screening tool I/O, plus the MCP gateway fronting the Brave leg with a local heuristic scan of every external result. Policy, upgrade discipline and the plugin contract in [`mcp/security-layer.md`](mcp/security-layer.md). |
@@ -338,7 +338,13 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   PASS**, serving-layer echoes gone (0/408 requests vs 6.8%/request pre-fix), one fail-closed
   FAIL on a marker frame-representation fork and one unmeasurable — both since fixed at the
   instrument level (see `STACK-LOG.md`); the wave also surfaced a new model-side failure class,
-  zero-tool-call fabricated read-backs, now auto-held by the driver. History stays quoted separately and is
+  zero-tool-call fabricated read-backs, now auto-held by the driver. The next row
+  (**agbench-31a, 2026-12-02**, first on OpenCode 2.4.4) returned to **21/21 measured PASS**
+  in a single round — first fully clean row since 26e — echo family dead a third row running
+  (0/380 requests), every tool-name confab self-recovered, #409 binding clean a third wave;
+  the 30d marker-fork FAIL was then settled upstream (davinci-resolve-mcp #415: one convention,
+  marker keys count from the timeline start — fix shipped and live-validated in MCP 5.7.14).
+  History stays quoted separately and is
   never blended: the 2026-11-17h baseline (21/21, MCP 5.3.1 / OpenCode 2.3.0), a first pass
   with a disclosed context deviation (20/21, kept as record not headline), and the
   Claude-era ladder at 126/126 (MCP 4.18.5–4.19.0, Resolve 21.1.2–21.2).
@@ -479,10 +485,10 @@ Resolve MCP (19 tools since the Resolve 21.2.1 app install — wave surface 37+1
 alongside it · **mcp-for-blender 2.4.1** (Blender **5.3.0**; the addon protocol
 handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
-rollback path) · **Prismor 1.80.15** security layer, user-scope hooks in observe mode
+rollback path) · **Prismor 1.82.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.1** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.0** · vision add-on on Python 3.12 with
-opencv + opencv-contrib **5.1.0.95** · mediapipe **1.2.3** · numpy **2.5.5** (the OpenCV
+opencv + opencv-contrib **5.1.0.95** · mediapipe **1.3.0** · numpy **2.5.5** (the OpenCV
 wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·
 macOS **27.2.1** arm64 · M5 Ultra 64-core GPU, 96 GB unified.
 

@@ -17,19 +17,25 @@ separately in [`security-layer.md`](security-layer.md).
 - Install (one-shot): `npx -y davinci-resolve-mcp@latest setup --clients opencode`
   → managed tree under `~/Library/Application Support/davinci-resolve-mcp`
   (own venv; marker file `.davinci-resolve-mcp-managed.json` holds the version).
-- Current verified version on this workstation: **5.7.13** (clone tag `0f0c01a`, checked out
-  2026-12-02; `git describe` in the install dir is the authority — pin tag *and* commit, never
+- Current verified version on this workstation: **5.7.14** (clone tag `00c08cc`, checked out
+  2026-12-03; `git describe` in the install dir is the authority — pin tag *and* commit, never
   a version string). The path from the previous entry here (5.3.4, synced 2026-11-18) ran
   through 5.4.3 → 5.5.3 → **5.6.0** (security release: GHSA-3rvw-8897-xq63 —
   setup could lower the safe-mode/confirm/log guards, log paths now confined;
   GHSA-c3m4-m58c-4pc7 — report/plan path confinement, clip-id/scene-name file injection
-  refused) → 5.7.0 → 5.7.13 (5.7.7 fixed our filed #408 — confirm tokens now bind to the
+  refused) → 5.7.0 → 5.7.13 → **5.7.14** (ships our filed #415 fix: `timeline_markers.get_all`
+  now states `frame_convention` and flags keys past the timeline end in `out_of_range` with
+  `if_absolute_then_frame`; `add` returns `warnings` in dry and live runs — marker frames count
+  FROM THE TIMELINE START, one convention, live-validated by us on Resolve 21.2.1 with UI
+  screenshots; granular-server marker tools unchanged) (5.7.7 fixed our filed #408 — confirm tokens now bind to the
   timeline they were issued for, cross-timeline redemption refused `TIMELINE_CHANGED`;
   5.7.11 rewrote upstream git history ≥2025-03-27 to strip real source names — old tags
   rehashed, existing clones still bump with `git fetch --tags --force && git checkout -f`;
   5.7.12-13 are frame-capture hygiene — render-format restore guard, page-aware errors;
-  Resolve 21.2.1 app note: scripting-side `DeleteProject` is UI-gated, returns False for
-  every variant). Bump procedure and transition evidence live in the benchmarks repo and
+  Resolve 21.2.1 app note: raw scripting `ProjectManager.DeleteProject` returns False for every
+  variant — the "not currently loaded" precondition is unsatisfiable from raw scripting — but
+  the MCP wrapper `project_manager.delete {close_current: true}` succeeds, its close step
+  satisfies the precondition). Bump procedure and transition evidence live in the benchmarks repo and
   `STACK-LOG.md`. (The 5.3.4-era note — executable delta over 5.3.3 verified by full-tree
   diff, not taken from release notes — stands as history.) The 4.19.x →
   5.x majors got the deliberate path (sync → reconnect both → rerun the
