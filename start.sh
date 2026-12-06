@@ -1,6 +1,10 @@
 #!/bin/bash
 # start.sh — starts the Splash engine, dashboard, metrics, Prismor dashboard, and OpenCode.
-# Installed as ~/bin/start.sh; ~/start.sh is a link to it.
+# ~/bin/start.sh is a SYMLINK to this file (since 2026-12-05, after it drifted from
+# the live copy twice: 2026-11-29 and 2026-12-05 — the live copy kept an old model
+# default while this one moved on). Edit HERE; there is nothing to install.
+# If ~/bin/start.sh ever becomes a regular file again, re-link:
+#   ln -sf ~/resolve-ai-workflow/start.sh ~/bin/start.sh
 #
 # DaVinci Resolve is not launched here — the MCP server starts it headless on
 # first use (launching the GUI here only races that).
@@ -29,7 +33,11 @@ set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # ── Configuration ──────────────────────────────────────────────────
-MODEL_FLASH="ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S"
+# Daily default since 2026-12-06: Qwen4-35B-A3B (agbench-34a row: 21/21 single round,
+# ~2x prefill, fastest wave walls in the series, zero unknown-tool confabs, 36.2 GB
+# resident vs Flash-Next's 49.5 GiB). Flash-Next stays available via --flash.
+MODEL_FLASH="ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S"   # --flash option
+MODEL_QWEN4="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"               # daily default
 MODEL_27B="unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"   # --27b fallback; adjust quant if yours differs
 
 SPLASH_PORT=8000
@@ -92,9 +100,10 @@ PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 # SERVE_MODEL env override (cross-model bench arms, e.g.
 # SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
 # Unset = daily default below; published rows stay reproducible.
-MODEL="${SERVE_MODEL:-$MODEL_FLASH}"
+MODEL="${SERVE_MODEL:-$MODEL_QWEN4}"
 for arg in "$@"; do
   case "$arg" in
+    --flash) MODEL="$MODEL_FLASH" ;;
     --27b) MODEL="$MODEL_27B" ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
@@ -107,7 +116,9 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
+      echo "Usage: $0 [--flash] [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
+      echo "  Model: default Qwen4-35B-A3B UD-Q4_K_XL; --flash = Qwen3.8-Flash-Next IQ3_S; --27b = fallback 27B"
+      echo "  The engine serves ONE model; after --flash/--27b, set opencode's model to the slug start.sh prints"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;
@@ -196,6 +207,34 @@ for _ in {1..90}; do
   sleep 2
 done
 [[ $READY != yes ]] && { tail_logs_on_failure; error "Splash did not become ready in time"; }
+
+# ── 1b. Model pairing check (warn only — never edits your config) ──
+# The engine advertises exactly ONE slug: whatever it loaded. So opencode's
+# default model must be that same slug, or the next session asks for a model
+# this engine does not serve. This is why a stale ~/bin/start.sh silently
+# served Flash-Next while opencode.json already said Qwen4.
+check_model_pairing() {
+  local advertised oc_model want
+  advertised=$(curl -sf "http://127.0.0.1:${SPLASH_PORT}/v1/models" 2>/dev/null \
+    | python3 -c "import json,sys; d=json.load(sys.stdin); print((d.get('data') or [{}])[0].get('id',''))" 2>/dev/null)
+  if [[ -z "$advertised" ]]; then
+    warn "could not read the advertised model slug from /v1/models — skipping the pairing check"
+    return
+  fi
+  [[ "$advertised" != "$MODEL" ]] && warn "engine is serving '$advertised', but this script asked for '$MODEL'."
+  oc_model=$(python3 -c "import json,pathlib,os; p=pathlib.Path(os.path.expanduser('~/.config/opencode/opencode.json')); print(json.loads(p.read_text()).get('model',''))" 2>/dev/null)
+  if [[ -n "$oc_model" ]]; then
+    want="${oc_model#splash/}"
+    if [[ "$want" != "$advertised" ]]; then
+      warn "opencode's default model is '$oc_model', but the engine only serves '$advertised'."
+      info "  switch it to  splash/$advertised  (opencode /models, or the \"model\" key in ~/.config/opencode/opencode.json)"
+      info "  the other model's slug only appears here after start.sh loads it: --flash or --27b"
+    else
+      info "Model pairing OK: engine and opencode default both resolve to '$advertised'"
+    fi
+  fi
+}
+check_model_pairing
 
 # ── 2. Start the dashboard ─────────────────────────────────────────
 if [[ ${HEADLESS:-0} -eq 1 ]]; then
