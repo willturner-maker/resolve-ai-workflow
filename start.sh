@@ -15,7 +15,14 @@
 #                         262k context, 64G starved a Resolve UHD render.
 #   MAX_CACHE_DISK=256G   64G and 128G both hit quota and evicted warm prefixes.
 #                         Binds only at NEXT launch; never restart mid-session.
-#   REASONING_EFFORT=medium  default when requests set none (see flags below).
+#   REASONING_EFFORT=high     default when requests set none (see flags below).
+#                         Qwen4 renders high == native high (model card default;
+#                         old medium alias-renders there too). Flash-Next rollback:
+#                         pass medium — high alias-renders as xhigh on Qwen3.8.
+#   SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=20"
+#                         official Qwen point == the engine family defaults for
+#                         Qwen4/Flash-Next (no-op when left as-is; wire-verified).
+#                         Greedy A/B arm: SAMPLING_DEFAULTS="temperature=0.0".
 #   THINKING_BUDGET=32768    cap on thinking per thinking request that sets none.
 #                         Never bound at medium (largest step 2,348); xhigh consumed
 #                         the previous 16384 in full. Binds only at NEXT launch.
@@ -46,9 +53,25 @@ DASH_PORT=8280
 MAX_CACHE_DISK="${MAX_CACHE_DISK:-256G}"
 PERSISTENT_CACHE=1
 MAX_MEMORY="${MAX_MEMORY:-56G}"
-# medium by default: the 2026-11-17g agentic A/B scored xhigh identical to medium
-# at ~3x the thinking tokens. Use --xhigh only when a task earns it.
-REASONING_EFFORT="${REASONING_EFFORT:-medium}"
+# high by default (2026-12-07 — official operating point): Qwen4's template accepts
+# low/high/xhigh and REJECTS medium — splash's medium alias-renders as native high
+# anyway (REASONING_EFFORT_ALIASES, chat_templates.py), so high == native high ==
+# the Qwen4 model card's default effort; the 34a/34b rows ran exactly this via the
+# medium->high alias. NOTE for the Flash-Next rollback path: the Qwen3.8 template
+# accepts low/medium/xhigh and rejects high — splash renders high as xhigh there,
+# so pass REASONING_EFFORT=medium explicitly to restore historical Flash-Next behavior.
+REASONING_EFFORT="${REASONING_EFFORT:-high}"
+# Official Qwen sampling point (2026-12-07): what Qwen publishes for its models —
+# temperature 1.0, top_p 0.95, top_k 20 (Qwen4-35B-A3B model card, thinking mode).
+# These EQUAL the engine's family defaults (QWEN_SAMPLING in install/families.py),
+# so for the Qwen4/Flash-Next families the flags are behaviorally a no-op — requests
+# that leave the fields out already got exactly these values (wire-verified 2026-12-07:
+# opencode sends NO sampling fields; the family table supplies them). Value of pinning
+# them explicitly: self-documenting argv, immunity to engine-side family-table changes,
+# and one switchable place for the sampling A/B program (greedy arm:
+# SAMPLING_DEFAULTS="temperature=0.0" ./start.sh). Unset OR empty = the official
+# trio (== the family defaults — behaviorally identical for Qwen4/Flash-Next).
+SAMPLING_DEFAULTS="${SAMPLING_DEFAULTS:-temperature=1.0 top_p=0.95 top_k=20}"
 # Budget-abiding: the engine charges for thinking it generates, not for the ceiling,
 # so a larger cap is free while unused and only bounds a runaway step. 32768 is ~14x
 # the largest single step seen at medium (2,348) and ~2x the xhigh worst case.
@@ -165,7 +188,7 @@ command -v opencode >/dev/null 2>&1 || error "opencode not found in PATH (run in
 # ── 1. Start Splash ────────────────────────────────────────────────
 info "Starting Splash server with model: $MODEL"
 info "  max-memory=$MAX_MEMORY  max-cache-disk=$MAX_CACHE_DISK  persistent-cache=$PERSISTENT_CACHE"
-info "  default-reasoning-effort=$REASONING_EFFORT  thinking-token-budget=$THINKING_BUDGET"
+info "  default-reasoning-effort=$REASONING_EFFORT  thinking-token-budget=$THINKING_BUDGET  sampling-defaults=${SAMPLING_DEFAULTS:-<family defaults>}"
 info "  queue-size=$QUEUE_SIZE (splash default 32; beyond this the frontend returns 503)"
 
 SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
@@ -184,6 +207,7 @@ SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
                                 # Moves the cache namespace: persistent SSD cache refills once.
 [[ $PERSISTENT_CACHE -eq 1 ]] && SERVE_ARGS+=(--persistent-cache)
 [[ -n "$EXTERNAL_CACHE" ]] && SERVE_ARGS+=(--cache-dir "$EXTERNAL_CACHE")
+for _sd in $SAMPLING_DEFAULTS; do SERVE_ARGS+=(--sampling-default "$_sd"); done
 
 kill_pidfile "$SPLASH_PID_FILE" "Splash"
 pkill -f "splash serve" 2>/dev/null || true
