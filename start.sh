@@ -45,7 +45,6 @@ PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 # resident vs Flash-Next's 49.5 GiB). Flash-Next stays available via --flash.
 MODEL_FLASH="ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S"   # --flash option
 MODEL_QWEN4="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"               # daily default
-MODEL_27B="unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"   # --27b fallback; adjust quant if yours differs
 
 SPLASH_PORT=8000
 DASH_PORT=8280
@@ -142,7 +141,6 @@ MODEL="${SERVE_MODEL:-$MODEL_QWEN4}"
 for arg in "$@"; do
   case "$arg" in
     --flash) MODEL="$MODEL_FLASH" ;;
-    --27b) MODEL="$MODEL_27B" ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
     --no-prismor) OPEN_PRISMOR_DASH=0 ;;
@@ -154,9 +152,9 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--flash] [--27b] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
-      echo "  Model: default Qwen4-35B-A3B UD-Q4_K_XL; --flash = Qwen3.8-Flash-Next IQ3_S; --27b = fallback 27B"
-      echo "  The engine serves ONE model; after --flash/--27b, set opencode's model to the slug start.sh prints"
+      echo "Usage: $0 [--flash] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
+      echo "  Model: default Qwen4-35B-A3B UD-Q4_K_XL; --flash = Qwen3.8-Flash-Next IQ3_S"
+      echo "  The engine serves ONE model; after --flash, set opencode's model to the slug start.sh prints"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;
@@ -268,7 +266,7 @@ check_model_pairing() {
     if [[ "$want" != "$advertised" ]]; then
       warn "opencode's default model is '$oc_model', but the engine only serves '$advertised'."
       info "  switch it to  splash/$advertised  (opencode /models, or the \"model\" key in ~/.config/opencode/opencode.json)"
-      info "  the other model's slug only appears here after start.sh loads it: --flash or --27b"
+      info "  the other model's slug only appears here after start.sh loads it: --flash"
     else
       info "Model pairing OK: engine and opencode default both resolve to '$advertised'"
     fi
