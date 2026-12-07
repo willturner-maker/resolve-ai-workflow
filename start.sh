@@ -84,9 +84,24 @@ THINKING_BUDGET="${THINKING_BUDGET:-32768}"   # caps runaway thinking; 16384->32
 # QUEUE_SIZE=96 ./start.sh if you want to probe past 64 concurrent streams.
 QUEUE_SIZE="${QUEUE_SIZE:-64}"
 
-# Optional: move the persistent cache to an external SSD,
-# e.g. EXTERNAL_CACHE="/Volumes/YourExternalSSD/splash-cache"
-EXTERNAL_CACHE=""
+# Persistent cache location — moved OFF the home disk (2026-12-07): the 256G tier was
+# saturating ~/Library/Caches/Splash on the boot volume (quota-bound). The external NVMe
+# volume is performance-equivalent for this workload (measured 2.60 GB/s fsync write vs
+# 6.47 internal; the tier consumes ~2.3 MB/restore at ~18 MB/s effective — engine-overhead
+# bound with ~145x headroom, so the interface never binds). Default auto-detects the
+# instrument-tree volume via the unique /Volumes/*/local.AI/bench marker (named-volume
+# rule keeps the real volume out of the repo); override with EXTERNAL_CACHE=<path>.
+# Takes effect at the NEXT engine restart; the old home tier becomes orphaned then —
+# verify (gate + restore percentiles) before reclaiming. NOTE: the engine now requires
+# this volume mounted at startup (the existing validation below fails closed otherwise).
+if [ -z "${EXTERNAL_CACHE:-}" ]; then
+  _cv=$(ls -d /Volumes/*/local.AI/bench 2>/dev/null)
+  _cn=$(printf '%s\n' "$_cv" | grep -c . || true)
+  if [ "$_cn" = "1" ]; then
+    EXTERNAL_CACHE="${_cv%/local.AI/bench}/local.AI/splash-cache"
+  fi
+fi
+EXTERNAL_CACHE="${EXTERNAL_CACHE:-}"   # fail-open: absent/ambiguous -> home-disk default
 
 OPEN_MACMON=1               # second Terminal window running the macmon TUI
 OPEN_METRICS=1              # Prometheus (:9090) + Grafana (:3000); --no-metrics skips
@@ -188,6 +203,7 @@ command -v opencode >/dev/null 2>&1 || error "opencode not found in PATH (run in
 # ── 1. Start Splash ────────────────────────────────────────────────
 info "Starting Splash server with model: $MODEL"
 info "  max-memory=$MAX_MEMORY  max-cache-disk=$MAX_CACHE_DISK  persistent-cache=$PERSISTENT_CACHE"
+info "  cache-dir=${EXTERNAL_CACHE:-<home default>}"
 info "  default-reasoning-effort=$REASONING_EFFORT  thinking-token-budget=$THINKING_BUDGET  sampling-defaults=${SAMPLING_DEFAULTS:-<family defaults>}"
 info "  queue-size=$QUEUE_SIZE (splash default 32; beyond this the frontend returns 503)"
 
