@@ -177,7 +177,7 @@ if [[ -d "$RESOLVE_APP" ]]; then
   else
     record FAIL "resolve app" "live '$v', pin $PIN_RESOLVE_APP"
   fi
-  if pgrep -x "DaVinci Resolve" >/dev/null 2>&1; then
+  if pgrep -f "DaVinci Resolve.app/Contents/MacOS" >/dev/null 2>&1; then
     record PASS "resolve running" "app is up — built-in MCP (19 tools) reachable via the servers"
   else
     record SKIP "resolve running" "app not running (built-in surface unaudited — 74-tool census needs it up)"

@@ -626,3 +626,13 @@ package lags the git tag; pin authority = git describe). User-approved bump, ful
 - Pin sync (standing rule): verify-stack PIN_MCP, README tool-table pins (the wave-history line
   stays on 5.14.23 — 37a ran on it; never rewritten), STACK-LOG (this entry), AGENTS.md MCP
   section — all in this commit.
+
+**2026-12-08 (post-bump tool fix): verify-stack `resolve running` check could never pass.**
+`pgrep -x "DaVinci Resolve"` matched a process name that does not exist — the app's executable
+is `Resolve` (`.../Contents/MacOS/Resolve`); the spaced name only exists on the `.app` bundle.
+The check therefore SKIPped unconditionally (this morning's post-bump-audit "1 SKIP" was this
+bug, not merely the app being down). Fixed to `pgrep -f "DaVinci Resolve.app/Contents/MacOS"`
+(path pattern — app-specific; pgrep excludes itself). Found on the post-5.14.24 re-run (the
+battery probes had launched the app — PID verifiable — and the check still SKIPped).
+Post-fix live verification: **17 PASS / 0 FAIL / 0 WARN / 0 SKIP** — the first fully-clean
+audit, built-in 19-tool surface included.
