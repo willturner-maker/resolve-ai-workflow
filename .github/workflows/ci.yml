@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: shellcheck (all tracked shell scripts)
         run: |
@@ -26,8 +26,8 @@ jobs:
             bash -n "$f" || exit 1
           done
 
-      - name: JSON validity (tracked config)
-        run: python3 -m json.tool opencode.json > /dev/null
+      - name: JSON validity (the tracked config artifact — opencode.json/pyrightconfig.json are machine-local by design, never tracked)
+        run: python3 -m json.tool pyrightconfig.ci.json > /dev/null
 
       - name: precommit-scan — full-tree seal audit
         run: bash tools/precommit-scan.sh --all
