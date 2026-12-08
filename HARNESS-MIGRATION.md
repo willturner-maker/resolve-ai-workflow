@@ -1,5 +1,10 @@
 # Harness migration: Claude Code → OpenCode (2026-11-16)
 
+> **Historical document.** This is the 2026-11-16 migration record (why the harness moved,
+> benchmark-measured). The CURRENT harness state lives in the README "Verified stack" block
+> and `STACK-LOG.md` (dated entries, newest last) — this file's versions and pins are frozen
+> at migration time and are never updated.
+
 This stack was built around Claude Code driving the same local Splash engine through the
 `splash claude` bridge. On **2026-11-16** that harness was removed from this machine and
 replaced by **OpenCode** talking to Splash through its OpenAI-compatible endpoint. This
