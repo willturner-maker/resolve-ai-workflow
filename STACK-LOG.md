@@ -531,3 +531,47 @@ T3 audio-gap trap tier-specific streak 5, T7 render-queue clean streak 6. The st
 "pins ignored" text (pre-5.3.0 era) was corrected before the row: `set_clips_linked` IS
 pin-honored on 5.7.13 — the 30d/31a captured placements were unpinned calls following current,
 exactly as documented for unpinned behavior; brief text is itself a wave-comparability surface.
+
+**2026-12-07→08 window: the Qwen4 era lands in the launcher (release v3.0.0)** — the model axis
+moves and the ops surface grows. **Model**: `Qwen4-35B-A3B UD-Q4_K_XL` is the daily default
+(start.sh; Flash-Next IQ3_S moves behind the new `--flash` flag); the Qwen3.8-27B arm is REMOVED
+(`--27b` + MODEL_27B gone — user decision: Qwen4 outperforms it; HF cache remnants deleted,
+historical wave RECORDs mentioning --27b stay sealed). **Breaking**: the --27b flag and the
+Flash-Next-as-default behavior. **Engine ops since v2.1.1**: `EXTERNAL_CACHE` — persistent KV
+cache off the boot volume (the home 256G tier was saturating: 8,069 demotions refused / 6,821
+write-behind refused / 948 lost-state misses, all fail-closed, zero failures; external NVMe is
+performance-equivalent at 2.60 GB/s fsync — tier consumes ~2.3 MB/restore at ~18 MB/s effective,
+~145x headroom; auto-detects the instrument-tree volume via the unique /Volumes/*/local.AI/bench
+marker, `EXTERNAL_CACHE` env override, fail-open to the home default); official operating point
+explicit (temp 1.0/top_p 0.95/top_k 20 + effort high default); `--weights auto` adopted
+(post-epoch byte-neutral on the 1.7.4 transition probe set); `--shutdown-timeout 15s` (splash
+1.7.4 graceful drain — stop.sh SIGTERM now lets in-flight requests finish); `--headless` flag for
+scripted chains; `--queue-size 64` (32 was the real concurrency ceiling); thinking budget
+16384→32768 (documented from wave data); Prismor dashboard leg (:7070 loopback, pidfile+pkill
+teardown, `--no-prismor`); splash-dashboard pinned to known-good SHA (DASH_PIN b5b82c4) + orphan
+sweep + gated browser open. **splash 1.7.8** (released 12-07 13:26Z, brew ~09:15 PST, engine
+restarted 09:48 — all 11 pinned-argv flags verified in the live process): `--strict-thinking`
+knob (off by default), ISTA-DASLab Qwen4 GSQ-RCO n-gram table support (Flash-Next fallback),
+vision-KV spill accounting + priority-lane preemption, reliability (exit-status reporting,
+shutdown grace, cache-import-on-quit). **SSD-tier re-key event** (12-07 ~17:30 restart): the
+Unsloth "Fix script" commit moved the repo sha (400b9113→252c8a4e) with weights byte-identical →
+new layout hash → new cache namespace (old 95 GB tier GC'd by design; "took back 0 restore
+points over 0 KV blocks"); tier rebuilt as designed (cold req 1: 571K prefill TTFT 97.9 s; reqs
+2-3 cached, TTFT 0.4 s). NOT a stack move — all Qwen4 baselines stand. **Pin refresh (verified)**:
+davinci-resolve-mcp **5.14.23** (bump battery ALL GREEN — first run of the 3-probe battery:
+grader_selftest 73/73 + instrument_replay ALL PASS + probe_409 16/16 + probe_vision_token 33/33
++ probe_output_confinement 16/16; the 5.14.18 tokenless-refusal flip slipped — probe now
+mode-detects warn|refuse), Prismor **1.86.0** (install-hooks re-run, stock V2 emission intact,
+health probe HEALTHY 7/7, semantic_guard heuristic pinned), OpenCode **2.4.5** (mcp_resilience
+flag officially removed — MCP reconnect unconditional, self-heal live-verified after killing both
+stdio servers), blender MCP **2.5.0** (ADDON_PROTOCOL_VERSION 18 matched, addon copies refreshed
+with .bak backups). **Qwen4-era engine stats (wave-derived, benchmarks repo)**: prefix-cache hit
+rate 0.9987 (37a window), draft acceptance 42.4%, walls p50 208 s / 243 s (36a/37a); external-cache
+tier verdict: NO measurable degradation (36a: whole-page KV restores p50 32.8 ms / p95 131 ms,
+88.9 GiB written / 8.7 GiB read, zero spill-moves/suspensions/refusals). **Benchmarks
+cross-reference**: Qwen4 wave rows 34a→37a all clean (echo 0, #409 clean, T7 clean streaks);
+BFCL instrument grew scope+ (22 categories — memory + web_search via a direct Brave shim, the
+scorer's 40%-weighted agentic zero-fill discovery corrected the anchor reading) and landed
+**73.49% — board rank 2/109** on the 2026-11-24 snapshot (band 2–8 under the disclosed WS
+provider mismatch). **Docs pass for the release**: README Verified-stack block + tool-table stamps
+→ live pins (this entry's date), architecture diagram model, mcp-config blender pin 2.5.0.
