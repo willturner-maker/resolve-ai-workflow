@@ -575,3 +575,24 @@ scorer's 40%-weighted agentic zero-fill discovery corrected the anchor reading) 
 **73.49% — board rank 2/109** on the 2026-11-24 snapshot (band 2–8 under the disclosed WS
 provider mismatch). **Docs pass for the release**: README Verified-stack block + tool-table stamps
 → live pins (this entry's date), architecture diagram model, mcp-config blender pin 2.5.0.
+
+**2026-12-08 evening: triple bump train — prismor 1.87.0 / opencode 2.4.6 / blender MCP 2.5.2.**
+All three surfaced by the new `verify-stack.sh --fresh` report (the freshness sweep that used to
+be a manual ritual, now one command), and each went through its documented procedure:
+- **prismor 1.86.0 → 1.87.0**: pip upgrade in the pinned venv; `install-hooks` re-run
+  (user/observe); emission = single `export default` (stock V2); health probe HEALTHY (B2: hook
+  plugin ALIVE on a new session); policy intact (`semantic_guard: mode: heuristic`). Release notes
+  NOT fetched (prismor.dev/changelog 404) — verified functionally instead. The running TUI keeps
+  the pre-reload plugin instance (documented behavior); new sessions run 1.87.0.
+- **opencode 2.4.5 → 2.4.6**: vendor updater (`opencode upgrade 2.4.6`), version confirmed, `.bak`
+  pattern preserved. **install.sh's OPENCODE_PIN was 2.4.2 — pin drift** (the lockstep discipline
+  the file's own comment demands was not followed on the 2.4.3/2.4.5 bumps); fixed to 2.4.6 in the
+  same commit. Running TUI keeps its loaded code (safe).
+- **blender MCP 2.5.0 → 2.5.2**: `uvx mcp-for-blender@2.5.2 update` refreshed both addon copies
+  (5.2/5.3) with `.bak` backups; **ADDON_PROTOCOL_VERSION 18 → 19 on both**, and the 2.5.2 server's
+  EXPECTED = 19 (read from the LIVE package environment, not the uvx cache — a cached EXPECTED=16
+  from an older version was a false lead). Pair matched. Live `~/.config/opencode/opencode.json`
+  pin updated (targeted text replacement; JSON re-validated); mcp-config.md, the verify-stack PIN
+  record, and the README Verified-stack block + table stamp updated in the same commit.
+- Post-bump full audit: **23 PASS / 0 FAIL / 0 WARN / 1 SKIP** (the SKIP is the Resolve app being
+  down — correct behavior), and `--fresh` shows **pin == latest on every component**.

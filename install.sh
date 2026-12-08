@@ -39,7 +39,7 @@ RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC
 # Harness pin (npm @opencode/cli). Bump in lockstep with the harness actually
 # verified on this workstation — same discipline as DASH_PIN in start.sh.
 # v2 only: OpenCode 1.x is a different product line (see section 2 below).
-OPENCODE_PIN="2.4.2"
+OPENCODE_PIN="2.4.6"
 log()  { printf "${BLUE}→${NC} %s\n" "$*"; }
 ok()   { printf "${GREEN}✓${NC} %s\n" "$*"; }
 warn() { printf "${YELLOW}⚠${NC} %s\n" "$*"; }
