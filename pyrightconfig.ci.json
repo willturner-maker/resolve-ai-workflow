@@ -1,0 +1,8 @@
+{
+  "//": "CI-only pyright config (the machine-local pyrightconfig.json is gitignored and stays so). fake-bpy-module is a community stub package: its gaps surface as attribute-access noise on correct Blender code (16 known stub artifacts in exr_title_demo.py as of 2026-12-08 — all reportAttributeAccessIssue/reportOptionalMemberAccess). The gate therefore turns exactly those two stub-noise rules + the stub-source warning off and keeps every REAL type error (undefined names, argument types, general type issues) as a failure.",
+  "typeCheckingMode": "basic",
+  "reportAttributeAccessIssue": "none",
+  "reportOptionalMemberAccess": "none",
+  "reportMissingModuleSource": "none",
+  "include": ["blender"]
+}

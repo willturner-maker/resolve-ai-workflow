@@ -90,7 +90,7 @@ pkill -f "bin/prismor dashboard" 2>/dev/null || true
 # ── 2b. Stop the metrics leg (Prometheus + Grafana brew services) ───
 if command -v brew >/dev/null 2>&1; then
   for svc in prometheus grafana; do
-    if brew services info "$svc" --json 2>/dev/null | grep -q '"running": *true'; then
+    if grep -q '"running": *true' <(brew services info "$svc" --json 2>/dev/null); then
       info "Stopping $svc..."
       brew services stop "$svc" >/dev/null 2>&1 || warn "brew services stop $svc failed"
     fi

@@ -45,7 +45,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-run() { if [[ "$DRY" == 1 ]]; then printf "  [dry-run] %s\n" "$*"; else eval "$@"; fi; }
+run() { if [[ "$DRY" == 1 ]]; then printf "  [dry-run] %s\n" "$*"; else eval "$*"; fi; }
 
 echo "============================================================"
 echo "  Vision add-on: MediaPipe + OpenCV YuNet/SFace for Resolve analysis"
@@ -125,7 +125,8 @@ ok "at first run, and no research-licensed weights are installed anywhere."
 # ── 4. Verify the imports actually import, and the models actually load ─────
 if [[ "$DRY" == 0 ]]; then
   log "verifying imports + model load (a truncated download fails here, not at probe time)"
-  VENV_DIR="$VENV_DIR" MODELS_DIR="$MODELS_DIR" "$VENV_DIR/bin/python" - <<'PY'
+  # env carries the paths into the heredoc interpreter's environment (os.environ)
+  env VENV_DIR="$VENV_DIR" MODELS_DIR="$MODELS_DIR" "$VENV_DIR/bin/python" - <<'PY'
 import os, sys
 import numpy as np, mediapipe as mp, cv2
 print("  python      ", sys.version.split()[0])

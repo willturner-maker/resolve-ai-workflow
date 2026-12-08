@@ -22,7 +22,6 @@ git rev-parse --git-dir >/dev/null 2>&1 || { echo "not a git repo"; exit 2; }
 GITDIR=$(git rev-parse --git-dir)
 TERMS="$GITDIR/info/precommit-terms"
 ALLOWLIST="tools/precommit-allowlist"
-SELF="$(git rev-parse --show-toplevel)/tools/precommit-scan.sh"
 
 # name|regex   (split on the FIRST pipe; the regex may contain pipes)
 rules() {
@@ -48,7 +47,7 @@ fi
 allowed() {
   local a
   for a in "${allow_regexes[@]+"${allow_regexes[@]}"}"; do
-    if printf '%s' "$1" | grep -qEi -- "$a"; then return 0; fi
+    if grep -qEi -- "$a" <<<"$1"; then return 0; fi
   done
   return 1
 }

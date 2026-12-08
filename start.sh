@@ -138,9 +138,11 @@ PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 # SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
 # Unset = daily default below; published rows stay reproducible.
 MODEL="${SERVE_MODEL:-$MODEL_QWEN4}"
+DRY_RUN=0
 for arg in "$@"; do
   case "$arg" in
     --flash) MODEL="$MODEL_FLASH" ;;
+    --dry-run|--print-only) DRY_RUN=1 ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
     --no-prismor) OPEN_PRISMOR_DASH=0 ;;
@@ -152,10 +154,11 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--flash] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless]"
+      echo "Usage: $0 [--flash] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
       echo "  Model: default Qwen4-35B-A3B UD-Q4_K_XL; --flash = Qwen3.8-Flash-Next IQ3_S"
       echo "  The engine serves ONE model; after --flash, set opencode's model to the slug start.sh prints"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
+      echo "  --dry-run: print the fully assembled engine command + every leg's plan, start nothing"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;
     *) echo "Unknown argument: $arg (try --help)" >&2; exit 1 ;;
@@ -194,9 +197,17 @@ tail_logs_on_failure() {
   echo "── last 40 lines of $LOG_ERR ──" >&2; tail -n 40 "$LOG_ERR" 2>/dev/null || true
 }
 
-command -v splash >/dev/null 2>&1 || error "splash not found in PATH (brew tap incoai/tap && brew install incoai/tap/splash)"
-command -v opencode >/dev/null 2>&1 || error "opencode not found in PATH (run install.sh first)"
-[[ -n "$EXTERNAL_CACHE" && ! -d "$EXTERNAL_CACHE" ]] && error "EXTERNAL_CACHE path does not exist: $EXTERNAL_CACHE"
+if (( DRY_RUN )); then
+  # preview mode: missing binaries are warnings, never fatal — the assembled
+  # command is the product (this is what CI exercises on a bare runner)
+  command -v splash   >/dev/null 2>&1 || warn "[dry-run] splash not in PATH — fine for a preview"
+  command -v opencode >/dev/null 2>&1 || warn "[dry-run] opencode not in PATH — fine for a preview"
+  [[ -n "$EXTERNAL_CACHE" && ! -d "$EXTERNAL_CACHE" ]] && warn "[dry-run] EXTERNAL_CACHE path does not exist: $EXTERNAL_CACHE"
+else
+  command -v splash >/dev/null 2>&1 || error "splash not found in PATH (brew tap incoai/tap && brew install incoai/tap/splash)"
+  command -v opencode >/dev/null 2>&1 || error "opencode not found in PATH (run install.sh first)"
+  [[ -n "$EXTERNAL_CACHE" && ! -d "$EXTERNAL_CACHE" ]] && error "EXTERNAL_CACHE path does not exist: $EXTERNAL_CACHE"
+fi
 
 # ── 1. Start Splash ────────────────────────────────────────────────
 info "Starting Splash server with model: $MODEL"
@@ -222,6 +233,26 @@ SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
 [[ $PERSISTENT_CACHE -eq 1 ]] && SERVE_ARGS+=(--persistent-cache)
 [[ -n "$EXTERNAL_CACHE" ]] && SERVE_ARGS+=(--cache-dir "$EXTERNAL_CACHE")
 for _sd in $SAMPLING_DEFAULTS; do SERVE_ARGS+=(--sampling-default "$_sd"); done
+
+if (( DRY_RUN )); then
+  # Zero-side-effect preview: exits BEFORE any kill/launch/truncation below, so
+  # a dry-run can never touch a running engine, a log file, or a window. The
+  # assembled SERVE_ARGS line is the product (CI asserts the pinned flags on it).
+  info "[dry-run] preview only — no process will be started, killed, or window opened"
+  info "[dry-run] engine command: splash ${SERVE_ARGS[*]}"
+  info "[dry-run] would kill+restart via pidfiles: splash, dashboard, prismor dashboard"
+  if [[ ${HEADLESS:-0} -eq 1 ]]; then
+    info "[dry-run] --headless: dashboard + opencode legs skipped (engine path only)"
+    [[ $OPEN_METRICS -eq 1 ]] && info "[dry-run] would start metrics services (prometheus :9090, grafana :3000)"
+  else
+    _metrics="skipped"; [[ $OPEN_METRICS -eq 1 ]] && _metrics="prometheus :9090 + grafana :3000"
+    _prismor="skipped"; [[ $OPEN_PRISMOR_DASH -eq 1 ]] && _prismor=":$PRISMOR_DASH_PORT"
+    _macmon="skipped";  [[ $OPEN_MACMON -eq 1 ]] && _macmon="Terminal window"
+    info "[dry-run] would start: dashboard :$DASH_PORT · metrics $_metrics · prismor dashboard $_prismor · macmon $_macmon"
+    info "[dry-run] would exec: opencode (project $PROJECT_DIR)"
+  fi
+  exit 0
+fi
 
 kill_pidfile "$SPLASH_PID_FILE" "Splash"
 pkill -f "splash serve" 2>/dev/null || true
@@ -321,7 +352,7 @@ fi   # end of --headless dashboard guard
 # for external dirs, or provisioning silently no-ops).
 if [[ $OPEN_METRICS -eq 1 ]] && command -v brew >/dev/null 2>&1; then
   for svc in prometheus grafana; do
-    if brew services info "$svc" --json 2>/dev/null | grep -q '"running": *true'; then
+    if grep -q '"running": *true' <(brew services info "$svc" --json 2>/dev/null); then
       info "$svc already running."
     elif formulas="$(brew list --formula 2>/dev/null)"; then
       if grep -qx "$svc" <<<"$formulas"; then
