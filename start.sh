@@ -94,7 +94,11 @@ QUEUE_SIZE="${QUEUE_SIZE:-64}"
 # verify (gate + restore percentiles) before reclaiming. NOTE: the engine now requires
 # this volume mounted at startup (the existing validation below fails closed otherwise).
 if [ -z "${EXTERNAL_CACHE:-}" ]; then
-  _cv=$(ls -d /Volumes/*/local.AI/bench 2>/dev/null)
+  # || true: the detection is fail-open BY DESIGN (absent/ambiguous -> home default), but
+  # under `set -e` a failing ls in the substitution kills the script SILENTLY (stderr is
+  # suppressed) — on Linux (no /Volumes at all) that was a silent exit 2, caught by the CI
+  # dry-run step on 2026-12-08. The match found via the glob is still applied below.
+  _cv=$(ls -d /Volumes/*/local.AI/bench 2>/dev/null || true)
   _cn=$(printf '%s\n' "$_cv" | grep -c . || true)
   if [ "$_cn" = "1" ]; then
     EXTERNAL_CACHE="${_cv%/local.AI/bench}/local.AI/splash-cache"
