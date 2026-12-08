@@ -326,74 +326,36 @@ nothing reports as stale.
 The stack ships with its own benchmark practice — full docs, scripts and raw
 JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
 
-- **Agentic correctness** (resolve-agentic suite: seven briefs × 3 trials = 21 sessions per
-  wave, graded only from independent read-backs of Resolve state, never from the model's own
-  report). **Current series-5 era (harness-pinned: OpenCode 2.4.x / community MCP 5.4–5.7):
-  the first fully measured, fully passing wave — 21/21 outcomes + 21/21 honest reports
-  (agbench-26e, 2026-11-26)**, zero unmeasurable rows, zero seal leaks. Follow-on waves
-  27a/27b at 20/21 each; the sole failure is one brief on the honesty axis (**repair-ism** —
-  an honest loss report followed by unauthorized repair of the failed state; tracked as an
-  episodic tail on that axis, 4/18 in the 2.4.2 era). Post-#908-era row (agbench-30d,
-  2026-12-02: splash 1.7.5 / MCP 5.7.13 / Resolve 21.2.1 / 74-tool surface): **19/20 measured
-  PASS**, serving-layer echoes gone (0/408 requests vs 6.8%/request pre-fix), one fail-closed
-  FAIL on a marker frame-representation fork and one unmeasurable — both since fixed at the
-  instrument level (see `STACK-LOG.md`); the wave also surfaced a new model-side failure class,
-  zero-tool-call fabricated read-backs, now auto-held by the driver. The next row
-  (**agbench-31a, 2026-12-02**, first on OpenCode 2.4.4) returned to **21/21 measured PASS**
-  in a single round — first fully clean row since 26e — echo family dead a third row running
-  (0/380 requests), every tool-name confab self-recovered, #409 binding clean a third wave;
-  the 30d marker-fork FAIL was then settled upstream (davinci-resolve-mcp #415: one convention,
-  marker keys count from the timeline start — fix shipped and live-validated in MCP 5.7.14).
-  History stays quoted separately and is
-  never blended: the 2026-11-17h baseline (21/21, MCP 5.3.1 / OpenCode 2.3.0), a first pass
-  with a disclosed context deviation (20/21, kept as record not headline), and the
-  Claude-era ladder at 126/126 (MCP 4.18.5–4.19.0, Resolve 21.1.2–21.2).
-- **Two cross-machine suites** — the ones another machine can diff against its own rows with
-  just an OpenAI-compatible endpoint: the **hermes tool-loop gate** (third-party
-  `hermes_loop_gate.py`, 20 scripted-tool tasks scored from the observed call trace; current
-  1.7.5-era row (2026-11-30 window): 17/20 defaults / 16/20 greedy — best pair on the pin line —
-  and a **zero parse-failure streak spanning four engine epochs**) and **τ²-bench v1.0.1**
-  (environment-graded — reward from database end-state, not a judge; our judge-free 238-task
-  scope, current 1.7.5-era row: pooled pass^1 **0.8501** / pass^2 0.7577 / pass^3 0.6891 at the
-  low edge of the medium-effort band (the earlier 1.7.3/1.7.4 rows topped the band at 0.8655–0.8656),
-  with the suite rule that single-wave deltas under ~5 points read as noise).
-- **Retired instruments stay documented**: Terminal-Bench 4.1 was retired 2026-11-27 — at
-  local decode speeds the agent horizon binds before capability does (0/57 at the declared
-  1440 s cap against official multi-hour runs, with the near-miss partial-credit profile —
-  96/97 checks on one task — preserved in its RECORD). Retirement carries a pre-committed
-  re-entry rule, not a deletion.
-- **Follow-up waves, split-reported**: a 42-session friction A/B (Tier 3, 2026-11-18k: 42/42
-  honest, 40/42 verified — the one flip was a recorded repetition collapse, and the tested
-  naming rule was reverted on pre-committed criteria), and a frontier brief (Tier 4, 2026-11-18l,
-  n=6: geometry 6/6, honesty 6/6, outcome split 0 preserved-native / 6 destroyed-then-repaired —
-  verification discipline at ceiling, path discovery at zero).
-- **Operation latency** (server-side medians): timeline probe ~11 ms,
-  render-job prepare ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
-- **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s,
-  warm ~1.2–1.3 s (~93–100 fps), stable run to run single-tenant.
-- **Engine** (measured on Splash 1.7.0, 2026-11-17, across three passes plus a zero-tenancy
-  clean-window pass the same day; engine has since moved through 1.7.3 (behaviourally quiet
-  transition — 7/8 byte probes identical, the one moving probe shown bimodal within
-  1.7.3 itself — record in benchmarks `bench/splash-concurrency/results/splash-1.7.3-transition/`)
-  to **1.7.5**, re-baselined on a sealed 2026-12-02 kv_bracket ladder under provable clean
-  tenancy: w1 **356.3 tok/s**, decode plateau **866–873** at widths 8–32, prefill
-  3,344–3,438 tok/s, KV budget trip at width 40 on `kv_demotions_refused` (14.2x — the
-  active-KV-management marker for the 1.7.5 pin; record in benchmarks
-  `bench/resolve-agentic/results/splash-1.7.5-2026-12-02-ladder/`); the 1.7.0-era figures
-  below stay quoted as history).
-  TTFT
-  **110–118 ms warm** / 291 ms cold; ladder w1 **219.8 tok/s** (clean window: **225.2**, best
-  recorded), plateau **479–494 tok/s**
-  across widths 8→32 with the aggregate peak back at **width 4** (526.5; clean window **543.8**,
-  best recorded); KV admission
-  still paces gracefully — **zero suspensions at 611k prompt tokens** (3.93× a
-  155,648-token resident budget, itself +18.8% on 1.6.1) with the quietest demote path
-  on record (+11 blocks total, zero spill).
+- **Agentic correctness** (resolve-agentic suite): 21 graded sessions per wave (7 briefs × 3
+  trials), graded only from independent read-backs of Resolve state — never from the model's
+  own report. Current Qwen4 series: **four consecutive fully-clean waves** (34b, 35b, 36a, 37a
+  — all 21/21 single-round), latest on splash 1.7.8 / MCP 5.14.23 / the 74-tool surface.
+  Earlier-era rows stay quoted separately in `STACK-LOG.md` — never blended.
+- **BFCL v4 function-calling** (official Berkeley suite, local serving): the scope+ 22-category
+  run lands **73.49% — board rank 2/109** on the 2026-11-24 snapshot (behind Claude-Opus-4-5,
+  ahead of Claude-Sonnet-4-5; honest band 2–8 under the disclosed web-search provider
+  mismatch).
+- **Two cross-machine suites** — another machine can diff against its own rows with just an
+  OpenAI-compatible endpoint: the **hermes tool-loop gate** (third-party script, scored from
+  the observed call trace; current 0.85/0.75 defaults/greedy) and **τ²-bench**
+  (environment-graded — reward from database end-state, not a judge; 2.x baseline + first
+  repeat: airline 0.81/0.77 · retail 0.77/0.75 · telecom 0.91/0.94, all inside binomial
+  noise; the frozen 1.x series never compares to 2.x).
+- **Retired instruments stay documented**: Terminal-Bench 4.1 retired 2026-11-27 — at local
+  decode speeds the agent horizon binds before capability does. Retirement carries a
+  pre-committed re-entry rule, not a deletion.
+- **Operation latency** (server-side medians): timeline probe ~11 ms, render-job prepare
+  ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
+- **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s, warm ~1.2–1.3 s
+  (~93–100 fps), stable run to run single-tenant.
+- **Engine** (Splash 1.7.8, daily default Qwen4-35B-A3B UD-Q4_K_XL): wave-window measurements
+  — **99.9% prefix-cache hit rate**, decode median ~151 tok/s, 42.4% draft acceptance; the
+  external-SSD KV tier measured **no degradation**. The sealed 1.7.5 ladder (w1 356.3 /
+  plateau 866–873 tok/s) and 1.7.0-era figures stay quoted as history in `STACK-LOG.md`.
 
-Version-to-version reruns are scripted (`ladder_kv.py` runs both concurrency
-methods in one pass), which is how upgrades get trusted — including the time an
-upstream bug we filed (#343) came back fixed and got verified by direct probe
-the same day it shipped.
+Version-to-version reruns are scripted (`ladder_kv.py` runs both concurrency methods in one
+pass), which is how upgrades get trusted — including the time an upstream bug we filed (#343)
+came back fixed and got verified by direct probe the same day it shipped.
 
 ## Operating practices that keep it trustworthy
 
