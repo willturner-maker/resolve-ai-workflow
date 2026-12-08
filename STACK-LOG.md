@@ -596,3 +596,33 @@ be a manual ritual, now one command), and each went through its documented proce
   record, and the README Verified-stack block + table stamp updated in the same commit.
 - Post-bump full audit: **23 PASS / 0 FAIL / 0 WARN / 1 SKIP** (the SKIP is the Resolve app being
   down — correct behavior), and `--fresh` shows **pin == latest on every component**.
+
+**2026-12-08 (post-sweep bump): davinci-resolve-mcp 5.14.23 → 5.14.24.**
+The freshness sweep's `git fetch --tags` caught the new tag mid-sweep (npm still 5.14.23 — the
+package lags the git tag; pin authority = git describe). User-approved bump, full procedure:
+- **Contents (`35c8322c`)**: nine previously-ungated write tools decorated `@_destructive_op`
+  (color_group, gallery, layout_presets, media_storage, project_manager_cloud,
+  project_manager_database, project_manager_folders, setup, timeline_versioning — 28 write
+  actions rated/registered, none archiving the working timeline); `timeline_versioning.prune`
+  HIGH + confirm-token gated AND its silent no-op bug fixed (DeleteTimelines was called on
+  Project, which has no such method — prune never deleted anything; now deletes through the
+  media pool + bin readback); `project_manager_folders.delete` HIGH; ratchet name patterns
+  += prune/rollback/unlink/expand/patch, write backlog 140 → 116. 17 files, +461/−54 (tests
+  +269 incl. the new `test_write_backlog_undecorated_tools.py`).
+- **Procedure**: `git fetch --tags` + `git checkout v5.14.24` + marker hand-bump; lockfile
+  delta = VERSION lines only → NO npm step; stale stdio servers killed → respawned on the new
+  code (session server PID-verified post-checkout; live responses carry
+  `publisher_version: 5.14.24`; a tokenless `color_group.set_name` probe returned the new
+  security block — risk-rated, audited, zero side effects).
+- **BUMP BATTERY ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS (incl. the
+  30a misbind replay) + probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement
+  16/16; teardowns left=[] / scratch roots removed; benchmarks tree clean (probe logs gitignored).
+- **Structural**: 37+18+19=74 holds (catalog recount post-respawn). Surface mass NOT
+  re-measured — no committed method; the 222,768 B bump-era baseline stands until the next
+  pre-dispatch measurement establishes the new one.
+- **WATCH ITEM (open)**: the 5.14.18 tokenless-refusal flip slipped again — 5.14.19..24 shipped
+  without VISION_TOKEN_REQUIRED (24's changelog is write-gating only); the probe mode-detects
+  (warn|refuse; silent acceptance = regression).
+- Pin sync (standing rule): verify-stack PIN_MCP, README tool-table pins (the wave-history line
+  stays on 5.14.23 — 37a ran on it; never rewritten), STACK-LOG (this entry), AGENTS.md MCP
+  section — all in this commit.
