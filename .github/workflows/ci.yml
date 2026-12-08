@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck (all tracked shell scripts)
+        run: |
+          shellcheck install.sh start.sh stop.sh \
+            tools/precommit-scan.sh tools/precommit-selftest.sh tools/verify-stack.sh \
+            vision/install-vision.sh
+
+      - name: bash syntax
+        run: |
+          for f in install.sh start.sh stop.sh tools/precommit-scan.sh tools/precommit-selftest.sh tools/verify-stack.sh vision/install-vision.sh; do
+            bash -n "$f" || exit 1
+          done
+
+      - name: JSON validity (tracked config)
+        run: python3 -m json.tool opencode.json > /dev/null
+
+      - name: precommit-scan — full-tree seal audit
+        run: bash tools/precommit-scan.sh --all
+
+      - name: precommit-scan selftest (rules fire, allowlist bypasses, real secrets stay caught)
+        run: bash tools/precommit-selftest.sh
+
+      - name: start.sh --dry-run (flag assembly; zero side effects by construction — exits before any kill/launch/truncation)
+        run: |
+          set +e
+          out=$(bash start.sh --dry-run 2>&1); rc=$?
+          set -e
+          printf '%s\n' "$out"
+          (( rc == 0 )) || exit "$rc"
+          # the pinned-argv battery: every flag the live engine must run with
+          for flag in \
+            "--sampling-default temperature=1.0" "--sampling-default top_p=0.95" \
+            "--sampling-default top_k=20" "--default-reasoning-effort high" \
+            "--thinking-token-budget 32768" "--queue-size 64" "--shutdown-timeout 15s" \
+            "--weights auto" "--persistent-cache" "--max-memory 56G" "--max-cache-disk 256G" \
+            "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL" "[dry-run]"; do
+            grep -qF -- "$flag" <<<"$out" || { echo "MISSING in dry-run output: $flag"; exit 1; }
+          done
+          out2=$(bash start.sh --dry-run --flash 2>&1)
+          grep -qF "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S" <<<"$out2" || { echo "MISSING --flash slug"; exit 1; }
+          bash start.sh --help > /dev/null
+
+      - name: pyright (tracked Blender script; stub-noise rules scoped off in pyrightconfig.ci.json — real type errors still fail)
+        run: |
+          pip install pyright fake-bpy-module-latest
+          pyright -p pyrightconfig.ci.json
