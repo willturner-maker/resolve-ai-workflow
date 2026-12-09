@@ -802,3 +802,49 @@ only) — the 74-tool surface stands; mass re-measure at the next dispatch. **Wa
 `RESOLVE_BUSY` under gate contention is a NEW error shape for driver pool-watch/RECORDs (the
 two-lane paired shape now contends machine-wide, by design); project-scoped confirm tokens are
 invisible to single-project waves; timeline pins still bind mutators (probe_409 re-verified).
+
+**2026-12-09 (just past midnight) bump: splash 1.7.8 → 1.8.0.** User spotted the release
+minutes after it published (07:53:58Z = 12-08 23:53:58 PST) and directed the bump in sequence
+after the 5.14.34 MCP sprint bump ("do the davinci-resolve-mcp bump first … and then bump
+splash to 1.8.0"). Upstream contents: **16.5% faster Qwen4 agent decode** (new engine +
+Inco DFlash2 draft — OUR model family; sampled decode 14.1% faster, faster on 31/33 replay
+turns), long-chat cache fix (320-turn Qwen4 chat: cache-state losses 58→0, mean TTFT
+1.12→0.89 s), **4-bit KV `--kv-format nvfp4` opt-in** (71% more token slots at the same
+memory; decode matched INT8 — NOT adopted at this bump, one variable at a time), 97%-smaller
+weight updates (tensor-level reuse), Inkling 2/Flint thinking budgets (not our family),
+Qwen prefill/decode gains across dense + MoE.
+
+Procedure: `brew update` (tap moved 1.7.8 → 1.8.0 bottled) + `brew upgrade splash`.
+**brew removed the 1.7.8 Cellar — no local rollback path** (reinstall from the tap if ever
+needed; noted as a deviation from the 12-05 .bak-rollback pattern). Pre-restart standing
+check: BOTH resolved tree shas still matched the record (42215e38 Qwen4 + e8b30a85
+Flash-Next), old cache namespace `65f648c2` noted. Engine restart reproduced start.sh's
+dry-run SERVE_ARGS exactly (kill pidfile → pkill serve → pkill supervisor → truncate logs →
+nohup → pidfile → ready loop): **READY in ~62 s**.
+
+Post-restart, exactly as the release notes predicted: the unpinned online start auto-paired
+**Inco's fine-tuned DFlash2 draft** (`incoai/Qwen4-35B-A3B-DFlash2@c5a91526`, 0.79 GB
+fetched, cached files reused — the 97%-reduction mechanism at work). The Qwen4 resolved tree
+re-keyed **42215e38 → 1be43702** (10/10 manifest files byte-exact, 0 mismatches); Flash-Next
+tree unchanged (e8b30a85). Cache namespace re-keyed to **`b98a32ba`** (fresh persistent prefix
+cache — the draft-swap cost); the old **`65f648c2` (107 G) was DELETED** per the 12-07
+dead-namespace rule. Live state: argv **10/10** pinned flags on the new process, /status ready
++ pressure normal + 1,048,576 context, serving the Qwen4 slug; err log = one benign
+HF-unauthenticated rate-limit warning.
+
+**Bump battery ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS +
+usage_stats selftest 18/18 + warmup gate **PASS** (cold pass-1 **9.56 s** on the fresh
+namespace — first-pass confounder, vs 1.7.8 external-tier cold 6.91 s; warm 0.14/0.11 s,
+repeats 100% cached, ~48,224 tokens resident) + echo **0/144** across all six schema-mass
+arms, including real 73-tool + history at the 222,973 B baseline (#899 family clean on 1.8.0;
+surface mass unchanged at 5.14.34).
+
+**Wall-time baselines re-base at the next wave** — declared stack move for the walls series
+(38a p50 202 s paced the old engine; upstream claims ~16.5% decode headroom on our family).
+MTP watch unchanged: 1.8.0's draft is DFlash2, not MTP; splash still does not read MTP.
+Pin synced across all authorities (verify-stack `PIN_SPLASH` + this entry + README table row
++ Verified-stack block + Engine headline — the block's stale "262k context" corrected to
+1M/1,048,576 in both places, pre-existing drift + AGENTS.md splash section). Known stale
+line flagged, NOT touched: the README wave-series headline still reads "four consecutive …
+latest on splash 1.7.8 / MCP 5.14.23" (predates 38a) — front-door maintenance for the next
+wave-records pass.
