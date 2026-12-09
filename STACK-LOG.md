@@ -689,3 +689,16 @@ write-gating line, continued:
   stack block — the block had **drifted to 5.14.23** during the 5.14.24 bump and is
   corrected here (the wave-history line stays on 5.14.23: 37a ran on it; never
   rewritten), STACK-LOG (this entry), AGENTS.md MCP section.
+
+**2026-12-08 (evening freshness sweep, post-5.14.30 bump): full audit clean — nothing to upgrade.**
+`verify-stack.sh --fresh`: **24 PASS / 0 FAIL / 0 WARN / 0 SKIP**, pin == latest on all seven
+freshness checks (splash 1.7.8 · davinci-resolve-mcp v5.14.30 — re-confirmed via `git ls-remote`
+after the bump: no newer tag upstream · mcp-for-blender 2.5.2 · opencode 2.4.6 · prismor 1.87.0 ·
+mediapipe 1.3.0 · opencv-contrib 5.1.0.95 — the standing wheel-watch check ran inside the audit).
+`brew outdated` clean across the non-pin brew components (ffmpeg 9.1 installed and current).
+Resolve app: no committed check method; a web sweep surfaced only the 21.2 release itself
+(11-04) — the installed **21.2.1** (12-02) is the newest confirmable build.
+Found + fixed: the README Verified-stack macmon entry had drifted (**0.12.0** — STACK-LOG already
+noted 0.12.1 on 11-28; **0.12.2** is installed and is brew-current) → snapshot corrected to 0.12.2.
+Open, not upgradeable: the 5.14.18 tokenless-refusal flip (third slip — 5.14.30 source still only
+warns; probe mode=warn) and opencode PR #65860 (merged-or-not, 2.4.6 is the newest release).
