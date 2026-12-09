@@ -636,3 +636,56 @@ bug, not merely the app being down). Fixed to `pgrep -f "DaVinci Resolve.app/Con
 battery probes had launched the app — PID verifiable — and the check still SKIPped).
 Post-fix live verification: **17 PASS / 0 FAIL / 0 WARN / 0 SKIP** — the first fully-clean
 audit, built-in 19-tool surface included.
+
+**2026-12-08 (evening bump): davinci-resolve-mcp 5.14.24 → 5.14.30.**
+User-approved bump. Upstream cadence was unusual: **v5.14.25** published 21:57Z, then
+5.14.26–29 were committed but **never published** (two tests added in 5.14.25 failed on
+Windows CI), and **v5.14.30** (22:18Z) ships as the cumulative release carrying all of
+their changes — only tags v5.14.25 and v5.14.30 exist upstream. The whole range is the
+write-gating line, continued:
+- **5.14.25** (`8040a30f`): media-identity writes that had passed every gate
+  (`media_pool_item.replace_clip` was a bare `ReplaceClip(path)`, same for relink/unlink/
+  full-res/proxy links) now rated — HIGH + confirm-token + audit for replace/relink/
+  unlink/full-res (incl. the `media_pool_item_markers` copies and `safe_`/`_checked`
+  variants), MEDIUM for proxy links; every applied identity write leaves a
+  `media_pool_changes` before/after row. Backlog 116 → 103.
+- **5.14.26** (`74f72215`): bulk, grade and Fusion writers archive before they run —
+  the four wholesale-grade writers + `propose_grade execute=true` HIGH, `safe_set_cdl` /
+  `grade_version_restore` / bulk item writers / Fusion tool-writes MEDIUM, Fusion
+  additions/keyframe/cache LOW; LUT exports no longer archive. Backlog 103 → 77.
+- **5.14.27** (`66f78e25`): `media_pool.append_to_timeline` archives the timeline first
+  (once per run, `brain_edits` row; a timeline pin makes the pinned timeline current
+  before the archive).
+- **5.14.28** (`5faecbdc`): the last 77 unrated writes rated — **the write-ratchet
+  backlog (140 at the start of this work) is empty**; navigation becomes its own LOW
+  class (never blocked, never archives); `project_settings.insert_audio` archives;
+  `timeline_markers.clear_annotations_by_scope` HIGH; project/database switching MEDIUM.
+- **5.14.29** (`67540506`): ~190 never-rated dispatched actions classified; **safe mode
+  now fails closed on unrated actions** (refused unless `allow_risky_operation`, audit
+  row `safe_mode_unrated`); `project_manager.close` + `resolve_control.quit` HIGH.
+- **5.14.30** (`94fd4ee6`): Windows test fix only (three test files close the
+  timeline-brain DB before removing temp dirs).
+- Range diffstat: 22 files, +1649/−179. Changelog carries NO tool additions or removals
+  (ratings/gating/archiving only) — the 37+18+19 = **74-tool surface** stands.
+- **Procedure**: `git fetch --tags` + `git checkout v5.14.30` + marker hand-bump
+  5.14.24→5.14.30; lockfile/package.json delta = VERSION lines only → **NO npm step**;
+  stale stdio servers killed → respawned on the new code (both session servers
+  PID-verified post-checkout; live `resolve_control.get_version` reports
+  `mcp.version: 5.14.30`; the advanced server's `capabilities` answers in the
+  5.14.23+ install-command format).
+- **BUMP BATTERY ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS +
+  probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16;
+  teardowns left=[] / scratch roots removed.
+- **WATCH ITEM (open — third slip)**: the 5.14.18 tokenless-refusal flip slipped again —
+  5.14.19..30 shipped without VISION_TOKEN_REQUIRED; the 5.14.30 source still only
+  appends the deprecation warning (code comment: "then refused (VISION_TOKEN_REQUIRED)
+  unless force=true" — the refusal is not implemented). probe_vision_token mode-detects:
+  **mode=warn as of v5.14.30** (no silent acceptance).
+- Note: the server's cached MCP update check still names latest_tag v5.14.23 (checked
+  16:43Z, before today's releases) — stale cache that refreshes on its own schedule;
+  `update_decision` is none. Git tag + GitHub releases are the authority (5.14.30 is the
+  latest of both).
+- Pin sync (standing rule): verify-stack PIN_MCP, README tool-table pins + Verified
+  stack block — the block had **drifted to 5.14.23** during the 5.14.24 bump and is
+  corrected here (the wave-history line stays on 5.14.23: 37a ran on it; never
+  rewritten), STACK-LOG (this entry), AGENTS.md MCP section.
