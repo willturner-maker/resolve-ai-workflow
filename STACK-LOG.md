@@ -770,3 +770,35 @@ zero transaction errors, zero TimelineTrack transients. Harness preflight logged
 2.4.6→2.5.0 drift as usual; dashboard auto-regen no-op (no wave row). Teardown: DB `[]`
 (wrapper delete, attempts 1, leftover null), render dir + smoke GT/prestate removed; smoke
 results + purge census stay local (gitignored/untracked).
+
+**2026-12-09 (just past midnight) bump: davinci-resolve-mcp 5.14.31 → 5.14.34 — the
+40-minute sprint.** User-directed ("bump to whatever is most current"). Upstream shipped THREE
+gating/concurrency fixes within ~40 minutes of the 5.14.31 bump (5.14.32 at ~23:4x, 5.14.33,
+5.14.34 by ~23:55 PST); a settle-check automation armed for 00:30 was CLEARED by the direct
+instruction before it could fire. The sprint, per release:
+- **5.14.32** — one Resolve gate for every tool, the panel, and other processes: bridge calls
+  serialized machine-wide (fcntl file lock; `RESOLVE_BUSY` after `RESOLVE_MCP_GATE_TIMEOUT`
+  30 s default, `busy_with` names the holder); `media_analysis` moved off the event loop to a
+  worker thread; the control panel uses the same gate. New `resolve_gate.py` + 11 tests.
+- **5.14.33** — `media_analysis` writes go through the write gate: the tool was ungated (63 of
+  76 actions unrated); `cleanup_artifacts frames_only:false` (wipes the whole analysis root
+  incl. the brain DB + human corrections) is now HIGH + safe-mode gated; `commit_vision` /
+  `analyze_*` / `publish_clip_metadata` rated MEDIUM. New test suite (6 tests).
+- **5.14.34** — analysis runs and confirm tokens PROJECT-scoped: a token issued in project A
+  can no longer be spent after switching to B (`PROJECT_CHANGED` refusal naming both projects);
+  runs/initiators/idle-timers keyed by project root. New test suite (8 tests).
+
+Procedure: `git fetch --tags` + `git checkout v5.14.34` (`7544360c`, clean tree) + marker
+hand-bump 5.14.31→5.14.34 (backup `.pre-5.14.34.bak`); **no npm/pip step** (resolve-advanced/
++ requirements.txt + venv/ untouched across the range); stale stdio server killed + respawned
+— live `resolve_control.get_version` reports `mcp.version: 5.14.34`, Resolve 21.2.1.7
+connected, update feed settled (`none`).
+**Bump battery ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS +
+probe_409_binding 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16
+(all exit 0, zero FAIL lines). **WATCH ITEM: the tokenless-refusal flip is now a FIFTH slip** —
+5.14.19..34 shipped without VISION_TOKEN_REQUIRED; probe V6 mode-detected **warn** as of
+v5.14.34. **Structural: NO tool adds/removes in 5.14.32–34** (internal gate modules + dispatch
+only) — the 74-tool surface stands; mass re-measure at the next dispatch. **Wave-note**:
+`RESOLVE_BUSY` under gate contention is a NEW error shape for driver pool-watch/RECORDs (the
+two-lane paired shape now contends machine-wide, by design); project-scoped confirm tokens are
+invisible to single-project waves; timeline pins still bind mutators (probe_409 re-verified).
