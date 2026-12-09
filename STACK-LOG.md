@@ -723,3 +723,50 @@ wave dispatch unaffected (standalone `opencode run` sessions spawn their own ser
 new binary). Supersedes the prior entry's "2.4.6 is the newest release" note by name — and
 upstream watch: **PR #65860 (undeclared-tool-call name truncation) checked at this bump —
 still open/unmerged**, so 2.5.0 does not carry it.
+
+**2026-12-08 (late night) bump: davinci-resolve-mcp 5.14.30 → 5.14.31.**
+User-requested bump, right after the opencode 2.5.0 restart (the TUI/service now run 2.5.0;
+the 19:50 `serve --service` pool and the 22:55 standalone pool both still held 5.14.30 servers).
+Single-fix release upstream: **timeline-brain DB threading** — each thread gets its own SQLite
+connection (was: one cached connection shared across threads, so a second thread's write
+transaction either failed "cannot start a transaction within a transaction" or committed/rolled
+back with the other thread's); schema/migrations run once per database per process; a dead
+thread's connection is closed on the next open; `close()`/`close_all()` close every thread's
+connection; the public `connect`/`transaction` API is unchanged. Ships
+`tests/test_brain_db_thread_connections.py` (6 tests; 4 fail on 5.14.30, the 2 controls pass on
+both). **No npm/pip step**: the lockfile/package.json delta = VERSION lines only;
+resolve-advanced/ and requirements.txt untouched.
+Procedure: `git fetch --tags` + `git checkout v5.14.31` (clean tree, no `-f` needed) + marker
+hand-bump 5.14.30→5.14.31 (backup `.davinci-resolve-mcp-managed.json.pre-5.14.31.bak`); BOTH
+stale stdio server sets killed (service pool pids 1709/1710 + standalone pool 13568/13569;
+pylauncher bridges left per rule), respawned on the next MCP call — live
+`resolve_control.get_version` reports `mcp.version: 5.14.31`, Resolve Studio 21.2.1.7 connected.
+**Bump battery ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS +
+probe_409_binding 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16
+(all exit 0, zero FAIL lines; probe sessions landed in the gitignored probe-sessions/ dirs).
+**WATCH ITEM: the 5.14.18 tokenless-refusal flip is now a FOURTH slip** — 5.14.19..31 shipped
+without VISION_TOKEN_REQUIRED; probe_vision_token V6 mode-detected **warn** as of v5.14.31
+(deprecation window still open, silent acceptance still absent).
+**Full sweep** `tools/verify-stack.sh --fresh`: **24 PASS / 0 FAIL / 0 WARN / 0 SKIP** (exit 0) —
+all components at pin; the --fresh latest-available report shows nothing pending (the feed still
+lists 5.14.30 as newest published — the git tag is the authority; same shape as the never-published
+5.14.26–29). Pin synced across all four authorities (verify-stack `PIN_MCP` + this entry +
+README Verified-stack block + the AGENTS.md MCP pin line). The stale analysis-dashboard child
+(port 8765, "Dashboard Analysis") was left running — it belongs to the killed service pool's
+server but is independently re-launchable via `resolve_control.open_control_panel`.
+
+**Post-bump smoke (same night): the full wave path rehearsed on the new pin.** Built
+`_mcp_AGBench-531smoke` (`--stage all --fresh`), purged IMMEDIATELY per the 27a rule (builder
+flagged the usual 4 archived siblings → 14→10 timelines, re-dry clean, census path-clean), then
+dispatched the **T1r1+T2r1 two-lane pair** (daily-default engine, `--probe-observe`): both
+trials ok first-attempt (walls 50.3 s / 78.0 s), T1 4/4 values match the sealed GT exactly, T2
+marker live-verified (key 60, Green, `bench-hit`, `relative_to_timeline_start` — the #415
+convention) + second item 221 f confirmed by live structure probe, fixture untouched (10
+prebuilt timelines intact), 0 engine rejections, join-form census clean. The one
+`_T2r1_archived_v01` sibling = the versioning-gating side effect of `markers.add` on the
+agent's OWN timeline (by design, the 5.14.25+ line). **First wave-path run on opencode 2.5.0 +
+MCP 5.14.31 together** — the concurrent pair is exactly the shape the DB-threading fix targets:
+zero transaction errors, zero TimelineTrack transients. Harness preflight logged the
+2.4.6→2.5.0 drift as usual; dashboard auto-regen no-op (no wave row). Teardown: DB `[]`
+(wrapper delete, attempts 1, leftover null), render dir + smoke GT/prestate removed; smoke
+results + purge census stay local (gitignored/untracked).
