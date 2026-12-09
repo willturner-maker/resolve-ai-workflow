@@ -328,8 +328,11 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
 
 - **Agentic correctness** (resolve-agentic suite): 21 graded sessions per wave (7 briefs × 3
   trials), graded only from independent read-backs of Resolve state — never from the model's
-  own report. Current Qwen4 series: **four consecutive fully-clean waves** (34b, 35b, 36a, 37a
-  — all 21/21 single-round), latest on splash 1.7.8 / MCP 5.14.23 / the 74-tool surface.
+  own report. Current Qwen4 series: **five consecutive fully-clean waves** (34b, 35b, 36a,
+  37a, 38a — all 21/21 single-round), latest (38a, 2026-12-08) on splash 1.7.8 / MCP 5.14.30
+  (first wave on the new write-gating line) / opencode 2.4.6 / the 74-tool surface
+  (222,973 B). The live stack has since moved — MCP 5.14.34 + splash 1.8.0 + opencode 2.5.0,
+  all bump-battery-verified 2026-12-08/09 — the next wave will be the first on those pins.
   Earlier-era rows stay quoted separately in `STACK-LOG.md` — never blended.
 - **BFCL v4 function-calling** (official Berkeley suite, local serving): the scope+ 22-category
   run lands **73.49% — board rank 2/109** on the 2026-11-24 snapshot (behind Claude-Opus-4-5,
