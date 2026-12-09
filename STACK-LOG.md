@@ -702,3 +702,24 @@ Found + fixed: the README Verified-stack macmon entry had drifted (**0.12.0** �
 noted 0.12.1 on 11-28; **0.12.2** is installed and is brew-current) → snapshot corrected to 0.12.2.
 Open, not upgradeable: the 5.14.18 tokenless-refusal flip (third slip — 5.14.30 source still only
 warns; probe mode=warn) and opencode PR #65860 (merged-or-not, 2.4.6 is the newest release).
+
+**2026-12-08 (night) update:** opencode **v2.5.0** — installed via the self-installer
+(`opencode upgrade 2.5.0 --method curl`, exit 0; previous binary backed up to
+`~/.opencode/bin/opencode-2.4.6.bak`, byte-exact 236,864,512 B; new binary 237,061,504 B).
+Upstream release 05:18:41Z the same day. Pre-install relevance checked (both flagged items
+N/A): all six registered MCP servers are `type=local` stdio → the remote-MCP connection
+pooling (#68977) does not apply; both local plugins (prismor.js, opencode-v2-lsp-support)
+register by path and no `plugin.use` policy is configured → the stricter Git/URL plugin
+policy (#69172) does not apply. Pre-bump full-stack scan on 2.4.6 the same evening: MCP 5/5
+connected + built-in census **74/74** (37+18+19 with the app up, `get_docs` probe OK), all
+three LSP servers live-probed responsive (pyright / bash-ls / json-ls), prismor HEALTHY 7/7,
+vision venv imports clean (cv2 5.1.0 / mediapipe 1.3.0 / scenedetect 0.7.4 / pedalboard
+0.9.26 / librosa 1.0.1), splash 1.7.8 argv 10/10. Post-bump: `verify-stack.sh` **17 PASS /
+0 FAIL / 0 WARN / 0 SKIP** — pin synced across all four authorities (verify-stack
+`PIN_OPENCODE` + README table + Verified-stack block + this entry; the README block also
+absorbs the surface-baseline supersession 222,768 → **222,973 B** from the 38a dispatch
+re-measurement). Running TUI/service keep 2.4.6 in memory until restart (usual pattern);
+wave dispatch unaffected (standalone `opencode run` sessions spawn their own servers on the
+new binary). Supersedes the prior entry's "2.4.6 is the newest release" note by name — and
+upstream watch: **PR #65860 (undeclared-tool-call name truncation) checked at this bump —
+still open/unmerged**, so 2.5.0 does not carry it.
