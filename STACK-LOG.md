@@ -848,3 +848,40 @@ Pin synced across all authorities (verify-stack `PIN_SPLASH` + this entry + READ
 line flagged, NOT touched: the README wave-series headline still reads "four consecutive …
 latest on splash 1.7.8 / MCP 5.14.23" (predates 38a) — front-door maintenance for the next
 wave-records pass.
+
+**2026-12-09 (morning) bump: davinci-resolve-mcp 5.14.34 → 5.14.36 — sprint day 2.** User-directed
+("c" — both bumps). Two more network-server releases landed ~04:00/04:54 PST:
+- **5.14.35** — confirm tokens bound to the MCP *client* that saw the preview (networked
+  servers — `--transport streamable-http`/`sse` — previously shared one token store across
+  clients). Our stack is stdio (one process per client) so the fix is invisible here, but it
+  touches the core `confirm_tokens.py` — probe_409 re-verified binding end-to-end.
+- **5.14.36** — **per-client timeline locks**: `timeline(action="lock")` claims a timeline for
+  the calling client (shared-server workflows). New `client_session.py`/`timeline_locks.py`
+  modules + 617 lines of tests; touches `destructive_hook.py`/`mcp_transport.py`. A new ACTION
+  on the existing timeline tool → the 74-tool surface stands, **schema mass drift expected —
+  re-measure at the next dispatch** (222,973 B baseline is the 5.14.34 measurement).
+Procedure: `git fetch --tags` + `git checkout v5.14.36` (`b3f66c72`, clean tree) + marker
+hand-bump (backup `.pre-5.14.36.bak`); **no npm/pip step** (resolve-advanced/ + requirements.txt
++ venv/ untouched across the range); stale stdio server killed + respawned — live
+`resolve_control.get_version` reports `mcp.version: 5.14.36`, Resolve 21.2.1.7 connected
+(app was down post-wave; auto-launched on first use), update feed settled.
+**Bump battery ALL GREEN**: grader_selftest 73/73 + instrument_replay ALL PASS +
+probe_409_binding 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16
+(all exit 0, zero FAIL lines). **WATCH ITEM: the tokenless-refusal flip is now a SIXTH slip** —
+5.14.19..36 shipped without VISION_TOKEN_REQUIRED; probe V6 mode-detected **warn** as of
+v5.14.36. Wave-note: the timeline-lock action is NOT needed for our stdio wave shape (the
+5.14.32 cross-process gate already serializes) — relevant only if we ever go multi-client.
+
+**2026-12-09 (morning) bump: prismor 1.87.0 → 1.88.0.** PyPI release 06:03 PST; user-directed
+with the MCP bump. Contents (upstream PR list): harness-hook survey + Copilot-in-VS-Code and
+skill shell-command gap fixes; memory-integrity naming for untracked instruction files;
+**floor-bypass closures from the 12-08 hook red-team** (#1200); Antigravity vaulted-secret read
+blocking (#1203); block-flow routing floor blocks to the exact-call allow with retry guidance;
+repo-agent hooks now opt-in (#1195). Procedure (established pattern): `pip install --upgrade
+prismor` in the pinned `~/prismor-venv` → **1.88.0** confirmed; `install-hooks --agent opencode
+--scope user --mode observe` re-run → stock V2 emission verified (single `export default`);
+policy heuristic intact (`semantic_guard: mode: heuristic`); **plugin-health-probe HEALTHY**
+(B2: prismor observed a new session — hook plugin ALIVE; A4: direct brave-search stays disabled).
+The running TUI keeps the pre-reload instance until restart (usual pattern; new sessions run
+1.88.0). Pin synced across all authorities (verify-stack `PIN_PRISMOR` + this entry + README
+Verified-stack block + AGENTS.md prismor line).
