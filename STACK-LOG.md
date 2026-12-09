@@ -885,3 +885,20 @@ policy heuristic intact (`semantic_guard: mode: heuristic`); **plugin-health-pro
 The running TUI keeps the pre-reload instance until restart (usual pattern; new sessions run
 1.88.0). Pin synced across all authorities (verify-stack `PIN_PRISMOR` + this entry + README
 Verified-stack block + AGENTS.md prismor line).
+
+**2026-12-09 (evening) update:** opencode **v2.5.1** — installed via the self-installer
+(`opencode upgrade 2.5.1 --method curl`, exit 0; 2.5.0 backed up to
+`~/.opencode/bin/opencode-2.5.0.bak`, byte-exact 237,061,504 B; new binary 237,783,808 B).
+Upstream release 2026-12-09 20:39:51Z — a same-day patch after v2.5.0 (installed 12-08
+20:34). Pre-install relevance: patch-level bug fixes only — Code Mode interrupted-subcall
+recording separated from errors + top-level calls repaired against the input schema
+(#68000/#69414), OpenAI structured refusals surface as content-filter results, blob-hash
+migration retries instead of dropping, string `provider` settings only to OpenAI-compatible
+hosts (splash IS OpenAI-compatible — preserved), Windows-only cross-spawn fix, TUI/desktop
+revert-cut at the reverted message's place; nothing touches the MCP stdio registrations
+(all six servers local), the plugin contracts, or the splash provider path. Post-bump:
+`verify-stack.sh` **17 PASS / 0 FAIL / 0 WARN / 0 SKIP** — pin synced across all authorities
+(verify-stack `PIN_OPENCODE` + README table + Verified-stack block + AGENTS.md pin line +
+this entry). The running session keeps 2.5.0 in memory until the user restarts; wave
+dispatch unaffected (standalone `opencode run` sessions spawn their own servers on the new
+binary) — the next wave's RECORD discloses the 2.5.0→2.5.1 harness drift.
