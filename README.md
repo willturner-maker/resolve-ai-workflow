@@ -452,7 +452,7 @@ install dir is the authority, never a version string; note the upstream
 history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
 Resolve MCP (19 tools since the Resolve 21.2.1 app install — wave surface 37+18+19 = **74 tools**)
 alongside it (surface baseline **222,973 B** — re-measured at the 38a dispatch, superseding
-222,768 B) · **mcp-for-blender 2.5.2** (Blender **5.3.0**;
+222,768 B) · **mcp-for-blender 2.5.2** (Blender **5.3.1**;
 addon protocol **19**; the protocol handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
 rollback path) · **Prismor 1.89.0** security layer, user-scope hooks in observe mode

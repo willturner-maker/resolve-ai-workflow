@@ -943,7 +943,8 @@ heuristic intact; `prismor learn`: 0 mined / 0 FP / the one known 12-07 advisory
 mediapipe 1.3.0 — all latest. **Watch re-verify**: opencode #65932/#65822/#65860/#66842/
 #52420 all open, no new movement (#65822's 12-09 updated_at = the 12-08 PR force-push
 cross-ref); qwen4-flash watcher active, 11 runs, zero hits (last outcome `late` = schedule
-drift, next due 12-10 09:05 PST). **OPEN ITEM**: Blender **5.3.1** released 2026-12-08
-(mirror re-check — the 12-04 note "5.3.0 only build" is superseded); app stays 5.3.0 pending
-user decision (manual-install app, no cask). Resolve app 21.2.1 — no scripted update check
-exists; manual check only.
+drift, next due 12-10 09:05 PST). **Blender 5.3.1** (released 12-08 — the 12-04 note "5.3.0
+only build" superseded by the mirror re-check): user-approved same session — **upgraded
+5.3.0 → 5.3.1** (DMG sha256-verified `06033f8b…`, build 2026-12-08, headless bpy OK, old app
++ DMG removed; addon protocol 19 untouched — verify-stack re-audit green). Resolve app
+21.2.1 — no scripted update check exists; manual check only.
