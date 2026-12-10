@@ -210,7 +210,7 @@ ok "Launcher installed (start.sh / stop.sh in ~/bin)"
 # V2 shape: providers.<name>.{package,settings,models} — NOT the V1 provider/npm shape.
 log "Merging Splash provider + model default into ~/.config/opencode/opencode.json..."
 mkdir -p "$HOME/.config/opencode"
-MODEL_ID="ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S" OPENCODE_CONFIG_PATH="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
+MODEL_ID="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL" OPENCODE_CONFIG_PATH="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
 import json, os
 path = os.environ["OPENCODE_CONFIG_PATH"]; model = os.environ["MODEL_ID"]
 data = {}
@@ -218,13 +218,13 @@ if os.path.exists(path):
     try: data = json.load(open(path))
     except Exception: data = {}
 prov = data.setdefault("providers", {}).setdefault("splash", {})
-prov.setdefault("name", "Splash (Qwen3.8-Flash-Next)")
+prov.setdefault("name", "Splash (Qwen4-35B-A3B)")
 prov.setdefault("package", "aisdk:@ai-sdk/openai-compatible")
 prov.setdefault("settings", {}).setdefault("baseURL", "http://127.0.0.1:8000/v1")
 prov.setdefault("settings", {}).setdefault("apiKey", "none")
 prov.setdefault("models", {}).setdefault(model, {
-    "name": "Qwen3.8-Flash-Next IQ3_S",
-    "limit": {"context": 262144, "output": 16384},
+    "name": "Qwen4-35B-A3B UD-Q4_K_XL",
+    "limit": {"context": 1048576, "output": 65536},
 })
 data.setdefault("model", f"splash/{model}")
 # The MCP servers are deliberately guarded (dry-run defaults, confirm tokens,

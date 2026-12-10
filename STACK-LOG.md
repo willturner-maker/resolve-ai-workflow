@@ -902,3 +902,23 @@ revert-cut at the reverted message's place; nothing touches the MCP stdio regist
 this entry). The running session keeps 2.5.0 in memory until the user restarts; wave
 dispatch unaffected (standalone `opencode run` sessions spawn their own servers on the new
 binary) — the next wave's RECORD discloses the 2.5.0→2.5.1 harness drift.
+
+**2026-12-09 (night) model removal: Qwen3.8-Flash-Next retired from the live setup.** User
+decision — Qwen4-35B-A3B "more than sufficient"; Qwen4 Flash is the likely successor if/when
+released (the release watcher stays armed). Trigger: another session hit `model
+ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S not found` — the engine serves ONE slug
+(Qwen4 since 12-06) while the slug lingered in the opencode provider model map + runner
+defaults. Updated: opencode.json (Flash-Next provider entry removed — that map is what offers
+the slug to sessions); start.sh (`--flash` arm + MODEL_FLASH removed; SERVE_MODEL remains the
+cross-model path); both installers' model-merge block (now merge the Qwen4 entry); CI (the
+`--flash` assertion replaced by a regression guard that `--flash` FAILS); verify-stack (pinned
+model set = Qwen4 only); benchmark runner defaults (wave drivers v0/v1/v2 + warmup gate + echo
+probe + hermes run_gate + tau2 run_wave 1.x + bfcl_splash — all default to the Qwen4 slug now;
+RUNBOOK trap note updated). Deleted on disk: splash store `models/ISTA-DASLab/` +
+`.resolved/e8b30a85…` + `.metadata/f8ca2bb9…`; HF cache
+`models--ISTA-DASLab--Qwen3.8-Flash-Next-GSQ-RCO-GGUF` (79 G) +
+`models--incoai--Qwen3.8-Flash-Next-DFlash2` (1.1 G) — ~80 G reclaimed. Historical RECORDs /
+results / docs / dashboards keep every Flash-Next row untouched (data, not config); historical
+one-off instruments (splash-concurrency suite, coldchain/thinkbudget/width-control/backlog
+chains) keep their pinned slugs by design. Engine untouched — no restart needed (single Qwen4
+namespace `0bb48bc8` on the external volume).

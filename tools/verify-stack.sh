@@ -95,8 +95,8 @@ import json, sys
 d = json.load(sys.stdin)
 print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
   case "$model" in
-    unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL|ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S)
-      record PASS "splash model" "$model (a pinned model-set slug)" ;;
+    unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL)
+      record PASS "splash model" "$model (the pinned daily-model slug)" ;;
     *) record WARN "splash model" "'$model' — outside the pinned model set" ;;
   esac
   pids=$(pgrep -f "splash serve|server[.]server" 2>/dev/null || true)

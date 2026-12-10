@@ -51,9 +51,11 @@ jobs:
             "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL" "[dry-run]"; do
             grep -qF -- "$flag" <<<"$out" || { echo "MISSING in dry-run output: $flag"; exit 1; }
           done
-          out2=$(bash start.sh --dry-run --flash 2>&1)
-          grep -qF "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S" <<<"$out2" || { echo "MISSING --flash slug"; exit 1; }
           bash start.sh --help > /dev/null
+          # --flash retired with the Flash-Next removal (2026-12-09): it must keep failing
+          if bash start.sh --dry-run --flash > /dev/null 2>&1; then
+            echo "REGRESSION: --flash accepted after the Flash-Next removal"; exit 1
+          fi
 
       - name: pyright (tracked Blender script; stub-noise rules scoped off in pyrightconfig.ci.json — real type errors still fail)
         run: |

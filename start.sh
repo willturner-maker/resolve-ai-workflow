@@ -17,11 +17,10 @@
 #                         Binds only at NEXT launch; never restart mid-session.
 #   REASONING_EFFORT=high     default when requests set none (see flags below).
 #                         Qwen4 renders high == native high (model card default;
-#                         old medium alias-renders there too). Flash-Next rollback:
-#                         pass medium — high alias-renders as xhigh on Qwen3.8.
+#                         old medium alias-renders there too).
 #   SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=20"
 #                         official Qwen point == the engine family defaults for
-#                         Qwen4/Flash-Next (no-op when left as-is; wire-verified).
+#                         Qwen4 (no-op when left as-is; wire-verified).
 #                         Greedy A/B arm: SAMPLING_DEFAULTS="temperature=0.0".
 #   THINKING_BUDGET=32768    cap on thinking per thinking request that sets none.
 #                         Never bound at medium (largest step 2,348); xhigh consumed
@@ -42,8 +41,9 @@ PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 # ── Configuration ──────────────────────────────────────────────────
 # Daily default since 2026-12-06: Qwen4-35B-A3B (agbench-34a row: 21/21 single round,
 # ~2x prefill, fastest wave walls in the series, zero unknown-tool confabs, 36.2 GB
-# resident vs Flash-Next's 49.5 GiB). Flash-Next stays available via --flash.
-MODEL_FLASH="ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ3_S"   # --flash option
+# resident vs Flash-Next's 49.5 GiB). The Flash-Next arm (old --flash flag) was REMOVED
+# 2026-12-09 (user decision — Qwen4-35B-A3B sufficient; Qwen4 Flash is the likely
+# successor if/when released); cross-model bench arms go through SERVE_MODEL below.
 MODEL_QWEN4="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"               # daily default
 
 SPLASH_PORT=8000
@@ -56,20 +56,18 @@ MAX_MEMORY="${MAX_MEMORY:-56G}"
 # low/high/xhigh and REJECTS medium — splash's medium alias-renders as native high
 # anyway (REASONING_EFFORT_ALIASES, chat_templates.py), so high == native high ==
 # the Qwen4 model card's default effort; the 34a/34b rows ran exactly this via the
-# medium->high alias. NOTE for the Flash-Next rollback path: the Qwen3.8 template
-# accepts low/medium/xhigh and rejects high — splash renders high as xhigh there,
-# so pass REASONING_EFFORT=medium explicitly to restore historical Flash-Next behavior.
+# medium->high alias.
 REASONING_EFFORT="${REASONING_EFFORT:-high}"
 # Official Qwen sampling point (2026-12-07): what Qwen publishes for its models —
 # temperature 1.0, top_p 0.95, top_k 20 (Qwen4-35B-A3B model card, thinking mode).
 # These EQUAL the engine's family defaults (QWEN_SAMPLING in install/families.py),
-# so for the Qwen4/Flash-Next families the flags are behaviorally a no-op — requests
+# so for the Qwen4 family the flags are behaviorally a no-op — requests
 # that leave the fields out already got exactly these values (wire-verified 2026-12-07:
 # opencode sends NO sampling fields; the family table supplies them). Value of pinning
 # them explicitly: self-documenting argv, immunity to engine-side family-table changes,
 # and one switchable place for the sampling A/B program (greedy arm:
 # SAMPLING_DEFAULTS="temperature=0.0" ./start.sh). Unset OR empty = the official
-# trio (== the family defaults — behaviorally identical for Qwen4/Flash-Next).
+# trio (== the family defaults — behaviorally identical for Qwen4).
 SAMPLING_DEFAULTS="${SAMPLING_DEFAULTS:-temperature=1.0 top_p=0.95 top_k=20}"
 # Budget-abiding: the engine charges for thinking it generates, not for the ceiling,
 # so a larger cap is free while unused and only bounds a runaway step. 32768 is ~14x
@@ -145,7 +143,6 @@ MODEL="${SERVE_MODEL:-$MODEL_QWEN4}"
 DRY_RUN=0
 for arg in "$@"; do
   case "$arg" in
-    --flash) MODEL="$MODEL_FLASH" ;;
     --dry-run|--print-only) DRY_RUN=1 ;;
     --no-macmon) OPEN_MACMON=0 ;;
     --no-metrics) OPEN_METRICS=0 ;;
@@ -158,9 +155,9 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     -h|--help)
-      echo "Usage: $0 [--flash] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
-      echo "  Model: default Qwen4-35B-A3B UD-Q4_K_XL; --flash = Qwen3.8-Flash-Next IQ3_S"
-      echo "  The engine serves ONE model; after --flash, set opencode's model to the slug start.sh prints"
+      echo "Usage: $0 [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
+      echo "  Model: Qwen4-35B-A3B UD-Q4_K_XL (SERVE_MODEL=<slug> to serve a different model)"
+      echo "  The engine serves ONE model; set opencode's model to the slug start.sh prints"
       echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
       echo "  --dry-run: print the fully assembled engine command + every leg's plan, start nothing"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
@@ -301,7 +298,7 @@ check_model_pairing() {
     if [[ "$want" != "$advertised" ]]; then
       warn "opencode's default model is '$oc_model', but the engine only serves '$advertised'."
       info "  switch it to  splash/$advertised  (opencode /models, or the \"model\" key in ~/.config/opencode/opencode.json)"
-      info "  the other model's slug only appears here after start.sh loads it: --flash"
+      info "  for a different model: SERVE_MODEL=<slug> ./start.sh"
     else
       info "Model pairing OK: engine and opencode default both resolve to '$advertised'"
     fi
