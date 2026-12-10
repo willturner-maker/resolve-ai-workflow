@@ -1,0 +1,37 @@
+diff --git a/static/app.js b/static/app.js
+index 0aa5010..2acc198 100644
+--- a/static/app.js
++++ b/static/app.js
+@@ -310,6 +310,10 @@ function renderHeader(p) {
+   if (ins.model) {
+     $("hModel").textContent = "— " + shortModel(ins.model);
+     $("hModel").title = ins.model;
++    // The tab title follows the served model (local patch 2026-12-10: the
++    // static <title> hard-coded upstream's own Qwen3.8-27B); the static tag
++    // is the neutral pre-first-poll fallback.
++    document.title = "Splash Engine — " + shortModel(ins.model);
+   }
+   if (ins.port != null) $("hPort").textContent = ins.port;
+   if (ins.pid != null) $("hPid").textContent = ins.pid;
+diff --git a/static/index.html b/static/index.html
+index 584bfe3..d53e732 100644
+--- a/static/index.html
++++ b/static/index.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>Splash Engine — Qwen3.8-27B</title>
++<title>Splash Engine — Dashboard</title>
+ <style>
+ :root{
+   --bg:#0b0e14; --panel:#12161f; --panel2:#171c27; --border:#232a38;
+@@ -318,7 +318,7 @@ try{
+ <body>
+ <div id="hdr">
+   <span class="dot" id="hdot"></span>
+-  <span class="ttl">Splash Engine <small id="hModel">— Qwen3.8-27B</small></span>
++  <span class="ttl">Splash Engine <small id="hModel">— …</small></span>
+   <span id="readyTxt" class="hstat">…</span>
+   <span class="hstat">uptime <b id="hUp">—</b></span>
+   <span class="hstat">pid <b id="hPid">—</b></span>

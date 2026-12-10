@@ -123,6 +123,16 @@ DASH_DIR="${HOME}/splash-dashboard"
 # title follows the served model, the static fallback is "Splash Engine — Dashboard".
 # (Upstream b5b82c43 is NOT an ancestor of the current origin/main — the clone has
 # diverged; re-evaluate when bumping.) Set DASH_PIN="" to track whatever is on disk.
+#
+# FIX PROTECTION: the delta is exported at
+#   $HOME/resolve-ai-workflow/tools/splash-dashboard-title-fix.patch
+# (committed in the launcher repo) and re-applied by section 2 below whenever the
+# checked-out content lacks it — a pin bump, a rebase, or a fresh re-clone can never
+# silently drop it (verified applying cleanly to origin/main 7220696 on 2026-12-10).
+# SYNC PROCEDURE: fetch upstream → rebase/cherry-pick local-patch onto the new base
+# → regenerate the exported patch (git format-patch -1 <sha> --stdout > the path
+# above) → bump DASH_PIN here. If any step is skipped, the section-2 apply still
+# restores the fix; if upstream ever changes those lines it warns instead (drift).
 DASH_PIN="${DASH_PIN:-2d6f062e48221e32be487d0cafe217948f31091c}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
@@ -325,6 +335,18 @@ if [[ -n "$DASH_PIN" ]]; then
   # silently altering the dash.py flags this script depends on.
   git -C "$DASH_DIR" checkout --quiet --detach "$DASH_PIN" 2>/dev/null \
     || warn "dashboard pin checkout '$DASH_PIN' failed (offline or dirty tree?) — continuing with what's on disk"
+fi
+# Local cosmetic patch (see FIX PROTECTION at DASH_PIN above): present -> skip,
+# absent + applies cleanly -> re-apply, no longer applies -> warn (drift). Never fatal.
+DASH_FIX_PATCH="$HOME/resolve-ai-workflow/tools/splash-dashboard-title-fix.patch"
+if [[ -f "$DASH_FIX_PATCH" ]]; then
+  if grep -q 'document\.title = "Splash Engine' "$DASH_DIR/static/app.js" 2>/dev/null; then
+    : # fix already present
+  elif git -C "$DASH_DIR" apply --check "$DASH_FIX_PATCH" 2>/dev/null; then
+    git -C "$DASH_DIR" apply "$DASH_FIX_PATCH" && info "dashboard title fix re-applied (checked-out content lacked it)"
+  else
+    warn "dashboard title-fix patch no longer applies cleanly (upstream drift?) — review $DASH_FIX_PATCH"
+  fi
 fi
 kill_pidfile "$DASH_PID_FILE" "dashboard"
 pkill -f "python3.*dash.py" 2>/dev/null || true
