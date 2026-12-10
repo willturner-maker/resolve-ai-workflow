@@ -947,4 +947,5 @@ drift, next due 12-10 09:05 PST). **Blender 5.3.1** (released 12-08 — the 12-0
 only build" superseded by the mirror re-check): user-approved same session — **upgraded
 5.3.0 → 5.3.1** (DMG sha256-verified `06033f8b…`, build 2026-12-08, headless bpy OK, old app
 + DMG removed; addon protocol 19 untouched — verify-stack re-audit green). Resolve app
-21.2.1 — no scripted update check exists; manual check only.
+21.2.1 — no scripted update check exists; manual check only (manual check 2026-12-10:
+no update available — 21.2.1 confirmed current).
