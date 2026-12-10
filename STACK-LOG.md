@@ -922,3 +922,28 @@ results / docs / dashboards keep every Flash-Next row untouched (data, not confi
 one-off instruments (splash-concurrency suite, coldchain/thinkbudget/width-control/backlog
 chains) keep their pinned slugs by design. Engine untouched — no restart needed (single Qwen4
 namespace `0bb48bc8` on the external volume).
+
+**2026-12-10 (morning) freshness sweep: MCP 5.14.36 → 5.14.38 + prismor 1.88.0 → 1.89.0 +
+brew trio.** `verify-stack.sh --fresh` first (23 PASS / 0 FAIL, two stale pins surfaced).
+**davinci-resolve-mcp**: two new tags in range — 5.14.37 `deliverable_qc` ebur128 Summary-block
+parse fix (PR #422, render-QC loudness parsing, T7-adjacent) + 5.14.38 managed-install test
+node-path fix (PR #423, test-only); NO npm step (resolve-advanced/ lockfiles untouched — range
+= server/deliverable-qc.mjs + tests); `git checkout v5.14.38` clean + marker hand-bump
+(5.14.36→5.14.38, `.pre-5.14.38.bak` kept); stale stdio servers killed, **BUMP BATTERY ALL
+GREEN** (probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16); live
+`get_version` reports **5.14.38**; NO tool adds/removes — 74 surface stands (mass re-measure
+stays a dispatch-time task). WATCH ITEM: tokenless refusal STILL deferred (mode=warn — seventh
+slip, 5.14.19..38). **prismor**: pip upgrade in the pinned venv (1.89.0, PyPI upload same-day
+04:08Z; changelog 404 — release notes not fetched, 1.87.0 family), install-hooks re-run
+(user/observe), stock V2 emission intact (line 178), health probe **HEALTHY 7/7**, policy
+heuristic intact; `prismor learn`: 0 mined / 0 FP / the one known 12-07 advisory NOT applied.
+**brew**: imagemagick 7.1.2-36→37, lame 4.0→4.1, node 26.14.0→26.15.0 (advanced MCP engines
+>=20.9 ✓ — its mjs parses under 26.15.0; LSP node-dependencies pick it up per-session).
+**Current**: splash 1.8.0 · opencode 2.5.1 · mcp-for-blender 2.5.2 · opencv 5.1.0.95 ·
+mediapipe 1.3.0 — all latest. **Watch re-verify**: opencode #65932/#65822/#65860/#66842/
+#52420 all open, no new movement (#65822's 12-09 updated_at = the 12-08 PR force-push
+cross-ref); qwen4-flash watcher active, 11 runs, zero hits (last outcome `late` = schedule
+drift, next due 12-10 09:05 PST). **OPEN ITEM**: Blender **5.3.1** released 2026-12-08
+(mirror re-check — the 12-04 note "5.3.0 only build" is superseded); app stays 5.3.0 pending
+user decision (manual-install app, no cask). Resolve app 21.2.1 — no scripted update check
+exists; manual check only.
