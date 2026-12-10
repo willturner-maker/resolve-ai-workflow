@@ -949,3 +949,18 @@ only build" superseded by the mirror re-check): user-approved same session — *
 + DMG removed; addon protocol 19 untouched — verify-stack re-audit green). Resolve app
 21.2.1 — no scripted update check exists; manual check only (manual check 2026-12-10:
 no update available — 21.2.1 confirmed current).
+
+**2026-12-10 (afternoon) davinci-resolve-mcp 5.14.38 → 5.14.39 (test-only release).**
+User-flagged update. Release notes (GitHub): grade_loop `TestEndToEnd` measured a different
+source clip every run — ffmpeg's `gradients` source picks a random seed unless pinned,
+changing the ramp geometry (~10 levels; one v5.14.38 publish-run CI failure on Python 3.10
+Linux) — the fixture now pins `seed=19` (widest margin across 65 seeds, verified on ffmpeg
+9.0.2 macOS + 8.0.1 Ubuntu CI build); `image_qc` DiscriminationTests gradient pinned too;
+the convergence assertion prints each rung's flags/chroma/damage/noise; new
+`tests/test_fixture_seeds.py` fails on any seed-dependent lavfi source (gradients/anoisesrc/
+cellauto/life/sierpinski) without an explicit seed. **"Test-only change: no server or Resolve
+behavior changed"** — battery run anyway per procedure: probe_409 16/16 + probe_vision_token
+33/33 + probe_output_confinement 16/16 ALL GREEN; live `get_version` reports 5.14.39; NO npm
+step (root lockfile version field only); marker hand-bumped (`.pre-5.14.39.bak` kept); NO
+tool adds/removes — 74 surface stands. WATCH ITEM: tokenless refusal still deferred
+(mode=warn — eighth slip, 5.14.19..39). Pins synced (verify-stack + README + AGENTS.md).

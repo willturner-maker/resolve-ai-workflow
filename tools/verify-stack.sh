@@ -21,7 +21,7 @@ set -uo pipefail
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
 PIN_SPLASH="1.8.0"
 PIN_OPENCODE="2.5.1"
-PIN_MCP="v5.14.38"            # git describe in the install dir is the authority
+PIN_MCP="v5.14.39"            # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.1"
 PIN_PRISMOR="1.89.0"
 PIN_BLENDER_MCP="2.5.2"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
