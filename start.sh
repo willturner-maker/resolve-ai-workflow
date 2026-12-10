@@ -116,10 +116,14 @@ mkdir -p "$LOG_DIR"
 [[ -L "$LOG_OUT" ]] && rm -f "$LOG_OUT"
 
 DASH_DIR="${HOME}/splash-dashboard"
-# Known-good upstream commit of splash-dashboard. Upstream publishes no tags
-# (verified 2026-11-27), so pin by SHA: b5b82c43 is what the reference host runs.
-# Set DASH_PIN="" to track whatever is on disk; update by bumping the SHA.
-DASH_PIN="${DASH_PIN:-b5b82c43fc1f8f76b471af30e29c3173d613c215}"
+# Known-good commit of splash-dashboard. Upstream publishes no tags
+# (verified 2026-11-27), so pin by SHA. Since 2026-12-10 the pin is a LOCAL patch
+# commit (branch local-patch: 2d6f062 on top of upstream b5b82c43) — the tab title
+# and header placeholder no longer hard-code upstream's own Qwen3.8-27B; the tab
+# title follows the served model, the static fallback is "Splash Engine — Dashboard".
+# (Upstream b5b82c43 is NOT an ancestor of the current origin/main — the clone has
+# diverged; re-evaluate when bumping.) Set DASH_PIN="" to track whatever is on disk.
+DASH_PIN="${DASH_PIN:-2d6f062e48221e32be487d0cafe217948f31091c}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
