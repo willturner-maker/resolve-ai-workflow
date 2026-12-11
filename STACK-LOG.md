@@ -1018,3 +1018,20 @@ Bump battery ALL GREEN: probe_409 16/16 + probe_vision_token 33/33 + probe_outpu
 16/16 (vision probe run twice — both 33/33; the re-run captured the watch-item line).
 WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.42 — eleventh slip,
 5.14.19..42). Pins synced (verify-stack + README + AGENTS.md).
+
+**2026-12-11 (23:30 UTC — 15:30 PST) davinci-resolve-mcp 5.14.42 → 5.14.43
+(.cube LUT BOM fix).** Fourth bump of the day (UTC), from the evening sweep (user-reported;
+5.14.43 published 22:26Z). Single fix (PR #427, @jackpenna7-lab): a valid `.cube` LUT saved
+with a UTF-8 BOM (Notepad and many Windows tools) was refused — `read_cube` decoded as plain
+UTF-8, the BOM stuck to the first keyword (TITLE-first cube → "expected 3 values, got 2";
+LUT_3D_SIZE-first → lost its size line); now read as `utf-8-sig`, everything else unchanged.
+LUT summaries and attenuation could not open such files. New `tests/test_cube_lut_bom.py`
+(TITLE-first, LUT_3D_SIZE-first, summary path). File parsing only — no Resolve call changed.
+Directly relevant to production LUT work. Version-field-only elsewhere (package.json/lock,
+`.mcp.json`, server.py, common.py, install.py) → NO npm step, NO tool-surface change (the
+pending mass re-measure from 5.14.40 stands). `git checkout v5.14.43` clean + marker
+hand-bump 5.14.42→5.14.43 (`.pre-5.14.43.bak` kept); stale servers killed + respawned —
+`get_version` reports 5.14.43 on the re-pooled process. Bump battery ALL GREEN: probe_409
+16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16 (watch line captured
+in-run). WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.43 — twelfth
+slip, 5.14.19..43). Pins synced (verify-stack + README + AGENTS.md).
