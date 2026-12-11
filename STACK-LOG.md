@@ -984,3 +984,19 @@ dispatch. Bump battery ALL GREEN: probe_409 16/16 + probe_vision_token 33/33 +
 probe_output_confinement 16/16. WATCH ITEM: tokenless refusal still deferred (mode=warn
 as_of v5.14.40 — ninth slip, 5.14.19..40; probe note: "5.14.18 said 'next release'").
 Pins synced (verify-stack + README + AGENTS.md).
+
+**2026-12-11 (16:50 UTC — 08:50 PST) davinci-resolve-mcp 5.14.40 → 5.14.41
+(captions max-block fix).** User-directed bump ahead of next week's production work
+(captions in scope). Single fix (PR #425, @SanderYaz): `generate_captions` could emit blocks
+longer than `max_block_seconds` — the fit check compared the next word's START against the
+cap, but taking the word in keeps the block on screen until its END (default 7 s cap → 7.9 s
+blocks on continuous speech); now measures to the next word's end, falling back to its start.
+Pure caption grouping — no Resolve call changed; +1 regression test (36 caption tests pass).
+Version-field-only elsewhere (package.json/lock, `.mcp.json`, server.py, common.py, install.py)
+→ NO npm step, NO tool-surface change (the pending mass re-measure from 5.14.40 stands
+unchanged). `git checkout v5.14.41` clean + marker hand-bump 5.14.40→5.14.41
+(`.pre-5.14.41.bak` kept); stale servers killed + respawned — `get_version` reports 5.14.41
+on the re-pooled process. Bump battery ALL GREEN: probe_409 16/16 + probe_vision_token 33/33
++ probe_output_confinement 16/16 (Resolve auto-launched for the battery; throwaway projects
+torn down clean). WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.41 —
+tenth slip, 5.14.19..41). Pins synced (verify-stack + README + AGENTS.md).
