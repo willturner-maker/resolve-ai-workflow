@@ -27,7 +27,7 @@ PIN_PRISMOR="1.89.0"
 PIN_BLENDER_MCP="2.5.2"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
 PIN_BLENDER_PROTOCOL="19"     # ADDON_PROTOCOL_VERSION in the addon file
 PIN_CV2="5.1.0.95"
-PIN_MEDIAPIPE="1.3.0"
+PIN_MEDIAPIPE="1.4.0"
 # ──────────────────────────────────────────────────────────────────────────────
 
 SPLASH_PORT="${SPLASH_PORT:-8000}"

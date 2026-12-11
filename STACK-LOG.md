@@ -1035,3 +1035,17 @@ hand-bump 5.14.42→5.14.43 (`.pre-5.14.43.bak` kept); stale servers killed + re
 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16 (watch line captured
 in-run). WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.43 — twelfth
 slip, 5.14.19..43). Pins synced (verify-stack + README + AGENTS.md).
+
+**2026-12-11 (23:45 UTC — 15:45 PST) vision venv: mediapipe 1.3.0 → 1.4.0 (same-day hop).**
+From the evening full sweep (user-reported; 1.4.0 wheels landed on PyPI 2026-12-11 — universal
+arm64 wheel `py3-none-macosx_11_0_arm64`, no wheel lag, same-day as 1.3.0's). Single-package
+swap (1.3.0 uninstalled → 1.4.0 installed; no dependency churn — numpy stays 2.5.5). Behavior
+verification per the 1.3.0-hop procedure: import chain clean (cv2 5.1.0, numpy 2.5.5,
+scenedetect 0.7.4, pedalboard 0.9.26, librosa 1.0.1); all 1.3.0 markers hold (`mp.Image`
+constructor `(image_format, data)` + `numpy_view()` round-trip; legacy `mp.solutions` still
+absent; `mp.ImageFormat.SRGB` top-level + tasks path; all 7 Tasks vision classes present).
+Repo vision scripts unaffected — they import `mediapipe.tasks.python.vision` (face_probe.py,
+compare_detectors.py); all 7 classes verified importable there. NEW MARKER: no
+`mediapipe.tasks.vision.*` re-export path in 1.4.0 (ModuleNotFoundError on submodule import
+despite a `dir()` attribute — don't code against it; the repo never has). No LiteRT-LM stderr
+noise at import. Pins synced (verify-stack PIN_MEDIAPIPE + README + AGENTS.md).
