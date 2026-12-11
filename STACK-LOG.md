@@ -1000,3 +1000,21 @@ on the re-pooled process. Bump battery ALL GREEN: probe_409 16/16 + probe_vision
 + probe_output_confinement 16/16 (Resolve auto-launched for the battery; throwaway projects
 torn down clean). WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.41 —
 tenth slip, 5.14.19..41). Pins synced (verify-stack + README + AGENTS.md).
+
+**2026-12-11 (22:25 UTC — 15:25 PST) davinci-resolve-mcp 5.14.41 → 5.14.42
+(drop-frame timecode fix).** Second bump of the day, user-directed. Single fix (PR #426,
+@jackpenna7-lab): `timecode_to_frames` accepted drop-frame labels that do not exist —
+drop-frame skips `;00`/`;01` at each minute start except every tenth minute, but those
+labels were counted anyway (`00:01:00;00` at 29.97 returned frame 1798, two frames BEFORE
+`00:00:59;29` = 1799 — multicam angles sorted/offset by the value could land out of order);
+such labels now return None (unparseable, like any impossible timecode); every tenth minute
+and `;02`+ unchanged. New test covers 29.97 + 59.94, the tenth-minute exception, and a round
+trip of every frame in 12 minutes. Pure timecode arithmetic — no Resolve call changed.
+Version-field-only elsewhere (package.json/lock, `.mcp.json`, server.py, common.py, install.py)
+→ NO npm step, NO tool-surface change (the pending mass re-measure from 5.14.40 stands).
+`git checkout v5.14.42` clean + marker hand-bump 5.14.41→5.14.42 (`.pre-5.14.42.bak` kept);
+stale servers killed + respawned — `get_version` reports 5.14.42 on the re-pooled process.
+Bump battery ALL GREEN: probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement
+16/16 (vision probe run twice — both 33/33; the re-run captured the watch-item line).
+WATCH ITEM: tokenless refusal still deferred (mode=warn as_of v5.14.42 — eleventh slip,
+5.14.19..42). Pins synced (verify-stack + README + AGENTS.md).
