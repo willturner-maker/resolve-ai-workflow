@@ -964,3 +964,23 @@ behavior changed"** — battery run anyway per procedure: probe_409 16/16 + prob
 step (root lockfile version field only); marker hand-bumped (`.pre-5.14.39.bak` kept); NO
 tool adds/removes — 74 surface stands. WATCH ITEM: tokenless refusal still deferred
 (mode=warn — eighth slip, 5.14.19..39). Pins synced (verify-stack + README + AGENTS.md).
+
+**2026-12-11 (01:20 UTC — 12-10 evening PT) davinci-resolve-mcp 5.14.39 → 5.14.40
+(interchange fix + test infra).** User-directed bump from the evening freshness sweep
+(5.14.40 published 2026-12-11 00:47Z, ~30 min before the sweep caught it). Release notes
+(GitHub): `editorial convert_to_interchange` corrupted multi-track sources — parsers name
+tracks V/V2…/A/A2… but the writers only knew V/A, so A2+ went out as picture and every
+picture clip was laid end-to-end on one track, displacing clips after a V2 clip; OTIO + flat
+DRT now write one track per lane in number order, EDL omits every audio lane (PR #424,
+@agerescue; V2+ still share the EDL's single picture track at their own record times —
+unchanged, disclosed). Test infra: `test_image_tool_structured_output` child now APPENDS to
+PYTHONPATH instead of replacing it (was dropping the offline guard and really calling
+scriptapp — hung 120 s against a busy Resolve); 6 new prproj-bridge tests; advanced suite
+1297 pass / 0 fail / 64 skipped on Node 20. NO npm step (package.json/package-lock diffs are
+version-field only); marker hand-bumped (`.pre-5.14.40.bak` kept); stale servers killed +
+respawned — first MCP call re-pooled on the new code, `get_version` reports 5.14.40; NO tool
+adds/removes — 74 surface stands, `.mcp.json` touched → mass re-measure expected at the next
+dispatch. Bump battery ALL GREEN: probe_409 16/16 + probe_vision_token 33/33 +
+probe_output_confinement 16/16. WATCH ITEM: tokenless refusal still deferred (mode=warn
+as_of v5.14.40 — ninth slip, 5.14.19..40; probe note: "5.14.18 said 'next release'").
+Pins synced (verify-stack + README + AGENTS.md).
