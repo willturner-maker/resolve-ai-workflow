@@ -1116,3 +1116,45 @@ restart (established posture — running TUI keeps the pre-reload instance). `pr
 at the 12-12 freshness sweep: 0 mined patterns / 0 FP flags / the ONE known advisory
 (remote-execution-target-33-0 broadening = the 12-07 re-run FP family — reviewed, NOT
 applied). Pins synced (verify-stack PIN_PRISMOR + README + AGENTS.md).
+
+**2026-12-12 (16:35 UTC — 09:35 PST) davinci-resolve-mcp v5.14.44 → v5.14.48 (post-restart
+freshness sweep; user-directed bump — the sweep's ONLY move).** Second post-restart sweep of
+the day. `verify-stack.sh --fresh` ran FIRST: 23 PASS / 0 FAIL / 0 WARN / 1 SKIP (Resolve app
+not running — built-in surface out of scope) — every component matched its pin EXCEPT
+davinci-resolve-mcp (v5.14.44 → upstream v5.14.48). Same-sweep currency checks: splash 1.8.0 /
+opencode 2.5.1 / prismor 1.90.0 / mcp-for-blender 2.5.2 / Blender addon protocol 19 /
+Resolve app 21.2.1 current; LSP set current (bash-language-server 5.8.1, pyright 1.1.414,
+shellcheck 0.12.0, vscode-langservers-extracted 4.10.0 — json-ls); vision venv fully current
+(opencv/opencv-contrib 5.1.0.95, mediapipe 1.4.0, scenedetect 0.7.4, pedalboard 0.9.26,
+librosa 1.0.1, numpy 2.5.5, scipy 1.18.1 — all latest on the index); @brave/brave-search-
+mcp-server 2.2.0 latest. All five active MCP servers reconnected after the restart (direct
+brave-search stays disabled — rollback path). Release contents (commit-level + CHANGELOG):
+**5.14.45** — caption SRT/VTT invalid `:60` seconds fix + edit-report/analysis-memory `60.0s`
+label fixes (PR #433/#434/#435; captions-adjacent for next week's production work); **5.14.46**
+— `parse_interchange` honours `FCM: DROP FRAME` EDL lines (PR #436, @SanderYaz — same
+interchange lineage as 5.14.40); **5.14.47** — DRX `merge` lossless rebuild (was discarding
+power windows/qualifiers/curves/OFX/HDR zones/keyframes/tracking + parallel/layer graphs;
+output change: stills keep their label, no more "(Refined)"); **5.14.48** — render gains TWO
+NEW ACTIONS on the existing tool: `check_progress` (hung-render detection — stalled when no
+job % moved and no output file changed for stall_seconds, #431) + `find_magic_masks` (lists
+Magic Mask users in a range — untracked masks fail renders with "Unable to load project",
+#430; needs allow_node_scan=true pre-21) — **74-tool surface UNCHANGED**, both registered
+read/LOW in execution_lifecycle.py (alongside is_rendering/verify_output/*_capabilities);
+`render stop` now verifies (RENDER_STILL_RUNNING within 8 s); api_truth records #437
+(SetCDL grade missing from single frames on Studio 21.2.1.7 — as reported, not reproduced).
+Procedure: `git fetch --tags` + `git checkout v5.14.48` clean (HEAD 0528504f — no -f needed,
+updater had not interfered); package.json/package-lock/.mcp.json diffs version-field only and
+resolve-advanced/package* UNTOUCHED → **NO npm step**; marker hand-bump 5.14.44→5.14.48
+(updatedAt 2026-12-12T16:35:02Z); stale stdio servers killed (python 34642 + node 34643; no
+pylauncher wrappers — Resolve was down) and respawned from the tag tree (`get_version` →
+mcp.version 5.14.48, Resolve Studio 21.2.1.7 auto-launched; update-check status
+`current_ahead` — the cached npm tag v5.14.41 lags the git tags; pin authority stays
+`git describe`). BUMP BATTERY ALL GREEN first pass: probe_409 16/16 + probe_vision_token 33/33
++ probe_output_confinement 16/16 (all exit 0). WATCH ITEM: tokenless refusal STILL deferred —
+mode=warn as_of v5.14.48 (FOURTEENTH slip, 5.14.19..48; the 5.14.45..48 notes carry no
+vision-token content). Surface: the 222,973 B baseline will DRIFT at the next dispatch (2 new
+render actions change description text — 5.14.36 precedent). Watch re-checks in the same
+sweep: opencode PR #65860 still open (head d204d2f2 unchanged since 12-11, mergeable_state
+`unstable` — not merged); splash #1050 still open (10 comments, nothing new since the 12-12
+re-check — GGUF HOLD stands). Pins synced (verify-stack PIN_MCP + README "Verified stack"
+block + AGENTS.md).
