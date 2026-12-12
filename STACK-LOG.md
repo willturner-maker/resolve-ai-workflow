@@ -1049,3 +1049,46 @@ compare_detectors.py); all 7 classes verified importable there. NEW MARKER: no
 `mediapipe.tasks.vision.*` re-export path in 1.4.0 (ModuleNotFoundError on submodule import
 despite a `dir()` attribute — don't code against it; the repo never has). No LiteRT-LM stderr
 noise at import. Pins synced (verify-stack PIN_MEDIAPIPE + README + AGENTS.md).
+
+**2026-12-12 (01:05 UTC — 2026-12-11 17:05 PST) davinci-resolve-mcp 5.14.43 → 5.14.44
+(launch_detached fix — adopted from the managed updater's auto-apply).** Found by the
+post-restart sweep (user restarted; verify-stack ran FIRST per the standing rule: 16 PASS /
+0 FAIL / 1 SKIP — the Resolve app was down, launched + probed for the SKIP). The sweep also
+caught a live-install DRIFT the script passed: the managed auto-updater had applied 5.14.44
+content at 00:55:20Z around the restart (marker version 5.14.44, complete: true; 240
+worktree files = the stripped "complete" tree) while HEAD + all pin records sat at 5.14.43.
+verify-stack missed it because the describe check reads HEAD (unchanged by the updater) and
+the managed-marker check tests PRESENCE only, not the marker's version — candidate gap fix,
+not applied (user decision). The running server self-reported `mcp.version: 5.14.44` via
+`resolve_control.get_version` (Studio 21.2.1.7; the app had just been auto-launched by that
+first call — the exact scenario 5.14.44 fixes). Release = single fix: the `launch_detached`
+helper (#432, Linux Studio 21.2.1 report) — a server-launched Resolve inherited the server's
+stderr pipe + process session (only stdin/stdout were redirected), so after an MCP restart
+the orphaned Resolve kept rendering but refused every new scripting connection until
+relaunched; now EVERY Resolve launch (auto-launch in BOTH servers + `restart_resolve_app`)
+sends all three streams to /dev/null and gives Resolve its own session (own process group +
+no console on Windows); new tests/test_resolve_launch_detached.py + test_resolve_acquire.py
+additions. Launch-path only — no Resolve call changed. Tag touches 14 files (src/server.py,
+utils/app_control.py, utils/proc.py +34, granular/common.py, install.py, package.json/lock,
+plugin `.mcp.json` version-field only, docs/READMEs); resolve-advanced/ UNTOUCHED → NO npm
+step. Same-evening, user-directed: the resolve-advanced OPTIONAL deps were installed
+(server's `install_all_optional`): sharp 0.35.6 + js-yaml 4.3.2 + pg 8.23.1 — all
+load-verified and `capabilities` reports them available after a server respawn;
+better-sqlite3 ^11.10.0 NOT installable on Node 26.15.0 (no prebuild for 26.x; source build
+fails against the 26.x V8 headers — 6 compile errors) and NOT needed: the server's
+documented node:sqlite fallback covers the Project.db paths (Node 22.16+/23.8+); a stray
+prettier (devDep, pulled by one retry without --omit=dev) was removed by re-running the
+canonical install; the npm-audit 6 vulnerabilities (4 moderate/1 high/1 critical — hono,
+body-parser, qs, fast-uri, cross-spawn @ Windows-only) are in the CORE MCP-SDK transitive
+tree, pre-existing and independent of this install; `npm audit fix` NOT run (version drift
+away from upstream pins). Adoption (user-directed "update the pin records"): `git fetch
+--tags` + `git checkout -f v5.14.44` → HEAD 6da7b990, describe v5.14.44, tree clean (233
+stripped files restored; only untracked artifacts remain — the marker + its .pre-5.14.4x.bak
+backups); marker already 5.14.44 (updater-written — NO hand-bump); session servers killed +
+respawned from the tag tree (`get_version` → mcp.version 5.14.44). Bump battery run TWICE —
+on the updater's applied tree AND re-run on the checked-out tag tree — ALL GREEN both times:
+probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16. WATCH ITEM:
+tokenless refusal STILL deferred — mode=warn as_of v5.14.44 (THIRTEENTH slip, 5.14.19..44).
+74-tool surface re-counted in the sweep's catalog census at 5.14.44 (37+18+19, remaining 0).
+Pins synced (verify-stack PIN_MCP + README "Verified stack" block — the latter had lagged at
+5.14.39 since the 12-10 re-check, now caught up — + AGENTS.md).
