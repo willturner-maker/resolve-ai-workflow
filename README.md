@@ -455,7 +455,7 @@ alongside it (surface baseline **222,973 B** — re-measured at the 38a dispatch
 222,768 B) · **mcp-for-blender 2.5.2** (Blender **5.3.1**;
 addon protocol **19**; the protocol handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
-rollback path) · **Prismor 1.89.0** security layer, user-scope hooks in observe mode
+rollback path) · **Prismor 1.90.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.1** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.4.0** · numpy **2.5.5** (the OpenCV

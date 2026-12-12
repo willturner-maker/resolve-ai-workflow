@@ -1092,3 +1092,27 @@ tokenless refusal STILL deferred — mode=warn as_of v5.14.44 (THIRTEENTH slip, 
 74-tool surface re-counted in the sweep's catalog census at 5.14.44 (37+18+19, remaining 0).
 Pins synced (verify-stack PIN_MCP + README "Verified stack" block — the latter had lagged at
 5.14.39 since the 12-10 re-check, now caught up — + AGENTS.md).
+
+**2026-12-12 (06:35 UTC — 2026-12-11 23:35 PST) prismor 1.89.0 → 1.90.0 (GHSA-hr8v security
+release; user-reported same-day hop).** User flagged "prismor updated to 1.90.0" —
+confirmed: PyPI upload 2026-12-12T06:01:20Z (the ~01:10 UTC post-restart freshness sweep
+still saw 1.89.0 as latest — released ~5 h later; local install untouched at 1.89.0, no
+drift). Release notes FETCHED via the GitHub releases API (tag v1.90.0, published 06:01:04Z —
+the changelog-path 404 family did not recur): 8 proxy fixes (#1239–#1245, #1248 — Ollama/
+Gemini/chunked-body/virtual-key/Bedrock-refusal shapes) + Codex code-mode tool-call judging
+(#1246) + Codex zstd bodies on Python <3.14 (#1247) + test fix (#1249) + hooks gap-closures
+for CLAUDE CODE hook surfaces (#1250) + **fix(security) #1253: GHSA-hr8v self-protection,
+egress and Monitor cloak gaps**. Pre-install relevance: the proxy + Claude-Code-hook items
+are N/A (no prismor proxy on this stack; OpenCode V2 plugin emission, no contract change
+documented); the security fix applies to our observe hooks + the gateway's egress screening →
+bump. Procedure (the 1.89.0 pattern): pip upgrade in the pinned venv + install-hooks re-run
+(`--agent opencode --scope user --mode observe`) + stock V2 emission verified intact (single
+`export default { id: "prismor", server, setup }`, still line 178) + health probe HEALTHY
+7/7 (A1 V2 contract, A2 status, A3 semantic_guard heuristic, A4 gateway registered + direct
+brave-search disabled, B1/B2 new-session observation ALIVE) + policy heuristic intact.
+Process alignment: the mcp-gateway process was killed (respawns 1.90.0 on the next brave
+call); hookd (this session's plugin instance) + dashboard left at 1.89.0 until session
+restart (established posture — running TUI keeps the pre-reload instance). `prismor learn`
+at the 12-12 freshness sweep: 0 mined patterns / 0 FP flags / the ONE known advisory
+(remote-execution-target-33-0 broadening = the 12-07 re-run FP family — reviewed, NOT
+applied). Pins synced (verify-stack PIN_PRISMOR + README + AGENTS.md).
