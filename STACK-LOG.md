@@ -1241,3 +1241,56 @@ deferred — mode=warn as_of v5.14.51 (SIXTEENTH slip, 5.14.19..51; probe note "
 flip still deferred as of v5.14.51"). The same release-title check exposed the 5.14.49/5.14.50
 attribution transpose — correction entry immediately above. Pins synced (verify-stack
 PIN_MCP + README "Verified stack" block + AGENTS.md).
+
+**2026-12-13 (17:05 UTC — 2026-12-13 09:05 PST) davinci-resolve-mcp v5.14.51 → v6.0.0
+(morning-sweep MAJOR bump; user-directed — the user named 6.0.0 before the sweep surfaced it
+("bump to 6.0.0"); v5.15.0 + v6.0.0 tagged minutes earlier, the morning fetch caught both).**
+verify-stack --fresh FIRST: 23 PASS / 0 FAIL / 0 WARN / 1 SKIP (Resolve app not running at
+sweep time — built-in surface out of scope). ONLY component behind its pin: davinci-resolve-mcp
+(v5.14.51 → upstream v6.0.0 = 16 releases). Everything else current: splash 1.8.1 / opencode
+2.5.1 / prismor 1.90.0 (HEALTHY) / mcp-for-blender 2.5.2 + addon protocol 19 / LSP set
+(bash-language-server 5.8.1, pyright 1.1.414, shellcheck 0.12.0, vscode-langservers-extracted
+4.10.0) / @brave/brave-search-mcp-server 2.2.0 / vision venv fully current (opencv+opencv-contrib
+5.1.0.95, mediapipe 1.4.0, scenedetect 0.7.4, pedalboard 0.9.26, librosa 1.0.1, numpy 2.5.5,
+scipy 1.18.1 — all latest on the index). Release contents (commit-level + CHANGELOG): the
+**5.14.52–65 safety/security series** (5.14.52 audio-pan refusal on the main server; 5.14.53
+destructive relink/LUT/analysis refusals; 5.14.54/55 test-safety; 5.14.56 drp-format fractional
+audio (#449); 5.14.57 drop-frame only at 30-based rates in Node readers (#442); 5.14.58 negative
+silence_start (#443) + Clip.2 OTIO media refs (#448); 5.14.60 Start-TC-in-use guard;
+**5.14.61 SECURITY empty confirm tokens refused** (CONFIRM_TOKEN_INVALID — ""/null/false/0 used
+to run all 34 confirm-actions; 288 pre-fix check failures; refused tokens leave no archive copy);
+5.14.62 relink changes only named clips (readback-verified); **5.14.63 SECURITY caller values
+can't load code or add ffmpeg filters** (fusion template traversal → 9 shipped names; ffmpeg
+filter-injection closed; qc tmpDir confined); **5.14.64 SECURITY dry runs never write**
+(dryRun/dry_run unified — dryRun:true used to switch safety OFF; DRY_RUN_UNAVAILABLE/
+DRY_RUN_INVALID; 23/25 pre-fix test failures); 5.14.65 temp analysis can't delete saved analysis
+(+ job_paths_mismatch resume guard, build_index ownership). **5.15.0**: media_pool
+apply_clip_data bulk Start TC/metadata (#444, idempotent, one ask before in-use Start TC);
+job_status reads Resolve's real job status on 21.2+ (premature-done fixes #446 — OUR build is
+21.2.1.7); analyze_for_slate marker-constant fix (#445); save-failure reasons + ai-status
+--watch fix. **6.0.0 BREAKING**: src/resolve_mcp_server.py no longer starts (the granular-390
+entry point; → `src/server.py --full` or install.py; "the 390 granular tools are the same") —
+**OUR registration uses src/server.py bare: UNAFFECTED**. 6.0.0 unifies safety: every entry
+point runs safe mode + audit log + timeline locks; unreadable prefs file now turns safe mode ON
+(was off); 8 more granular tools gated (allow_risky_operation=true for high-risk:
+graph_apply_grade_from_drx, graph_apply_arri_cdl_lut, timeline_create_compound_clip,
+timeline_create_fusion_clip, timeline_convert_to_stereo, ti_update_sidecar, remove_lut_file,
+link_proxy_media); timeline locks cover delete-by-id + 21.1 tools; server/CLI refuse to start
+if a safety check fails to load. Procedure: `git checkout v6.0.0` clean (HEAD dc96b93f);
+package.json/lock/.mcp.json version-field only, resolve-advanced/package* UNTOUCHED → **NO npm
+step**; marker hand-bump 5.14.51→6.0.0 (updatedAt 2026-12-13T17:03:27Z). **PROCESS NOTE: TWO
+duplicate server generations found alive at bump time** (python+node 08:24:48 AND 08:43:00 under
+the same service 45617 — the recurring re-pool churn, third occurrence); all four killed
+(SIGTERM; first attempt silently ineffective, second succeeded), service respawned single sets
+from the tag tree (`get_version` → mcp.version 6.0.0, Resolve Studio 21.2.1.7 auto-launched by
+the probes). Surface: 74 tools stand; ONE new action (media_pool apply_clip_data, 5.15.0) →
+222,973 B baseline drift continues at the next dispatch. BUMP BATTERY ALL GREEN first pass:
+probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16 (all exit 0).
+WATCH ITEM: tokenless refusal STILL deferred — mode=warn as_of v6.0.0 (SEVENTEENTH slip,
+5.14.19..6.0.0; the 5.14.52..6.0.0 notes carry no vision-token content). Same-sweep watch
+movement: **prismor#1254 CLOSED as "completed"** (Ar9av, 09:37 UTC, 0 comments — our
+normalization-FP defect; PyPI still 1.90.0, no release carries the fix yet — re-check at the
+next prismor release; the 1254-watcher self-stops on its next run). opencode PR #65860
+unchanged (open, 12-11); splash #1050 unchanged (open, 10 comments — GGUF HOLD stands);
+Qwen4 Flash/27B: still nothing (watcher baseline empty both; Qwen org catalog 35B-A3B+FP8 only).
+Pins synced (verify-stack PIN_MCP + README "Verified stack" block + AGENTS.md).
