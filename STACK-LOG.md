@@ -1158,3 +1158,29 @@ sweep: opencode PR #65860 still open (head d204d2f2 unchanged since 12-11, merge
 `unstable` — not merged); splash #1050 still open (10 comments, nothing new since the 12-12
 re-check — GGUF HOLD stands). Pins synced (verify-stack PIN_MCP + README "Verified stack"
 block + AGENTS.md).
+
+**2026-12-13 (00:45 UTC — 2026-12-12 16:45 PST) davinci-resolve-mcp v5.14.48 → v5.14.50
+(evening freshness sweep; user-directed bump — the sweep's ONLY move; user was out filming an
+event, "a number of updates dropped").** verify-stack --fresh FIRST: 23 PASS / 0 FAIL / 0 WARN
+/ 1 SKIP (Resolve app not running — user out filming; built-in surface out of scope). Every
+other component current: splash 1.8.0 / opencode 2.5.1 / prismor 1.90.0 (HEALTHY) /
+mcp-for-blender 2.5.2 + addon protocol 19 / LSP set (bash-language-server 5.8.1, pyright
+1.1.414, shellcheck 0.12.0, vscode-langservers-extracted 4.10.0) / @brave/brave-search-
+mcp-server 2.2.0 / vision venv fully current (opencv+opencv-contrib 5.1.0.95, mediapipe
+1.4.0, scenedetect 0.7.4, pedalboard 0.9.26, librosa 1.0.1, numpy 2.5.5, scipy 1.18.1 —
+all latest on the index). All five active MCP servers connected. Release contents
+(commit-level): **5.14.49** — fix(embeddings): roll up visual shot/clip vectors from stored
+frames (PR #439, @loathr — vision-analysis embeddings path); **5.14.50** — fix(dashboard):
+count search-hit timecode seconds at the nominal rate for SMPTE fractional fps (PR #440,
+@Dev-next-gen). No tool adds/removes; 74 surface stands. Procedure: `git fetch --tags` +
+`git checkout v5.14.50` clean (HEAD d632d93e); package.json/package-lock/.mcp.json diffs
+version-field only, resolve-advanced/package* UNTOUCHED → **NO npm step**; marker hand-bump
+5.14.48→5.14.50 (updatedAt 2026-12-13T00:45:40Z); stale stdio servers killed (python 42012
++ node 42013; pylauncher left per guidance) and respawned from the tag tree (`get_version`
+→ mcp.version 5.14.50, Resolve Studio 21.2.1.7 auto-launched by the probes). BUMP BATTERY
+ALL GREEN first pass: probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement
+16/16 (all exit 0). WATCH ITEM: tokenless refusal STILL deferred — mode=warn as_of v5.14.50
+(FIFTEENTH slip, 5.14.19..50; session log carries the deprecation warning text only —
+"the next release will refuse a commit without its token" — no VISION_TOKEN_REQUIRED; the
+5.14.49..50 notes carry no vision-token content). Pins synced (verify-stack PIN_MCP +
+README "Verified stack" block + AGENTS.md).
