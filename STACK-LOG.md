@@ -1184,3 +1184,28 @@ ALL GREEN first pass: probe_409 16/16 + probe_vision_token 33/33 + probe_output_
 "the next release will refuse a commit without its token" — no VISION_TOKEN_REQUIRED; the
 5.14.49..50 notes carry no vision-token content). Pins synced (verify-stack PIN_MCP +
 README "Verified stack" block + AGENTS.md).
+
+**2026-12-13 (01:15 UTC — 2026-12-12 17:15 PST) splash 1.8.0 → 1.8.1 (user-flagged release
+mid-sweep; user-directed brew upgrade + user-executed engine restart).** User flagged "splash
+bumped to 1.8.1" during the evening sweep: GitHub release 1.8.1 published 2026-12-12T23:39:55Z
+(~1.5 h before the flag); the brew tap lagged (local tap at 1.8.0 — tap PR #28 "splash 1.8.1"
+merged remote the same evening, bbe9e7c). Contents: **up to 11% faster Qwen4 decode** (MLX
+4-bit bench 256 vs 231 tok/s; 562 vs 522 combined at 4 concurrent — PR #1193), broader quant
+formats (block-scaled FP8/GPTQ/AWQ/AutoRound/compressed-tensors + direct BF16/F16, --weights
+auto), runtime LoRA (--lora DIR, per-adapter cache entries), Energy Mode (--gpu-share), better
+concurrency + cache reuse (Inkling-2-Mini 4-concurrent under pressure; Qwen4 follow-up prefill
+97 vs 673 tokens — PR #1197). Standing checks BEFORE the upgrade: #1050 still open (10
+comments, unchanged since 12-10 — GGUF HOLD stands); **MTP watch NOT triggered** (the 1.8.1
+notes' only "draft" mention = the Mac app's per-model DFlash2 draft choice — no MTP adoption);
+pre-restart resolved-tree sha check: ad1bd832 unchanged (content-identical → cache re-key
+expected). Procedure: targeted tap pull (git -C tap pull --ff-only → formula 1.8.1, bottled)
++ `brew upgrade splash` (1.8.0 Cellar removed — no local rollback, 1.7.8→1.8.0 precedent);
+engine restart **user-executed** (~17:10 PST, stop.sh/start.sh) — the user cleaned the dead
+`0bb48bc8` namespace dir pre-start (dead-namespace rule satisfied at source). Post-restart
+verification: live 1.8.1 (serve 45242 + supervisor 45681, /opt/homebrew/Cellar/splash/1.8.1),
+/status ready + pressure normal, model slug pinned, argv 10/10 (verify-stack); **cache
+namespace RE-KEYED → `108f8589`** (single namespace on the volume; cold until warm — session
+traffic warms it). **DECLARED STACK MOVE: walls/decode baselines re-base at the next wave**
+(1.8.0 precedent; the 39a p50 206.4 s was the 1.8.0-era baseline). MCP-side context: the same
+sweep bumped davinci-resolve-mcp v5.14.48 → v5.14.50 (previous entry). Pins synced
+(verify-stack PIN_SPLASH + README + AGENTS.md splash section + this entry).

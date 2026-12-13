@@ -19,7 +19,7 @@
 set -uo pipefail
 
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
-PIN_SPLASH="1.8.0"
+PIN_SPLASH="1.8.1"
 PIN_OPENCODE="2.5.1"
 PIN_MCP="v5.14.50"            # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.1"
