@@ -1209,3 +1209,35 @@ traffic warms it). **DECLARED STACK MOVE: walls/decode baselines re-base at the 
 (1.8.0 precedent; the 39a p50 206.4 s was the 1.8.0-era baseline). MCP-side context: the same
 sweep bumped davinci-resolve-mcp v5.14.48 → v5.14.50 (previous entry). Pins synced
 (verify-stack PIN_SPLASH + README + AGENTS.md splash section + this entry).
+
+**2026-12-13 (01:18 UTC — CORRECTION to the 5.14.50 entry above).** The 5.14.49/5.14.50
+content attribution in the evening-sweep entry is TRANSPOSED. Authority: the GitHub release
+titles (releases API, fetched 01:1x UTC while checking the user's "5.14.61" flag — which
+resolved to a typo for v5.14.51) + the git log ordering (merge-before-bump): **5.14.49 =
+"panel search timecodes at fractional frame rates"** (PR #440, @Dev-next-gen — dashboard
+fix) and **5.14.50 = "visual similarity for shots added after their frames"** (PR #439,
+@loathr — embeddings rollup). The fix contents themselves are as recorded; only the version
+pairing was swapped. AGENTS.md header line corrected in place. No measurement or verdict
+affected (battery + watch results are version-agnostic).
+
+**2026-12-13 (01:18 UTC — 2026-12-12 18:18 PST) davinci-resolve-mcp v5.14.50 → v5.14.51
+(post-sweep quick bump; user-flagged — the "5.14.61" report resolved to a typo for v5.14.51,
+verified latest across remote tags + GitHub releases + npm).** v5.14.51 published
+2026-12-13T00:45:42Z — 36 min after v5.14.50 (00:09 UTC); the project shipped THREE releases
+in ~1 h (5.14.49 23:48 → 5.14.51 00:45 UTC). Contents — one PR (#438, @loathr), three
+granular fixes: (1) `set_timeline_item_audio` now REFUSES `pan` (Pan on a timeline item is the
+VIDEO transform — an "audio pan" write silently moved the picture while reporting success);
+(2) `save_project` REPAIRED (called a nonexistent method + hit an undefined name, then falsely
+answered "Automatic save likely in effect"; now saves via `ProjectManager.SaveProject()` +
+honest errors — flows relying on it were silently not saving); (3) numeric-string coercion
+("1.5" → 1.5) in granular `ti_set_property` + main `timeline_item set_property`. No tool
+adds/removes; 74 surface stands. Procedure: `git checkout v5.14.51` clean (HEAD 464724ad);
+package.json/lock/.mcp.json version-field only, resolve-advanced/ untouched → NO npm step;
+marker hand-bump 5.14.50→5.14.51 (updatedAt 2026-12-13T01:18:29Z); stale stdio servers killed
+(45623 + 45624) and respawned from the tag tree (`get_version` → mcp.version 5.14.51, Resolve
+Studio 21.2.1.7). BUMP BATTERY ALL GREEN first pass: probe_409 16/16 + probe_vision_token
+33/33 + probe_output_confinement 16/16 (all exit 0). WATCH ITEM: tokenless refusal STILL
+deferred — mode=warn as_of v5.14.51 (SIXTEENTH slip, 5.14.19..51; probe note "deprecation
+flip still deferred as of v5.14.51"). The same release-title check exposed the 5.14.49/5.14.50
+attribution transpose — correction entry immediately above. Pins synced (verify-stack
+PIN_MCP + README "Verified stack" block + AGENTS.md).
