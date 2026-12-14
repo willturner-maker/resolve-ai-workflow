@@ -1334,3 +1334,47 @@ WATCH ITEM: tokenless refusal STILL deferred — mode=warn as_of v6.4.0 (EIGHTEE
 **v7.0.0 decision pending with the user** — bumping it requires the DAVINCI_RESOLVE_MCP_OUTPUT_DIR
 config (or moving renders to an approved folder) + a wave-flow review (render start job_ids,
 overwrite semantics, confinement-probe update); NOT done unilaterally per the bump guardrail.
+
+**2026-12-14 (01:12 UTC — 2026-12-13 17:12 PST) davinci-resolve-mcp v6.4.0 → v7.0.0 (FULL
+ADOPTION of the held major, user-directed "run the full adoption" — the breaking
+export-allowlist migration).** The 5PM automation had bumped to 6.4.0 and HELD 7.0.0 for the
+user; the user then set DAVINCI_RESOLVE_MCP_OUTPUT_DIR=default:/Volumes/<renders-vol>/DaVinci
+Renders and authorized the full adoption. **7.0.0 BREAKING (adopted)**: (1) exports/renders ONLY
+to approved roots — standard folders (~/Documents/Movies/Videos/Desktop/Downloads + system temp
++ /tmp + analysis `outputs`); **external drives refused**; operator adds roots via
+DAVINCI_RESOLVE_MCP_OUTPUT_DIR (`default` keeps the standard folders). Set in BOTH server
+registrations (davinci-resolve + davinci-resolve-advanced — the var is read by output_paths.py
+AND resolve-advanced/server/output-root.mjs); value `default:/Volumes/<renders-vol>/DaVinci
+Renders` (the ADDITIVE form — without `default:` only that folder is approved, which would break
+the probes' temp roots + analysis outputs). (2) `render start` needs job_ids or all:true. (3)
+overwrite=true for existing files; exports never replace (taken names → name_1.ext). (4) batch
+--yes / for-each --yes refused (per-step confirm tokens). (5) unknown options/keys exit 2, run
+nothing. (6) verify_output adds a verdict (verified/contradicted/unverified). (7) RESOLVE_BUSY
+wait 5s→30s. (8) per-call limits (200 contact-sheet samples / 500 extract_frames / 32 tracks /
+4h audio / 2h beat detection). Plus CDL saturation/offset factor fixes, premix block processing,
+hostile-file limits, turn-taking ("everything that calls Resolve takes its turn"), names/ids/
+paths stay as typed. **Render-root convention MOVED** (RUNBOOK §3 + AGENTS scratch note, both
+updated): waves render to `/Volumes/<renders-vol>/DaVinci Renders/agbench_<date><letter>` from
+41a — the pre-7.0.0 `/Volumes/<vol>/local.AI/resolve-audio-analysis/` external path is REFUSED
+under 7.0.0 (external volume, not approved). **confinement probe UPDATED**
+(probe_output_confinement.py, benchmarks): negative root moved ~/Documents → ~ home — home is
+explicitly NEVER a root under 7.0.0 (STANDARD_FOLDERS excludes the home folder itself) AND was
+unapproved under the 5.14.x contract (default roots were temp+/tmp+analysis outputs), so ~ is
+version-agnostic; positive root (system temp) stays approved under both; C0 version floor
+(>=5.14.14) unchanged (7.0.0 passes). Procedure: `git checkout v7.0.0` clean (HEAD a5baf4a4);
+package.json/lock/.mcp.json version-field only, resolve-advanced/package* UNTOUCHED → NO npm
+step; marker hand-bump 6.4.0→7.0.0 (updatedAt 2026-12-14T01:09:05Z). **Server kill needed
+SIGKILL** — the 6.4.0 pair (68875/68876, spawned 5:06PM) ignored two SIGTERMs (draining on
+--shutdown-timeout=15.0, longer than the waits) — new observation for the bump procedure.
+BUMP BATTERY ALL GREEN first pass: probe_409 16/16 + probe_vision_token 33/33 +
+probe_output_confinement 16/16 (the UPDATED probe's ~ negative root validated live — C6 refusal
+message names the probe's ~ home negative root (mcp-confinement-neg-*) as outside the roots). Live
+`get_version` → mcp.version 7.0.0 (Resolve Studio 21.2.1.7). **Env-var propagation VERIFIED
+functionally**: a respawned server wrote into /Volumes/<renders-vol>/DaVinci Renders (a folder
+approved ONLY via DAVINCI_RESOLVE_MCP_OUTPUT_DIR — external volume, not a standard folder) →
+the service picked up the opencode.json config change on server respawn → **NO /reload or service
+restart needed** (test file removed after). Advanced server respawned alive (better-sqlite3 still
+the known false — node:sqlite fallback). WATCH ITEM: tokenless refusal STILL deferred — mode=warn
+as_of v7.0.0 (NINETEENTH slip, 5.14.19..7.0.0). Pins synced (verify-stack PIN_MCP + README
+"Verified stack" block + AGENTS.md). Benchmarks side: probe_output_confinement.py update +
+RUNBOOK §3 render-root convention committed with the adoption.
