@@ -24,8 +24,8 @@ PIN_OPENCODE="2.5.1"
 PIN_MCP="v7.1.2"            # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.1"
 PIN_PRISMOR="1.90.0"
-PIN_BLENDER_MCP="2.5.2"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
-PIN_BLENDER_PROTOCOL="19"     # ADDON_PROTOCOL_VERSION in the addon file
+PIN_BLENDER_MCP="2.6.4"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
+PIN_BLENDER_PROTOCOL="20"     # ADDON_PROTOCOL_VERSION in the addon file
 PIN_CV2="5.1.0.95"
 PIN_MEDIAPIPE="1.4.0"
 # ──────────────────────────────────────────────────────────────────────────────

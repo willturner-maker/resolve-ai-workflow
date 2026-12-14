@@ -138,8 +138,8 @@ claim in the README was checked through a route like it.
   ```jsonc
   "blender": {
     "type": "local",
-    "command": ["uvx", "mcp-for-blender@2.5.2"],
-    "environment": { "BLENDER_MCP_SAFE_MODE": "1", "DISABLE_TELEMETRY": "true" }
+    "command": ["uvx", "mcp-for-blender@2.6.4"],
+    "environment": { "BLENDER_MCP_SAFE_MODE": "1", "BLENDERMCP_NO_UPDATE_CHECK": "1", "DISABLE_TELEMETRY": "true" }
   }
   ```
 

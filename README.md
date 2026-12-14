@@ -452,15 +452,15 @@ install dir is the authority, never a version string; note the upstream
 history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
 Resolve MCP (19 tools since the Resolve 21.2.1 app install — wave surface 37+18+19 = **74 tools**)
 alongside it (surface baseline **227,583 B** — the 40a baseline, reconfirmed at 41a and the
-7.1.2 re-count, superseding 222,973 B) · **mcp-for-blender 2.5.2** (Blender **5.3.1**;
-addon protocol **19**; the protocol handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
+7.1.2 re-count, superseding 222,973 B) · **mcp-for-blender 2.6.4** (Blender **5.3.1**;
+addon protocol **20**; the protocol handshake, not `bl_info`, is the version signal) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
 rollback path) · **Prismor 1.90.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.1** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.4.0** · numpy **2.5.5** (the OpenCV
 wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·
-macOS **27.2.1** arm64 · M5 Ultra 64-core GPU, 96 GB unified.
+macOS **27.3** arm64 · M5 Ultra 64-core GPU, 96 GB unified.
 
 The full dated history behind these pins — every bump, re-verification, measurement and
 correction since 2026-11-07, newest last, entries never rewritten — lives in
