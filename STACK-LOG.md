@@ -1294,3 +1294,43 @@ next prismor release; the 1254-watcher self-stops on its next run). opencode PR 
 unchanged (open, 12-11); splash #1050 unchanged (open, 10 comments — GGUF HOLD stands);
 Qwen4 Flash/27B: still nothing (watcher baseline empty both; Qwen org catalog 35B-A3B+FP8 only).
 Pins synced (verify-stack PIN_MCP + README "Verified stack" block + AGENTS.md).
+
+**2026-12-14 (01:01 UTC — 2026-12-13 17:01 PST) davinci-resolve-mcp v6.0.0 → v6.4.0 (evening
+PRE-AUTHORIZED bump via the 5PM automation `mcp-evening-check-and-bump-2026-12-13`; user off
+site: "check tonight and bump any additional updates"). v7.0.0 HELD for user decision.**
+The automation fired on schedule; fetch found SEVEN releases since v6.0.0 (6.0.1, 6.1.0, 6.2.0,
+6.2.1, 6.2.2, 6.3.0, 6.4.0 — the user's morning report said 6.2.0; "Samuel is still busy" indeed)
+PLUS **v7.0.0 (MAJOR)**. Contents of the 6.x range (changelog-level; NO breaking markers — the
+one `### Breaking`/acknowledge_trap grep hit checked out as an OLD 5.14.4-era entry, already
+pinned): 6.0.1 inspect tool read-only; 6.1.0 deletes remove exactly what the preview listed;
+6.2.0 safe mode covers uploads/plugin installs + a tool cannot switch protection off; 6.2.1
+Fusion/Whisper inputs take values not code; 6.2.2 panel opens from chat + never ends a program
+it did not start; 6.3.0 safer project databases, generated files and Resolve loading; 6.4.0
+safer control panel + setup, private secrets, Resolve waits always end. **v7.0.0 HELD — explicit
+Breaking items**: (1) exports/renders ONLY to approved folders (Documents/Movies/Videos/Desktop/
+Downloads/temp/analysis outputs; **external drives REFUSED**) — the wave render root
+/Volumes/<bench-vol>/local.AI/resolve-audio-analysis/ would be blocked without setting
+DAVINCI_RESOLVE_MCP_OUTPUT_DIR (a server-env config change NOT pre-approved); (2) `render start`
+needs job_ids or all:true (unnamed starts refused); (3) overwriting existing files needs
+overwrite=true (exports never replace — taken names become name_1.ext); (4) `batch --yes` /
+`for-each --yes` refused (per-step confirm tokens); (5) unknown options/keys exit 2, run nothing;
+(6) verify_output adds a verdict field (verified/contradicted/unverified); (7) RESOLVE_BUSY wait
+5s→30s; (8) per-call limits (200 contact-sheet samples / 500 extract_frames / 32 tracks / 4h
+audio / 2h beat detection); (9) the confinement probe's negative root (~/Documents) becomes an
+APPROVED folder → probe_output_confinement semantics change; plus CDL saturation/offset factor
+fixes, premix block processing, hostile-file limits, turn-taking ("everything that calls Resolve
+takes its turn"), names/ids/paths stay as typed. Procedure: `git checkout v6.4.0` clean (HEAD
+af8f8dfb); package.json/lock/.mcp.json version-field only, resolve-advanced/package* UNTOUCHED →
+**NO npm step**; marker hand-bump 6.0.0→6.4.0 (updatedAt 2026-12-14T01:01:07Z); stale stdio
+servers killed (67331+67332 — second SIGTERM needed, the morning's pattern) and respawned from
+the tag tree (`get_version` → mcp.version 6.4.0, Resolve Studio 21.2.1.7). BUMP BATTERY ALL
+GREEN first pass: probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16
+(all exit 0 — confinement semantics intact on 6.4.0; the output-model change arrives with 7.0.0).
+Safety-model sanity post-bump: inspect_operation on media_pool.delete_timelines →
+critical/destructive/confirm-required/recognised (ratings + gating intact; 6.2.0's safe-mode
+coverage extension did not alter the host's safe_mode:false state — no prefs file, same default).
+WATCH ITEM: tokenless refusal STILL deferred — mode=warn as_of v6.4.0 (EIGHTEENTH slip,
+5.14.19..6.4.0). Pins synced (verify-stack PIN_MCP + README "Verified stack" block + AGENTS.md).
+**v7.0.0 decision pending with the user** — bumping it requires the DAVINCI_RESOLVE_MCP_OUTPUT_DIR
+config (or moving renders to an approved folder) + a wave-flow review (render start job_ids,
+overwrite semantics, confinement-probe update); NOT done unilaterally per the bump guardrail.
