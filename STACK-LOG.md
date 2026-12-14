@@ -1378,3 +1378,50 @@ the known false — node:sqlite fallback). WATCH ITEM: tokenless refusal STILL d
 as_of v7.0.0 (NINETEENTH slip, 5.14.19..7.0.0). Pins synced (verify-stack PIN_MCP + README
 "Verified stack" block + AGENTS.md). Benchmarks side: probe_output_confinement.py update +
 RUNBOOK §3 render-root convention committed with the adoption.
+
+**2026-12-14 (01:55 UTC — 2026-12-13 17:55 PST) davinci-resolve-mcp v7.0.0 → v7.1.0 (project-
+lifecycle safety bump, user-directed "yes" to a full update/upgrade sweep).** The sweep
+(verify-stack --fresh: 24 PASS / 0 FAIL / 0 WARN / 0 SKIP + targeted probes across every component)
+found everything current EXCEPT a new MCP tag — v7.1.0, published 2026-12-14T01:40Z, ~40 min AFTER
+verify-stack's latest-probe ran (its "latest: 7.0.0" was a pre-publication read; the git-fetch
+authority + GitHub releases caught it). Everything else latest, no bumps owed: splash 1.8.1 ·
+opencode 2.5.1 · prismor 1.90.0 (#1254 fix / PR #1255 still unreleased) · mcp-for-blender 2.5.2 ·
+Blender 5.3.1 (addon proto 19) · Resolve Studio 21.2.1.7 · all three LSP servers (bash-language-
+server 5.8.1, pyright 1.1.414, vscode-langservers-extracted 4.10.0) · the whole vision venv
+(opencv 5.1.0.95, mediapipe 1.4.0, scenedetect 0.7.4, pedalboard 0.9.26, librosa 1.0.1, numpy
+2.5.5). Models: no official Qwen4 Flash / 27B / new 35B-A3B base (all recent HF Qwen4 repos are
+community derivatives — uncensored/heretic/Korean/NVFP4/trellis/DMTP); splash #1050 still open
+(10 comments, unchanged) + #441 open → GGUF HOLD stands; no MTP-adoption signal. **v7.1.0
+contents** (3 commits: d9a36920 test + 26954338 version bump + df97a84f the fix; 44 files,
++2228/−575, concentrated in src/utils/project_*.py + resolve_runtime/connection; new test net
++822 lines incl. test_project_switch.py +488 / test_resolve_quit_and_remote.py +334 /
+fake_project_manager.py +237): a project-lifecycle SAFETY release, all fail-closed ("nothing
+changes" on error) — save-first on project create/load/import/close/DB-switch (reply names
+`saved_project`; refuses if unsavable or rendering); the **close-and-delete-on-a-failed-read**
+hazard closed (refuses anything unreadable); failed-switch-reported-as-success fixed (verifies by
+id after every switch + before every project-spec write); quit now saves then waits for Resolve to
+go (never force-kills) + restart opens the SAME install and waits for it to answer; a remote
+Resolve not answering now errors instead of silently falling back to local; `close_project`
+actually closes. **Upgrading behavior changes**: leaving an *Untitled Project* with content is
+refused (a script can't save it); `delete_project` needs `close_current=true` for the open project
+(our teardown already passes it); quit/restart slower (restart `wait_seconds` ≥ 30); a project
+switch makes +9 Resolve calls. **Surface UNCHANGED** — no tool-manifest/schema/surface files in the
+diff (grep-confirmed), so the 74-tool census + 227,583 B baseline stand; package.json /
+package-lock / plugins/.mcp.json version-field-only (7.0.0→7.1.0), resolve-advanced/ + package*
+UNTOUCHED → NO npm step. **Caveat carried**: the release notes state validation was "against a
+stand-in … Not yet run in a live Resolve, or on Windows" — our battery is the first live-Resolve
+run; rollback is a tag away (v7.0.0). Procedure: `git checkout v7.1.0` clean (HEAD d9a36920;
+tracked dirt 0 — the 5 "dirty" files are the untracked managed marker + 4 .pre-5.14.4X.bak
+backups, harmless). Marker hand-bump 7.0.0→7.1.0 (updatedAt 2026-12-14T01:52:11Z). **Server kill
+needed SIGKILL** (consistent with the 7.0.0/6.4.0 observation): stale pair (server.py 69191 +
+advanced-mcp 69226) killed with -9; pylauncher (67330) + Resolve (56120) left alone. BUMP BATTERY
+ALL GREEN first pass: probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16
+(all exit 0; teardown clean left=[] on all three). The probes spawn their own stdio server from the
+install dir (Client + LIVE from build_fixture_effort_ab — raw JSON-RPC, venv python) → they tested
+the freshly checked-out v7.1.0 code; probe_output_confinement C0 + probe_vision_token V0 both
+recorded tag=v7.1.0. Live `get_version` → mcp.version 7.1.0 (Resolve Studio 21.2.1.7); the
+server's cached update block still showed latest_tag v7.0.0 / status current_ahead (its check ran
+01:00Z, pre-publication — next check 2026-12-15T01:00Z reconciles). WATCH ITEM: tokenless refusal
+STILL deferred — mode=warn as_of v7.1.0 (TWENTIETH slip, 5.14.19..7.1.0). Pins synced (verify-stack
+PIN_MCP + README "Verified stack" block + AGENTS.md). No probe/RUNBOOK changes → benchmarks repo
+untouched this bump.
