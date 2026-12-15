@@ -1,8 +1,8 @@
 diff --git a/static/app.js b/static/app.js
-index 0aa5010..2acc198 100644
+index 2f5164c..84cf4f2 100644
 --- a/static/app.js
 +++ b/static/app.js
-@@ -310,6 +310,10 @@ function renderHeader(p) {
+@@ -312,6 +312,10 @@ function renderHeader(p) {
    if (ins.model) {
      $("hModel").textContent = "— " + shortModel(ins.model);
      $("hModel").title = ins.model;
@@ -14,7 +14,7 @@ index 0aa5010..2acc198 100644
    if (ins.port != null) $("hPort").textContent = ins.port;
    if (ins.pid != null) $("hPid").textContent = ins.pid;
 diff --git a/static/index.html b/static/index.html
-index 584bfe3..d53e732 100644
+index 11c7853..4dbbde5 100644
 --- a/static/index.html
 +++ b/static/index.html
 @@ -3,7 +3,7 @@
@@ -26,7 +26,7 @@ index 584bfe3..d53e732 100644
  <style>
  :root{
    --bg:#0b0e14; --panel:#12161f; --panel2:#171c27; --border:#232a38;
-@@ -318,7 +318,7 @@ try{
+@@ -429,7 +429,7 @@ try{
  <body>
  <div id="hdr">
    <span class="dot" id="hdot"></span>

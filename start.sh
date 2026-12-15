@@ -118,22 +118,33 @@ mkdir -p "$LOG_DIR"
 DASH_DIR="${HOME}/splash-dashboard"
 # Known-good commit of splash-dashboard. Upstream publishes no tags
 # (verified 2026-11-27), so pin by SHA. Since 2026-12-10 the pin is a LOCAL patch
-# commit (branch local-patch: 2d6f062 on top of upstream b5b82c43) — the tab title
-# and header placeholder no longer hard-code upstream's own Qwen3.8-27B; the tab
-# title follows the served model, the static fallback is "Splash Engine — Dashboard".
-# (Upstream b5b82c43 is NOT an ancestor of the current origin/main — the clone has
-# diverged; re-evaluate when bumping.) Set DASH_PIN="" to track whatever is on disk.
+# commit (branch local-patch) — the tab title and header placeholder no longer
+# hard-code upstream's own Qwen3.8-27B; the tab title follows the served model,
+# the static fallback is "Splash Engine — Dashboard".
+# PIN HISTORY: 2d6f062 (on upstream b5b82c43) → f15b14d (on upstream d5571ce,
+# 2026-12-15 sync — upstream merged PR #1 DanGTG/dashboard-polish + post-merge
+# F1-F4 fixes incl. an innerHTML-escaping security fix; the old base b5b82c43
+# lineage is NOT an ancestor of the new main — the divergence note above is
+# moot, the clone re-based cleanly). The new base DROPPED the --no-engine-key
+# flag (the engine key is now proxied by dash.py from $SPLASH_API_KEY — unset =
+# keyless, our case) and ADDED an update checker (read-only git fetch /6h + an
+# optional in-place-install button gated on the checker's verdict) — the launch
+# args below drop --no-engine-key and pass --no-update-check so the UI can never
+# one-click move the pinned clone off its patch; updates go through the SYNC
+# PROCEDURE. Set DASH_PIN="" to track whatever is on disk.
 #
 # FIX PROTECTION: the delta is exported at
 #   $HOME/resolve-ai-workflow/tools/splash-dashboard-title-fix.patch
 # (committed in the launcher repo) and re-applied by section 2 below whenever the
 # checked-out content lacks it — a pin bump, a rebase, or a fresh re-clone can never
-# silently drop it (verified applying cleanly to origin/main 7220696 on 2026-12-10).
+# silently drop it (regenerated from f15b14d 2026-12-15; applies cleanly to d5571ce).
 # SYNC PROCEDURE: fetch upstream → rebase/cherry-pick local-patch onto the new base
-# → regenerate the exported patch (git format-patch -1 <sha> --stdout > the path
-# above) → bump DASH_PIN here. If any step is skipped, the section-2 apply still
-# restores the fix; if upstream ever changes those lines it warns instead (drift).
-DASH_PIN="${DASH_PIN:-2d6f062e48221e32be487d0cafe217948f31091c}"
+# → regenerate the exported patch as a RAW DIFF (git diff <old-base> <patch-commit> >
+# the path above — NOT git format-patch: its From: line embeds the author email and
+# precommit-scan refuses it; git apply needs no mail wrapper) → bump DASH_PIN here.
+# If any step is skipped, the section-2 apply still restores the fix; if upstream
+# ever changes those lines it warns instead (drift).
+DASH_PIN="${DASH_PIN:-f15b14dae1e69f2f1e1f492fa57cecd827ab1bad}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
@@ -356,7 +367,12 @@ if [[ -f "$DASH_DIR/start-dash.sh" ]]; then
   SPLASH_ENGINE_PORT="$SPLASH_PORT" nohup bash "$DASH_DIR/start-dash.sh" \
     --host 127.0.0.1 --port "$DASH_PORT" > "${HOME}/splash-dashboard.log" 2>&1 &
 else
-  DASH_ARGS=(--host 127.0.0.1 --port "$DASH_PORT" --engine-port "$SPLASH_PORT" --no-engine-key)
+  # New-base dash.py dropped --no-engine-key (the engine key is proxied from
+  # $SPLASH_API_KEY — unset = keyless engine, our case) and added the update
+  # checker; --no-update-check keeps the UI's in-place-install button (gated on
+  # the checker's verdict) out of reach of the pinned clone — updates go through
+  # the SYNC PROCEDURE at DASH_PIN.
+  DASH_ARGS=(--host 127.0.0.1 --port "$DASH_PORT" --engine-port "$SPLASH_PORT" --no-update-check)
   nohup python3 dash.py "${DASH_ARGS[@]}" > "${HOME}/splash-dashboard.log" 2>&1 &
 fi
 DASH_PID=$!   # via start-dash.sh this is the WRAPPER's pid; stop.sh backstops with a name sweep
