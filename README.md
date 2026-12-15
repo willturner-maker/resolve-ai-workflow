@@ -352,7 +352,7 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s, warm ~1.2–1.3 s
   (~93–100 fps), stable run to run single-tenant.
-- **Engine** (Splash **1.8.1** since 2026-12-12, daily default Qwen4-35B-A3B UD-Q4_K_XL):
+- **Engine** (Splash **1.8.2** since 2026-12-15, daily default Qwen4-35B-A3B UD-Q4_K_XL):
   1.7.8 wave-window measurements — **99.9% prefix-cache hit rate**, decode median ~151 tok/s,
   42.4% draft acceptance (RadixArk DFlash2); external-SSD KV tier **no degradation** — are
   1.7.8-era history. Upstream claims **16.5% faster Qwen4 agent decode** on the new engine
@@ -446,7 +446,7 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 
 Live pins, re-checked against the running workstation on **2026-12-14**:
 
-Splash **1.8.1** (daily default `Qwen4-35B-A3B UD-Q4_K_XL` — `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`; 1M context (1,048,576), `--weights auto`, `EXTERNAL_CACHE` on the instrument-tree volume; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09) ·
+Splash **1.8.2** (daily default `Qwen4-35B-A3B UD-Q4_K_XL` — `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`; 1M context (1,048,576), `--weights auto`, `EXTERNAL_CACHE` on the instrument-tree volume; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09) ·
 OpenCode **v2.5.1** harness · community **davinci-resolve-mcp 11.0.0** (`git describe` in the
 install dir is the authority, never a version string; note the upstream
 history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
