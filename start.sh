@@ -122,6 +122,16 @@ DASH_DIR="${HOME}/splash-dashboard"
 # hard-code upstream's own Qwen3.8-27B; the tab title follows the served model,
 # the static fallback is "Splash Engine — Dashboard".
 # PIN HISTORY: 2d6f062 (on upstream b5b82c43) → f15b14d (on upstream d5571ce,
+# 2026-12-16 sync — upstream merged d35d5cf: the maintainer's fix for issue #3
+# (filed from our local patch; the tab title now follows the served model and
+# the static title/header placeholders are neutral). The LOCAL fix is RETIRED:
+# pin bumped f15b14d → d35d5cf, tools/splash-dashboard-title-fix.patch deleted
+# (the section-2 guard self-neutrals on content that already carries the fix and
+# skips cleanly with no patch file), local-patch branch dropped from the clone.
+# This sync also carries 9325d26 (post-merge docs + D4/D5 one-liners — dash.py
+# 401/403 auth errors now distinguish "no key sent" from "rejected key"), so
+# dash.py CHANGED and the dashboard process was restarted on the new tree.
+#
 # 2026-12-15 sync — upstream merged PR #1 DanGTG/dashboard-polish + post-merge
 # F1-F4 fixes incl. an innerHTML-escaping security fix; the old base b5b82c43
 # lineage is NOT an ancestor of the new main — the divergence note above is
@@ -138,13 +148,16 @@ DASH_DIR="${HOME}/splash-dashboard"
 # (committed in the launcher repo) and re-applied by section 2 below whenever the
 # checked-out content lacks it — a pin bump, a rebase, or a fresh re-clone can never
 # silently drop it (regenerated from f15b14d 2026-12-15; applies cleanly to d5571ce).
+# RETIRED 2026-12-16: the fix is upstream (d35d5cf) — the patch file was deleted and
+# the section-2 guard self-neutrals on content that already carries the fix. If a
+# future local delta is ever needed, regenerate at that path + follow the procedure.
 # SYNC PROCEDURE: fetch upstream → rebase/cherry-pick local-patch onto the new base
 # → regenerate the exported patch as a RAW DIFF (git diff <old-base> <patch-commit> >
 # the path above — NOT git format-patch: its From: line embeds the author email and
 # precommit-scan refuses it; git apply needs no mail wrapper) → bump DASH_PIN here.
 # If any step is skipped, the section-2 apply still restores the fix; if upstream
 # ever changes those lines it warns instead (drift).
-DASH_PIN="${DASH_PIN:-f15b14dae1e69f2f1e1f492fa57cecd827ab1bad}"
+DASH_PIN="${DASH_PIN:-d35d5cf54a07a1b8484c4592714940b4a0fc3497}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
