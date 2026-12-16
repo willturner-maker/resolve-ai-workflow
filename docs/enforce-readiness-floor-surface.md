@@ -1,6 +1,6 @@
 # Enforce-readiness: floor + block surface enumeration (precondition 2)
 
-**Date:** 2026-12-16 · **Method:** read-only analysis pass — no policy/hook/config changes
+**Date:** 2026-12-15 · **Method:** read-only analysis pass — no policy/hook/config changes
 **Sources:** installed prismor 1.91.0 source (`policy_engine.py`, `hooks.py`, `default_policy.yaml`
 — 127 rules), the live user policy (`~/.prismor/policy.yaml`: minimal — heuristic semantic guard
 only), and the signed trail (`prismor.db`: 23,127 events / 769 findings / 773 dismissals,
@@ -18,7 +18,7 @@ Three independent levers decide a block:
 
 1. **Hook mode is the master gate.** Our hooks run `--mode observe` (user scope): everything
    surfaces, nothing blocks. Live-verified: `prismor-self-edit` (a self-protection rule) fired on
-   a routine command on 2026-12-16 and the command executed — observe suppresses blocking
+   a routine command on 2026-12-15 and the command executed — observe suppresses blocking
    regardless of rule class. Flipping = the hook running `--mode enforce` (the dashboard
    Watch→Block switch / `setup --mode enforce` / agent-control mode).
 
@@ -90,9 +90,9 @@ Three independent levers decide a block:
 | prismor-package-tampering-shell (SP) | 1 | prismor venv ops | Same |
 | rce-canary (floor) | 9 | pattern = `python -c` + subprocess/exec/eval — wave-driver/probe/vision instrumentation | **FP friction** — inert exclusions don't cover python -c string content |
 | remote-execution (floor) | 11 | `curl -fsSL .../install \| bash` — our own install.sh:77 bootstrap line | **FP friction** on bootstrap/bump workflows |
-| fetch-then-execute (floor) | 2 | curl+unzip wheel artifact-diff workflow (used 2026-12-16 for the blender bump) | **FP friction** — the documented bump procedure's diff step |
+| fetch-then-execute (floor) | 2 | curl+unzip wheel artifact-diff workflow (used 2026-12-15 for the blender bump) | **FP friction** — the documented bump procedure's diff step |
 | destructive-command (floor) | 3 | pattern = `shutdown` — fired on py_compile/grep/json.load instrumentation where the word appeared inside long strings | **FP friction** — content mention, not action |
-| semantic-guard ≥ 0.85 | 4 | 3× 0.85 instruction_override + 1× 0.94 (skill docs, 2026-12-16) — all benign content-detector FPs | ~1.3/week observed; **no local mitigation** |
+| semantic-guard ≥ 0.85 | 4 | 3× 0.85 instruction_override + 1× 0.94 (skill docs, 2026-12-15) — all benign content-detector FPs | ~1.3/week observed; **no local mitigation** |
 
 **Total: ~59 block events against real workloads in a ~3-week window** — ~30 self-protection
 working-as-designed (unlockable) + ~29 mostly-FP on benign commands.

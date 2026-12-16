@@ -117,12 +117,12 @@ mkdir -p "$LOG_DIR"
 
 DASH_DIR="${HOME}/splash-dashboard"
 # Known-good commit of splash-dashboard. Upstream publishes no tags
-# (verified 2026-11-27), so pin by SHA. Since 2026-12-16 the pin is an UPSTREAM
+# (verified 2026-11-27), so pin by SHA. Since 2026-12-15 the pin is an UPSTREAM
 # SHA — the local title-fix patch is retired (upstream merged d35d5cf, the fix
 # for issue #3 filed from it): the tab title follows the served model and the
 # static fallback is "Splash Engine — Dashboard".
 # PIN HISTORY: 2d6f062 (on upstream b5b82c43) → f15b14d (on upstream d5571ce,
-# 2026-12-16 sync — upstream merged d35d5cf: the maintainer's fix for issue #3
+# 2026-12-15 sync — upstream merged d35d5cf (2026-12-16T00:06Z): the maintainer's fix for issue #3
 # (filed from our local patch; the tab title now follows the served model and
 # the static title/header placeholders are neutral). The LOCAL fix is RETIRED:
 # pin bumped f15b14d → d35d5cf, tools/splash-dashboard-title-fix.patch deleted
@@ -148,7 +148,7 @@ DASH_DIR="${HOME}/splash-dashboard"
 # (committed in the launcher repo) and re-applied by section 2 below whenever the
 # checked-out content lacks it — a pin bump, a rebase, or a fresh re-clone can never
 # silently drop it (regenerated from f15b14d 2026-12-15; applies cleanly to d5571ce).
-# RETIRED 2026-12-16: the fix is upstream (d35d5cf) — the patch file was deleted and
+# RETIRED 2026-12-15: the fix is upstream (d35d5cf) — the patch file was deleted and
 # the section-2 guard self-neutrals on content that already carries the fix. If a
 # future local delta is ever needed, regenerate at that path + follow the procedure.
 # SYNC PROCEDURE: fetch upstream → rebase/cherry-pick local-patch onto the new base
