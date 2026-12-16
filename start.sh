@@ -117,10 +117,10 @@ mkdir -p "$LOG_DIR"
 
 DASH_DIR="${HOME}/splash-dashboard"
 # Known-good commit of splash-dashboard. Upstream publishes no tags
-# (verified 2026-11-27), so pin by SHA. Since 2026-12-10 the pin is a LOCAL patch
-# commit (branch local-patch) — the tab title and header placeholder no longer
-# hard-code upstream's own Qwen3.8-27B; the tab title follows the served model,
-# the static fallback is "Splash Engine — Dashboard".
+# (verified 2026-11-27), so pin by SHA. Since 2026-12-16 the pin is an UPSTREAM
+# SHA — the local title-fix patch is retired (upstream merged d35d5cf, the fix
+# for issue #3 filed from it): the tab title follows the served model and the
+# static fallback is "Splash Engine — Dashboard".
 # PIN HISTORY: 2d6f062 (on upstream b5b82c43) → f15b14d (on upstream d5571ce,
 # 2026-12-16 sync — upstream merged d35d5cf: the maintainer's fix for issue #3
 # (filed from our local patch; the tab title now follows the served model and
