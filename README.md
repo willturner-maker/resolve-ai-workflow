@@ -448,7 +448,7 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 Live pins, re-checked against the running workstation on **2026-12-17**:
 
 Splash **1.8.2** (daily default `Qwen4-35B-A3B UD-Q4_K_XL` — `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`; 1M context (1,048,576), `--weights auto`, `EXTERNAL_CACHE` on the instrument-tree volume; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09) ·
-OpenCode **v2.6.1** harness + **OpenCode Desktop 2.6.0** (brew cask `opencode-desktop`; the 2.6.0 desktop is the first **native Rust/Rune** build — Electron dropped, `beta` channel retired; auto-connects to the shared service — sessions shared with the TUI; companion pin tracks the CLI: bump both together, user rule 2026-12-16) · community
+OpenCode **v2.6.1** harness + **OpenCode Desktop 2.6.1** (brew cask `opencode-desktop`; 2.6.0 was the first **native Rust/Rune** build — Electron dropped, `beta` channel retired; 2.6.1 arrived via the app's vendor-feed self-update 2026-12-17, brew record synced the same day; auto-connects to the shared service — sessions shared with the TUI; companion pin tracks the CLI: bump both together, user rule 2026-12-16) · community
 **davinci-resolve-mcp 11.3.3** (`git describe` in the
 install dir is the authority, never a version string; note the upstream
 history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
