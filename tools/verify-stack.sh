@@ -20,8 +20,8 @@ set -uo pipefail
 
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
 PIN_SPLASH="1.8.2"
-PIN_OPENCODE="2.5.1"
-PIN_OPENCODE_DESKTOP="2.5.1"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together)
+PIN_OPENCODE="2.6.1"
+PIN_OPENCODE_DESKTOP="2.6.0"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2.6.0 = first native Rune desktop)
 PIN_MCP="v11.3.3"           # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.2"
 PIN_PRISMOR="1.91.0"
