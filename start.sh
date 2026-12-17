@@ -28,7 +28,8 @@
 #   QUEUE_SIZE=64         requests admitted at once, running or waiting; the rest get
 #                         503. Splash default is 32 (measured ceiling 2026-11-19).
 #                         Raise to 96 for a concurrent-load bench day.
-#   DASH_PIN=<sha>        splash-dashboard commit pin (upstream has no tags);
+#   DASH_PIN=<sha>        splash-dashboard commit pin (upstream's first tags
+#                         landed 2026-12-16; the pin stays a SHA per procedure);
 #                         empty string = track what's on disk.
 # One-off example: MAX_MEMORY=32G MAX_CACHE_DISK=64G ./start.sh
 
@@ -116,8 +117,9 @@ mkdir -p "$LOG_DIR"
 [[ -L "$LOG_OUT" ]] && rm -f "$LOG_OUT"
 
 DASH_DIR="${HOME}/splash-dashboard"
-# Known-good commit of splash-dashboard. Upstream publishes no tags
-# (verified 2026-11-27), so pin by SHA. Since 2026-12-15 the pin is an UPSTREAM
+# Known-good commit of splash-dashboard. Upstream published its FIRST release tags
+# 2026-12-16 (v0.5.0 = a32c774, v0.5.1 = dc4c4dd — the 2026-11-27 "no tags" note
+# is retired), but the pin stays a SHA per procedure. Since 2026-12-15 the pin is an UPSTREAM
 # SHA — the local title-fix patch is retired (upstream merged d35d5cf, the fix
 # for issue #3 filed from it): the tab title follows the served model and the
 # static fallback is "Splash Engine — Dashboard".
@@ -131,6 +133,13 @@ DASH_DIR="${HOME}/splash-dashboard"
 # This sync also carries 9325d26 (post-merge docs + D4/D5 one-liners — dash.py
 # 401/403 auth errors now distinguish "no key sent" from "rejected key"), so
 # dash.py CHANGED and the dashboard process was restarted on the new tree.
+# 2026-12-16 sync — pin d35d5cf → 5632bc8 (upstream HEAD; fast-forward, 23 commits:
+# upstream's FIRST release tags appeared — v0.5.0 = a32c774, v0.5.1 = dc4c4dd
+# "Release-gated self-update: check + install on release tags, not main" — plus
+# ledger/docs + research reports; HEAD is doc-only above v0.5.1). dash.py flag
+# surface re-verified unchanged (--host/--port/--engine-port/--no-update-check all
+# still accepted; --no-update-check keeps the NEW UpdateChecker disabled); title
+# fix present (static/app.js:322). Dashboard restarted on the new tree (:8280 → 200).
 #
 # 2026-12-15 sync — upstream merged PR #1 DanGTG/dashboard-polish + post-merge
 # F1-F4 fixes incl. an innerHTML-escaping security fix; the old base b5b82c43
@@ -157,7 +166,7 @@ DASH_DIR="${HOME}/splash-dashboard"
 # precommit-scan refuses it; git apply needs no mail wrapper) → bump DASH_PIN here.
 # If any step is skipped, the section-2 apply still restores the fix; if upstream
 # ever changes those lines it warns instead (drift).
-DASH_PIN="${DASH_PIN:-d35d5cf54a07a1b8484c4592714940b4a0fc3497}"
+DASH_PIN="${DASH_PIN:-5632bc8a24dc1d90c1dfb11623d0782bf737b57a}"
 DASH_PID_FILE="${HOME}/.splash-dashboard.pid"
 SPLASH_PID_FILE="${HOME}/.splash.pid"
 
