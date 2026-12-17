@@ -21,7 +21,8 @@ set -uo pipefail
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
 PIN_SPLASH="1.8.2"
 PIN_OPENCODE="2.5.1"
-PIN_MCP="v11.3.2"           # git describe in the install dir is the authority
+PIN_OPENCODE_DESKTOP="2.5.1"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together)
+PIN_MCP="v11.3.3"           # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.2"
 PIN_PRISMOR="1.91.0"
 PIN_BLENDER_MCP="2.6.7"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
@@ -145,6 +146,18 @@ if command -v opencode >/dev/null 2>&1; then
   fi
 else
   record FAIL "opencode" "not in PATH"
+fi
+
+# ── 2b. opencode desktop — companion cask, tracks the CLI pin ───────────────
+if command -v brew >/dev/null 2>&1 && brew list --cask opencode-desktop >/dev/null 2>&1; then
+  dv=$(ver_of "$(brew list --cask opencode-desktop --versions 2>/dev/null)")
+  if [[ "$dv" == "$PIN_OPENCODE_DESKTOP" ]]; then
+    record PASS "opencode-desktop" "$dv (pin $PIN_OPENCODE_DESKTOP, tracks CLI)"
+  else
+    record FAIL "opencode-desktop" "cask '$dv', pin $PIN_OPENCODE_DESKTOP (keep in sync with CLI bump)"
+  fi
+else
+  record WARN "opencode-desktop" "cask not installed"
 fi
 
 # ── 3. community MCP (+ advanced leg) ────────────────────────────────────────
@@ -280,6 +293,7 @@ if (( FRESH == 1 )); then
   latest "davinci-resolve-mcp" "npm view davinci-resolve-mcp version" "$PIN_MCP"
   latest "mcp-for-blender" "$HOME/prismor-venv/bin/pip index versions mcp-for-blender 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -1" "$PIN_BLENDER_MCP"
   latest "opencode" "npm view @opencode/cli version" "$PIN_OPENCODE"
+  latest "opencode-desktop" "brew info --cask opencode-desktop 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -1" "$PIN_OPENCODE_DESKTOP"
   latest "prismor" "$HOME/prismor-venv/bin/pip index versions prismor 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -1" "$PIN_PRISMOR"
   if [[ -x "$VISION_PY" ]]; then
     latest "mediapipe" "$VISION_PY -m pip index versions mediapipe 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -1" "$PIN_MEDIAPIPE"
