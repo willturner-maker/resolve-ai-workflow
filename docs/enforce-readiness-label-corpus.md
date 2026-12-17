@@ -122,6 +122,38 @@ before filing. Two corrections:
   mechanism #1048 already tracks):
   https://github.com/PrismorSec/prismor/issues/1048#issuecomment-7792124901
 
-Net: of the two upstream-fix candidates, one (rce-canary) is working-as-designed → allowlist; one
-(destructive-command) is a verified residual gap reported to the existing issue (#1048). The #4/#7
-allowlist proposals (remote-execution / fetch-then-execute) remain the other open lever.
+Net: of the two upstream-fix candidates, one (rce-canary) is working-as-designed (no upstream
+filing); one (destructive-command) is a verified residual gap reported to the existing issue
+(#1048). The #4/#7 allowlist proposals were considered next — see the decision below.
+
+## Allowlist decision (2026-12-16, user)
+
+The "#4/#7 allowlist" lever (and the rce-canary "user-side allowlist" note above) was **considered
+and rejected as a standing measure.** Narrow `prismor allow --pattern` entries were drafted
+(remote-execution: the opencode installer `curl -fsSL https://opencode.ai/install | bash`;
+fetch-then-execute: `https://pypi.org/pypi/`) but **not added** — the workspace allowlist stays
+empty by choice. Rationale:
+
+- **Floor rules by design.** All three are floor (core block categories); `prismor allow --off` is
+  refused for them, and the docs warn an over-broad allowlist is dangerous — *"a vanished finding is
+  indistinguishable from a rule that never fired."* Allowing `curl … | bash` / `fetch | python3`
+  punches a standing hole in exactly the shapes those rules exist to catch.
+- **Brittle patterns.** The trail has installer variants (v2), looped wheel-diff URLs, temp-dir paths
+  — literal patterns need an entry per shape or get loose enough to matter.
+- **Some hits aren't executions.** The remote-execution evidence is prefixed `install.sh:77:` /
+  `[install.sh:76]` (prismor annotating file content) — some findings came from reading/grepping
+  install.sh, not running the installer; an execution-pattern allowlist wouldn't fix those.
+- **rce-canary has no clean pattern.** Varied real `python3 -c "import subprocess…"` /
+  `python -c "import cv2…"` commands — too diverse to allowlist without gutting the canary.
+- **Low residual value.** Observe mode today (nothing blocks), and waves are exempt (sealed
+  `--standalone`, zero Prismor events), so the high-volume `python -c` instrumentation never hits
+  Prismor; the residual friction is occasional operator work (installs, bumps).
+
+**Adopted remedy at enforce-flip time (all human-run — an agent cannot self-approve):**
+1. **Block-time suggestion** — a block prints the exact `prismor allow <rule> --pattern '<precise
+   command>'`; more robust than pre-guessed patterns.
+2. **`prismor approvals approve <id>`** — one-shot, that exact call once (30-min lapse).
+3. **`prismor unlock`** — password-gated window for a session of work.
+
+This supersedes the allowlist entry in "Actionable reductions" (#2) and the open-lever framing above.
+**Enforce decision: still HOLD** — the allowlist question is closed.
