@@ -1670,3 +1670,36 @@ full functionality sweep (ran 09:21+). Everything verified live, zero failures:
 - **verify-stack final: 18 PASS / 0 FAIL / 0 WARN / 0 SKIP** (the morning's only SKIP — resolve
   running — resolved during the sweep). Repos clean + pushed (launcher d50ba1a; benchmarks
   5edda83/badf836 in sync with origin).
+
+## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
+
+User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
+OpenCode team; the OpenCode Desktop 2.6.x composer mic pairs with it through
+`~/Library/Application Support/hex/local-api.json`). Installed via the official cask
+`brew install --cask anomalyco/tap/hex`; codesign VALID + spctl **Notarized Developer ID,
+Team ID 5NZ4Q7NXJ4 — the same Anomaly certificate signing OpenCode Desktop**. No
+verify-stack pin (user chose the plain install); vendor reference states no telemetry, no
+account; Meetings and Labs left off.
+
+**Configuration:** `dictation_processing.default_mode.post_processing` enabled with the model
+pinned to the local engine, so every rewrite goes to splash Qwen4 (127.0.0.1:8000) and
+nothing leaves the machine. First production dictations verified the full chain: 4.1 s of
+audio → **82 ms** Parakeet transcription (Metal, offline) → 2 ms local cleanup → **336 ms**
+OpenCode rewrite (splash) → paste into the OpenCode composer.
+
+**The gotcha (the load-bearing part):** Hex parses its configured model as
+`providerID/modelID` by splitting on the **first slash** (`src/dictation/processor.rs`,
+`split_once('/')`). Our splash model ID contains a slash itself (HF-style
+`unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`), so the bare catalog ID parsed as provider
+`unsloth` → `Model not found` on every rewrite → Hex fell back to the raw transcript
+(graceful, but the rewrite never ran — two dictations before the fix). **Fix: the setting
+must hold the full reference `splash/unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL`.**
+Generalization: any tool that parses model references by first-slash split breaks on
+HF-style IDs — always use the full `providerID/modelID` reference. Also observed: the
+documented transient `Model not found` while a workspace boots (one retry after 1.5 s),
+and Hex's exact wire shape (no `x-opencode-directory` header on generation) returns 200
+against the live service once the reference is correct.
+
+**Hardware note:** the Mac Studio has no built-in mic — input is the webcam **HC-GO-BK**
+(INNOTRIK USB), system default; Hex follows the default (`transcription_device: auto`).
+"Bill's iPhone Microphone" (Continuity) shows up as a backup input.
