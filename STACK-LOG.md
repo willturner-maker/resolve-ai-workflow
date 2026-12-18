@@ -1639,3 +1639,34 @@ issues STILL OPEN with zero movement since the 2026-12-18 00:0x re-check — ope
 GGUF HOLD stands), #441 (0, 10-15); the v2.6.4 notes mention none of them. Pins synced all
 authorities (verify-stack PIN_OPENCODE + PIN_OPENCODE_DESKTOP 2.6.3→2.6.4 + README ×2 + this
 entry + AGENTS.md).
+
+## 2026-12-18 — Post-restart functionality sweep (OpenCode 2.6.4, machine reboot 09:09) — all green
+
+User rebooted the machine (boot 09:09:49) after the morning's 2.6.4 bump and asked for a
+full functionality sweep (ran 09:21+). Everything verified live, zero failures:
+
+- **OpenCode 2.6.4**: CLI + desktop bundle 2.6.4; shared service restarted 09:19:33 on the
+  new binary. MCP pool: all 7 servers in the right state — connected: blender, davinci-resolve,
+  davinci-resolve-advanced, davinci-resolve-builtin, drawheadlessthings, prismor-brave;
+  brave-search disabled (rollback path, by design). Zero failed entries.
+- **prismor 1.91.5 hooks on 2.6.4**: 1,937 hook events in the 20 min after the restart; this
+  session's hookd spawned 09:21 on 1.91.5 (the "keep the pre-reload instance until restart"
+  posture resolved); stock V2 emission + health probe HEALTHY (verify-stack re-ran it on the
+  restarted stack).
+- **prismor dashboard + gateway**: dashboard restarted 09:19 (HTTP 200); history scan re-read
+  the full corpus — **131/131 sessions, 2,816 calls, oldest 2026-11-16, status done** (#1293
+  stable across the reboot); agents list = OpenCode only (#1294 stable). All four mcp-gateway
+  processes respawned 09:19 on 1.91.5; a live `brave_web_search` test round-tripped through
+  the gateway (real result delivered, injection screening passed).
+- **davinci-resolve-mcp 11.3.4 chain**: Resolve app relaunched (down after the reboot);
+  community live `get_version` → mcp 11.3.4 / Resolve Studio 21.2.2.9; advanced `capabilities`
+  round-trip (core tool map + ffmpeg/sharp available); builtin `get_whats_new` round-trip
+  (21.2.2 changelog). No battery re-run — same code as last night's 65/65, no new release.
+- **dht-server LaunchAgent persistence — FIRST REAL REBOOT validated**: machine up 09:09:49,
+  server autostarted 09:15:36 via `com.williamturner.dht-server` (before opencode's 09:19),
+  state=running / never exited / port 7766 listening; `list_assets` returns the downloaded
+  models — the models-volume mount-wait worked on a real boot.
+- **splash 1.8.2**: up 09:19:10, /status ready + pressure normal, argv 10/10.
+- **verify-stack final: 18 PASS / 0 FAIL / 0 WARN / 0 SKIP** (the morning's only SKIP — resolve
+  running — resolved during the sweep). Repos clean + pushed (launcher d50ba1a; benchmarks
+  5edda83/badf836 in sync with origin).
