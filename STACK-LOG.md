@@ -1704,6 +1704,50 @@ Verification (all measured, nothing assumed):
 Pins synced all authorities per the standing rule: verify-stack PIN_MEDIAPIPE 1.4.0→1.5.0 +
 README Verified-stack + AGENTS.md (installed-stack line + new 1.5.0 markers block) + this entry.
 
+## 2026-12-18 — vision-venv transitive batch + pip in both venvs (user-directed) — all green
+
+After the mediapipe hop the user approved the deliberate batch: the 16 outdated packages
+(15 reported + pip; flatbuffers turned out un-updatable — see below) plus pip in both venvs.
+
+Process: pre-freeze snapshot → supply-chain gate on all 16 exact pins (ALL ALLOW, scores 8–10) →
+`pip install --dry-run` (clean: "Would install" = exactly the 16; scikit-learn 1.10.0's
+numpy/scipy/joblib/threadpoolctl requirements already satisfied — no protected-stack movement) →
+execute.
+
+**Finding — flatbuffers conflict (caught by pip's post-install resolver report):** mediapipe
+1.5.0 requires `flatbuffers~=25.9` (>=25.9,<26); the batch's flatbuffers 26.12.11 is out of
+range. Rolled back to **25.12.19** (latest 25.x, gate ALLOW 10, constraint-satisfying).
+**Standing fact: pip's outdated list will keep showing flatbuffers 26.x as "latest" while
+mediapipe 1.5.0 is present — expected, NOT drift; do not install it.** The dry-run did NOT
+surface this (pip reports such conflicts only post-install) — the full re-verification is what
+caught it.
+
+Net movement: 14 packages (certifi 2026.11.20, charset-normalizer 3.5.3, fonttools 4.69.1, idna
+3.22, narwhals 2.31.0, packaging 26.4, platformdirs 4.16.0, protobuf 7.37.0, pyparsing 3.3.4,
+pypdf 7.4.1, scikit-learn 1.10.0, tifffile 2026.12.12, tqdm 4.70.2, urllib3 2.8.1) + pip
+26.3→26.3.1 (vision venv — pip 26.x no longer self-lists in `pip freeze`, verified via
+`pip --version`) + pip 26.2.2→26.3.1 (prismor venv). flatbuffers unchanged (25.12.19).
+
+Full-chain re-verification — all green:
+- `pip check`: **no broken requirements**.
+- Protected stack untouched: numpy 2.5.5 / opencv ×2 5.1.0.95 / mediapipe 1.5.0 / scenedetect
+  0.7.4 / pedalboard 0.9.26 / librosa 1.0.1 / scipy 1.18.1 / audioread.
+- mediapipe behavior markers M1–M5 ALL hold on the protobuf 7.37.0 chain.
+- librosa beat_track markers hold on scikit-learn 1.10.0: (tempo, beats) order, synthetic 120
+  BPM click signal → 117.5 BPM, grid error **13.9 ms** (better than the documented 22 ms
+  baseline).
+- scikit-image tiff round-trip True (tifffile 2026.12.12 chain) · matplotlib Agg render OK
+  (fonttools 4.69.1 / pyparsing 3.3.4 chain) · requests Session OK (urllib3 2.8.1 chain).
+- face_probe.py e2e on the 8K fixture: **92 faces, 478 mouth landmarks each, 13 vocal
+  candidates** — full JSON + interpretation block intact.
+- prismor venv: pip 26.3.1, prismor 1.91.5 verified after the swap.
+
+Flag (observe): `pkg-install-vulnerable-version` [HIGH] ×8 per install call (dry-run + real) on
+the batch command — assessed benign: gate ALLOW on all 16, no vulnerability citation in the
+flag, user-approved; ledger entry added (no allow proposed — security-relevant rule stays loud).
+prismor venv outdated cryptography 50.0.2→51.0.1 + PyYAML 6.0.4→6.0.5 reported, NOT touched
+(out of scope; a cryptography major bump is a separate decision).
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
