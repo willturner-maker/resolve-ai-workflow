@@ -1607,3 +1607,35 @@ read 2.6.3 PASS) and committed first as its own commit; this sweep's pin-sync (P
 v11.3.3→v11.3.4 + PIN_PRISMOR 1.91.0→1.91.5 + README davinci×3/prismor×1 + AGENTS.md)
 follows. Pins synced all authorities per the standing rule; verify-stack re-run after sync
 recorded in AGENTS.md.
+
+**2026-12-18 (morning sweep + opencode 2.6.4 bump)**: user-requested freshness scan
+("scan the new updates (including opencode), bump, check if any issues are fixed").
+verify-stack.sh --fresh FIRST: 25 PASS / 0 FAIL / 0 WARN / 1 SKIP (resolve app not running —
+the user had closed it; the 74-tool census needs it up). Latest-available: everything current
+EXCEPT opencode CLI (2.6.4 out, pin 2.6.3) — splash 1.8.2, davinci-resolve-mcp v11.3.4,
+prismor 1.91.5, blender MCP 2.6.7, Resolve app 21.2.2, vision venv all current. v2.6.4
+published 2026-12-18T11:30Z (~5.5 h before the scan); release notes read IN FULL (113 lines)
+before the bump — performance/UI-heavy (consolidated sessions sidebar, broader Web browser
+support, unified desktop model picker, GUI plugin SDK expansion, Rune runtime updates, lexer
+fuel budgets); NO CLI-breaking changes, NO plugin-contract changes, NO migrations. Wave-relevant
+items noted: mid-truncation of long tool outputs (display-level, full-output marker —
+#65524/#72657), non-interactive env defaults for pipe-backed shell commands (#72433 —
+TERM=dumb/NO_COLOR/GIT_TERMINAL_PROMPT=0/quiet pip; interactive PTYs unchanged), quiet-cancel
+of persistent shells when `opencode run` exits (#71528 — wave-driver hygiene), no repeated
+location boots for missing directories during automation checks (#72721/#72755 —
+watcher-relevant), subagent recheck on cancel (#71864). Backups pre-upgrade per the 2.6.1
+precedent: 2.6.3 binary + sha256 99a61f3d… + consistent DB snapshot (sqlite3 .backup,
+552 MB) in Scratch opencode-2.6.4-upgrade-2026-12-18/. CLI: `opencode upgrade 2.6.4
+--method curl` → v2.6.4 (binary sha256 e0b1bf9d…). Desktop: brew update FIRST per the
+standing rule (stale-tap lesson) → the cask had ALREADY flipped to 2.6.4 → app-not-running
+gate passed → `brew upgrade --cask opencode-desktop --greedy` → app 2.6.4, brew record
+reconciled; codesign --verify --deep --strict VALID + spctl accepted (Notarized Developer ID,
+Anomaly Innovations 5NZ4Q7NXJ4); stapler unavailable on this CLT-only host (spctl acceptance
+covers the notarization check). The shared service + the bump session keep 2.6.3 in memory
+until restart; new sessions/waves run 2.6.4. Issues check (user-asked): ALL 7 watch-list
+issues STILL OPEN with zero movement since the 2026-12-18 00:0x re-check — opencode #65932
+(14 comments, last 12-08 = our own follow-up), #65822 (3, 12-09; PR #65860 closed-unmerged
+12-16), #69366 (1, 12-15), #66842 (0, 11-27), #52420 (9, 11-15); splash #1050 (10, 12-10 —
+GGUF HOLD stands), #441 (0, 10-15); the v2.6.4 notes mention none of them. Pins synced all
+authorities (verify-stack PIN_OPENCODE + PIN_OPENCODE_DESKTOP 2.6.3→2.6.4 + README ×2 + this
+entry + AGENTS.md).
