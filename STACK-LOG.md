@@ -1509,3 +1509,101 @@ Developer ID (Anomaly Innovations, Inc. 5NZ4Q7NXJ4)"; stapler validate OK. Pin s
 authorities (verify-stack `PIN_OPENCODE_DESKTOP` 2.6.0→2.6.1 + this entry + README Verified-stack
 block + AGENTS.md desktop section + the watcher-entry resolution); verify-stack re-run green;
 watcher auto-stopped (done).
+
+## 2026-12-17 — OpenCode CLI 2.6.1 → 2.6.3 (edit-session bump)
+
+User-directed bump at a natural seam (ChristmasSounds title sequence approved, next
+phase not started). Patch release: no breaking changes, no plugin-contract changes,
+no new migrations. Relevant fixes: #72293 (late MCP responses no longer surface as
+disconnect errors), #72057 (prompt-prefix caching after compaction), #71979
+(browser-MCP quadratic truncation), #72214 (automation-approval transparency).
+Method: `opencode upgrade 2.6.3 --method curl` (self-installer, ~/.opencode/bin);
+verified live v2.6.3. Desktop app stays 2.6.1: cask tap still 2.6.1 (vendor-feed
+lag pattern); the app self-updates via its own feed on its own schedule;
+PIN_OPENCODE_DESKTOP unchanged until app/cask move. Pins synced: verify-stack
+PIN_OPENCODE 2.6.1→2.6.3 + this entry + README Verified-stack + AGENTS.md.
+Resolve projects saved before the bump (both ChristmasSounds projects). Current
+session keeps 2.6.1 in memory until restart; new sessions/waves run 2.6.3.
+
+## 2026-12-17 — OpenCode Desktop app 2.6.1 → 2.6.3 (post-restart reconciliation)
+
+User restarted CLI + desktop after the 2.6.3 CLI bump; the desktop app applied its
+pre-downloaded vendor-feed update on launch. Verified: app 2.6.3;
+`codesign --verify --deep --strict` VALID; spctl accepted (Notarized Developer ID).
+Cask tap still 2.6.1 (vendor-feed lag pattern) — the app binary is 2.6.3
+app-side; PIN_OPENCODE_DESKTOP stays 2.6.1 because verify-stack's desktop check
+compares the brew CASK record, not the app binary; the record + pin reconcile
+when the tap flips (watcher aut_286b1cc30001Ayul6mdMo1T4YR,
+30-min cadence, expires 2026-12-24, auto-stops on fire).
+
+## 2026-12-17 — OpenCode desktop CASK 2.6.1 → 2.6.3 (watcher fired; record reconciled)
+
+The armed cask watcher (aut_286b1cc30001Ayul6mdMo1T4YR, formulae.brew.sh API
+check, 30-min cadence) fired when the tap flipped to 2.6.3 and auto-stopped.
+Reconciliation per the pre-approved chain: app 2.6.3 (post-restart self-update),
+codesign --verify --deep --strict VALID, spctl accepted (Notarized Developer ID);
+brew update clean; cask 2.6.3; brew upgrade --cask --greedy reported no newer app
+version and the record already reads 2.6.3 — record reconciled. Pins synced:
+PIN_OPENCODE_DESKTOP 2.6.1→2.6.3 in verify-stack.sh + README Verified-stack +
+this entry + AGENTS.md. verify-stack re-run: 18/18 PASS.
+
+## 2026-12-17 — Upgrade sweep: davinci-resolve-mcp v11.3.3 → v11.3.4 + prismor 1.91.0 → 1.91.5 (late-night, user-flagged)
+
+User-flagged sweep ("looks like prismor and davinci-resolve-mcp have updates") — both
+confirmed and bumped. Baseline verify-stack first: 17 PASS / 0 FAIL / 0 WARN / 1 SKIP
+(Resolve app down). Both release notes read in full before bumping.
+
+**prismor 1.91.5** (PyPI + GitHub published 2026-12-18T07:36:24Z; 21 PRs). Carries BOTH
+queued verification items: **#1301** (read OpenCode history from opencode.db — the #1293 fix)
++ **#1298** (shared skills no longer mark Claude Code as governed — the #1294 fix). Other
+notables: #1288 FP reduction (security help text + dev-safe heredocs — watch the standing FP
+families), #1295 warn findings reach the agent by default (behavior change — watch the
+notice cycle), #1297 self-approval block, #1231 find-/-delete block, #1307
+computed-destination package-write block, #1286/#1302 telemetry fixes, #1303 dashboard
+password fix, Claude Code proxy fixes (N/A) + pricing items. Procedure: supplychain gate ran
+first (`prismor supplychain pip install prismor==1.91.5` → ALLOW score 8; the wrapper's own
+pip lookup missed — no `pip` on PATH — so the install ran through ~/prismor-venv/bin/pip,
+exact pin, same package); version 1.91.5 ✓; install-hooks re-run (user/observe) — **the call
+itself flagged by the prismor-self-edit rule** (new in 1.91.5: screens prismor's own
+plugin-file writes; observe mode = flagged-not-blocked; benign user-directed bump step; ledger
+entry added); stock V2 emission intact (single `export default`, still line 178); health probe
+HEALTHY 7/7 (B2 new-session observation ALIVE on 1.91.5); heuristic policy intact; FOUR stale
+gateway processes killed (pre-upgrade code; respawn 1.91.5 on the next brave call); dashboard
+restarted on the new code (PID 59673, start.sh argv/pidfile/log pattern). `prismor learn`:
+3 insights, all known state (learned-curl-0 candidate pending — our own dashboard-check curl
+sample; 312/33-0 refinements advisory-only, NOT applied).
+
+**#1293/#1294 VERIFIED LIVE (queued since 12-15)** — on the restarted dashboard: Get Started
+agents list = OpenCode only (covered/watch) — the Claude Code phantom is GONE (#1298); the
+history scan reads real sessions from opencode.db — **131/131 sessions, 2,816 tool calls,
+oldest 2026-11-16, scan status done** (#1301; previously zero sessions, no adapter). The
+1293/1294 issue-watchers had already fired + auto-stopped at 15:02 (done, 4 runs each).
+
+**davinci-resolve-mcp v11.3.4** (published 2026-12-18T03:52:01Z; ONE fix: **#463** — mix
+planning reads a silence start in exponent form (ffmpeg 5/6 prints `2.08333e-05`; the
+dialogue-region reader took it as 2.08 s → the music bed ducked under silence; same exponent
+family as the 11.3.3 #461 silence-splitter fix; @SanderYaz). Diff 12 files +42/−15:
+substantive = src/utils/mix_plan.py (+ src/granular/common.py + src/server.py version lines)
++ tests; package.json/package-lock.json/.mcp.json/install.py version-field-only;
+resolve-advanced/ UNTOUCHED → **NO npm step**. Driver/wave exposure: none (mix_plan sits
+outside the driver call set). Procedure: tree clean (only the untracked managed markers) →
+`git checkout v11.3.4` (HEAD 0bab57f1) → marker hand-bump 11.3.3→11.3.4 (updatedAt
+2026-12-18T07:54:22Z) → **FOUR stale server pairs SIGKILLed** (server.py 44458/57586/57679/
+57840 + advanced-mcp 44459/57587/57680/57841 — parents are the OpenCode service/serve
+instances; pylauncher + Resolve left alone per standing posture) → Resolve relaunched for
+the battery (PID 59795; note the binary is `MacOS/Resolve` — a `MacOS/DaVinci Resolve` poll
+pattern misses it) → **battery 65/65 ALL GREEN first pass** (probe_409_binding 16/16 +
+probe_vision_token 33/33 + probe_output_confinement 16/16; tag=v11.3.4; **V6 mode=refuse
+VISION_TOKEN_REQUIRED HOLDS as_of v11.3.4** + V6b force=true bypass; probes reaped their own
+spawns this time — 0 survivors) → live `resolve_control get_version` → **mcp.version 11.3.4**
+(Resolve Studio 21.2.2.9; cached update block stale at latest_tag v11.3.3 — reconciles at the
+next 24 h check; decision none) → **74-tool surface UNCHANGED** (37+18+19 live re-count).
+Probe teardown left only the user's two ChristmasSounds projects (throwaways deleted by each
+probe).
+
+**Commit train**: the 2.6.3 CLI + desktop pin-sync (README/STACK-LOG/verify-stack) was sitting
+UNCOMMITTED from the earlier edit-session bump — verified against today's baseline audit (both
+read 2.6.3 PASS) and committed first as its own commit; this sweep's pin-sync (PIN_MCP
+v11.3.3→v11.3.4 + PIN_PRISMOR 1.91.0→1.91.5 + README davinci×3/prismor×1 + AGENTS.md)
+follows. Pins synced all authorities per the standing rule; verify-stack re-run after sync
+recorded in AGENTS.md.

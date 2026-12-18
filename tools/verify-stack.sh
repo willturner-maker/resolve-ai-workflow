@@ -20,11 +20,11 @@ set -uo pipefail
 
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
 PIN_SPLASH="1.8.2"
-PIN_OPENCODE="2.6.1"
-PIN_OPENCODE_DESKTOP="2.6.1"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2.6.0 = first native Rune desktop; 2.6.1 = vendor-feed self-update 2026-12-17, brew record synced same day via the API-index watcher)
-PIN_MCP="v11.3.3"           # git describe in the install dir is the authority
+PIN_OPENCODE="2.6.3"
+PIN_OPENCODE_DESKTOP="2.6.3"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2.6.0 = first native Rune desktop; 2.6.1 = vendor-feed self-update 2026-12-17, brew record synced same day via the API-index watcher; 2026-12-17 CLI→2.6.3 same day; app self-updated to 2.6.3 on the post-bump restart; cask tap flipped to 2.6.3 later same day (watcher aut_286b1cc30001Ayul6mdMo1T4YR fired and auto-stopped); brew record 2.6.3 — pin tracks the reconciled cask record)
+PIN_MCP="v11.3.4"           # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.2"
-PIN_PRISMOR="1.91.0"
+PIN_PRISMOR="1.91.5"
 PIN_BLENDER_MCP="2.6.7"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
 PIN_BLENDER_PROTOCOL="22"     # ADDON_PROTOCOL_VERSION in the addon file
 PIN_CV2="5.1.0.95"
