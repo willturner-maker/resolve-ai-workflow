@@ -1776,6 +1776,25 @@ Full verification — all green:
   the old libs in memory until session restart (established posture).
 - prismor 1.91.5 + pip 26.3.1 verified after the swap.
 
+## 2026-12-18 — stubs venv bump: fake-bpy-module-latest 20261218 + pip 26.3.1 (user-approved) — verified, baseline-match
+
+The last two items of the "other updates" list (the pyright stubs venv
+`~/resolve-ai-workflow/.venv`): fake-bpy-module-latest 20261031→20261218 (a same-day stub build)
++ pip 26.2.2→26.3.1 (the third venv missed by the earlier pip round). Gate: both ALLOW (stubs
+score 10 / version age 0d).
+
+Verification: pip check clean · freeze diff = exactly 1 line (pip 26.x doesn't self-list) ·
+stubs-only layout intact (5 stub trees: bpy-stubs, _bpy_internal-stubs, _bpy_types-stubs,
+_bpy_restrict_state-stubs, bpy_extras-stubs — runtime `import bpy` ModuleNotFoundError is by
+design) · **pyright smoke on blender/exr_title_demo.py via the machine-local config: 16 errors /
+2 warnings = the documented CI baseline EXACTLY** (pyrightconfig.ci.json records "16 known stub
+artifacts in exr_title_demo.py as of 2026-12-08 — all reportAttributeAccessIssue /
+reportOptionalMemberAccess"; same count + same rule categories on the new stubs → no regression,
+bpy resolves). Note: running the CI config locally surfaces 2 reportMissingImports errors —
+EXPECTED (pyrightconfig.ci.json carries no venvPath/venv; the CI runner installs
+fake-bpy-module-latest itself — ci.yml L62 — so CI is unaffected and picks up new stub builds
+automatically). All three machine venvs (vision, prismor, stubs) now on pip 26.3.1.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
