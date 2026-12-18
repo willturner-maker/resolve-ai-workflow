@@ -461,7 +461,7 @@ gateway** (`brave-search__*` namespaced tools; the direct registration stays dis
 rollback path) · **Prismor 1.91.5** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.2** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
-opencv + opencv-contrib **5.1.0.95** · mediapipe **1.4.0** · numpy **2.5.5** (the OpenCV
+opencv + opencv-contrib **5.1.0.95** · mediapipe **1.5.0** · numpy **2.5.5** (the OpenCV
 wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·
 macOS **27.3** arm64 · M5 Ultra 64-core GPU, 96 GB unified.
 

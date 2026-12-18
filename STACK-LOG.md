@@ -1671,6 +1671,39 @@ full functionality sweep (ran 09:21+). Everything verified live, zero failures:
   running — resolved during the sweep). Repos clean + pushed (launcher d50ba1a; benchmarks
   5edda83/badf836 in sync with origin).
 
+## 2026-12-18 — mediapipe 1.4.0 → 1.5.0 (vision-venv hop, user-flagged)
+
+User noted mediapipe "has received an update" after the post-restart sweep — confirmed 1.5.0 on
+PyPI (uploaded 2026-12-18T17:11Z; GitHub release v1.5.0 published 18:08Z — the google/mediapipe
+repo redirects, notes fetched with -L). Standing wheel rule satisfied: universal
+`py3-none-macosx_11_0_arm64` wheel present (same pattern as 1.2.3/1.3.0/1.4.0 — no wheel lag).
+Supply-chain gate ran first (`prismor supplychain pip install mediapipe==1.5.0` → ALLOW score 10,
+"1 maintainer"; the wrapper's pip lookup skipped the install as usual — ran through
+~/resolve-vision-venv312/bin/pip, exact pin).
+
+Release notes read in full (3.6 KB): build/Emscripten pruning, Darwin Tensor mmap fix,
+UniversalEmbedder audio (C/C++), VideoTracker WebGPU/CPU-fallback, Tasks Android/iOS/JS updates.
+PYTHON API note: **VideoTracker renamed to MaskTracker** across C/Python/iOS/macOS/Web — we use
+none of it (the 7 Tasks classes untouched); SemanticRetriever TFLite embedder fields removed
+(unused). No breaking change touching our surface.
+
+Verification (all measured, nothing assumed):
+- **Dependency churn: freeze diff = exactly 1 line** (mediapipe 1.4.0→1.5.0) — numpy 2.5.5 /
+  opencv ×2 5.1.0.95 / scenedetect 0.7.4 / pedalboard 0.9.26 / librosa 1.0.1 all untouched
+  (single-package swap, the 1.4.0 precedent holds).
+- Import chain clean: cv2 5.1.0 + mediapipe 1.5.0 + scenedetect + pedalboard + librosa 1.0.1.
+- **All 1.4.0 behavior markers hold** (re-measured): legacy `mp.solutions` absent ·
+  `mp.Image(image_format, data)` + `numpy_view()` round-trip OK · `ImageFormat` top-level +
+  tasks path · all 7 Tasks vision classes present · no `tasks.vision` re-export path ·
+  no LiteRT-LM stderr noise.
+- **face_probe.py end-to-end on the 8K bench fixture** (fixture_f240_h264.mp4, t=0): full JSON —
+  face detection (52×69 px), SFace identity signal, jawOpen mouth state, **13 vocal candidates**,
+  interpretation block. No bench-suite run: the markers ARE the suite's contract for a mediapipe
+  hop, and the e2e probe covers more for this change.
+
+Pins synced all authorities per the standing rule: verify-stack PIN_MEDIAPIPE 1.4.0→1.5.0 +
+README Verified-stack + AGENTS.md (installed-stack line + new 1.5.0 markers block) + this entry.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
