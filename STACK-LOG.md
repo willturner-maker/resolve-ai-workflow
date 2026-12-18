@@ -1748,6 +1748,34 @@ flag, user-approved; ledger entry added (no allow proposed — security-relevant
 prismor venv outdated cryptography 50.0.2→51.0.1 + PyYAML 6.0.4→6.0.5 reported, NOT touched
 (out of scope; a cryptography major bump is a separate decision).
 
+## 2026-12-18 — prismor venv library batch: cryptography 51.0.1 + PyYAML 6.0.5 (user-approved) — all green
+
+The user approved the remaining prismor-venv outdated packages after the vision batch
+(cryptography 50.0.2→51.0.1 major + PyYAML 6.0.4→6.0.5; both Required-by prismor only — the
+venv is a 5-pack). Process: pre-freeze snapshot → gate (both ALLOW: crypto score 8 / age 14d,
+PyYAML score 10 / age 3d) → 51.0 changelog read (docs site — pyca/cryptography publishes no
+GitHub releases): OpenSSL 4.1.1 wheels, Brainpool curves, PKCS8 v2 acceptance, Argon2id
+deadlock fix, **DSA deprecation (warning-only)**, stricter malformed-input parsing (X.509
+IA5String non-ASCII, empty GeneralNames, *_into overlap ValueError) — none touching prismor's
+usage patterns → install.
+
+Full verification — all green:
+- **Crypto smoke E1–E5 on prismor's exact patterns**: Ed25519 sign/verify OK · InvalidSignature
+  on tamper OK · PEM serialize/load + cross-verify OK · SHA-256 hash OK · RSA-OAEP round-trip
+  OK (usage map: receipt_signing, cloaking/mint+managed, unlock, memory_guard,
+  agent_connections — Ed25519 + serialization + hashes + padding; PyYAML: 28 modules).
+- **Policy load on PyYAML 6.0.5**: policy.yaml parses; /settings/semantic_guard/mode = heuristic.
+- **Health probe HEALTHY 7/7** (A1–A4, B1, B2 — hook chain alive on the restarted stack).
+- **Freeze diff = exactly 2 lines** (the two upgrades).
+- **Gateway**: the 3 running processes killed (old libs in memory) — first kill attempt no-op'd
+  on the documented **zsh no-word-split gotcha** (`kill $pids` with a multi-PID string →
+  "illegal pid"; redone via `pgrep | xargs kill`, same fix as the 11.3.1 battery) → the brave
+  test search respawned the gateway on the new libs and round-tripped ✓.
+- **Dashboard**: restarted on the new libs (pidfile + curl-wait cycle) → HTTP 200 ✓.
+- **Trail**: live — newest event 1 s before the check (29,211 total); this session's hookd keeps
+  the old libs in memory until session restart (established posture).
+- prismor 1.91.5 + pip 26.3.1 verified after the swap.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
