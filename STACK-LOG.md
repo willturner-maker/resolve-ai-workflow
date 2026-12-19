@@ -1795,6 +1795,49 @@ EXPECTED (pyrightconfig.ci.json carries no venvPath/venv; the CI runner installs
 fake-bpy-module-latest itself — ci.yml L62 — so CI is unaffected and picks up new stub builds
 automatically). All three machine venvs (vision, prismor, stubs) now on pip 26.3.1.
 
+## 2026-12-18 — davinci-resolve-mcp v11.3.4 → v11.4.0 (hold-check sprint, user pre-approved) — all green, with the settle lesson
+
+User flagged v11.4.0 (published 19:38:27 PST — "split clips through the checked copy") and asked
+to check in an hour before bumping, in case the maintainer struck again (the rapid-fire pattern is
+real: 4 releases 12-14, v11.3.2→v11.3.3 re-publish, v11.3.3→v11.3.4 same night). One-shot
+automation `davinci-mcp-1140-hold-check` (code action, self-contained GitHub releases/latest query
+vs the v11.4.0 baseline) fired 20:43:39 PST: **STILL v11.4.0** → the sprint proceeded.
+
+Release notes read in full — ADDITIVE: **`timeline edit_as_copy` splits clips** (Resolve scripting
+has no split; `split_frames` / `split_at_playhead: true` cuts in the exported .drt, imports as a
+new timeline, compares vs the plan, then makes it current — the original is NEVER changed; linked
+items split at the same frame; grade kept on both pieces; the second piece is a copy with new ids
+relinked to its partner's second piece; link records read back post-import — a wrong-partner link
+fails the comparison, the copy is deleted, the original stays current; refuses rather than guesses:
+split outside the item, split + another edit on the same item, linked split with include_linked=false;
+compressed link records need Python ≥3.14 — our server runs 3.15 ✓). Maintainer-validated live on
+Studio 19.1.3.7. Diff 19 files +608/−90: substantive = drt_clip_edit.py +243 / timeline_copy_edit.py
++100 / api_truth + tests/docs; version-field-only elsewhere; resolve-advanced UNTOUCHED →
+**NO npm step**. Driver/wave exposure: zero (edit_as_copy/split outside the driver call set).
+
+Procedure: tree clean → `git checkout v11.4.0` (HEAD f5071a29) → marker hand-bump 11.3.4→11.4.0
+(updatedAt 2026-12-19T04:44:04Z) → FOUR stale server pairs SIGKILLed (pgrep|xargs — the zsh
+no-word-split gotcha, recorded 2026-12-18) → Resolve relaunched.
+
+**THE SETTLE LESSON (battery incident)**: the first probe-1 run cascaded **2/16** — every fixture
+call failed, the trivially-true checks passed (zero writes 0→0), and the FINAL teardown succeeded
+(bridge alive by then): the app was ~2 min cold — **process-up ≠ ready** (the pgrep poll confirms
+the process, not the scripting engine). After a 60 s settle + a live `get_version` bridge call
+(which doubled as the sprint's version check), the rerun was **16/16**. Standing rule amended:
+settle the app (~5 min cold) or bridge-verify with a live call BEFORE the battery.
+
+Battery: probe_409_binding **16/16** (rerun) + probe_vision_token **33/33** +
+probe_output_confinement **16/16** = **65/65**, tag=v11.4.0; **V6 mode=refuse
+VISION_TOKEN_REQUIRED HOLDS as_of v11.4.0** + V6b force=true bypass; probes reaped their own
+spawns (0 orphans — the 3 surviving servers are the session's live NEW-code set, left running);
+live `resolve_control get_version` → **mcp.version 11.4.0** (Resolve Studio 21.2.2.9);
+**74-tool surface UNCHANGED** (37+18+19 live re-count — byte baseline expected to drift: the
+timeline description grew with the split param; the dedicated re-measure stays deferred). Teardown
+left only the user's two ChristmasSounds projects.
+
+Pins synced all authorities: verify-stack PIN_MCP v11.3.4→v11.4.0 + README ×3 + AGENTS.md
+(install section + bump-battery chain entry) + this entry.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
