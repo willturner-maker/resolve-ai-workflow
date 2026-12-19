@@ -1976,3 +1976,70 @@ section + bump-battery chain entry) + this entry.
 Cadence note: three releases in ~2 h overnight continues the maintainer's rapid pattern (4 releases
 12-14; v11.3.2→v11.3.3 re-publish; v11.3.3→v11.3.4 same night; v11.4.0→v11.6.0 now) — no
 hold-check requested this time; the user flagged the sweep directly.
+
+## 2026-12-19 — OpenCode CLI v2.6.4 → v2.6.5 (user-flagged, ~40 min after release); desktop cask PENDING (upstream lag)
+
+User-flagged "another release of OpenCode has occured" — v2.6.5 published 21:22:27Z (target `dev`),
+~40 min before the bump ran. Full release notes read; no breaking changes, no migrations, no
+plugin-contract changes. The Gemini-Helium-by-default items are Google-AI-plan-specific — no effect
+on the splash-pinned stack.
+
+**Wave/stack-relevant items:** #73539 continue model execution after an empty stop response instead
+of ending the session prematurely (adjacent to the #899 echo-death family — model-side there, this
+is harness-side; WATCH in the next wave); #72486 publish the first streamed model delta immediately;
+#73209 Code Mode `llm()` calls stateless (no temp session history; usage still recorded against the
+parent session — we use Code Mode heavily); #72908 idle locations no longer activated merely to list
+pending permissions; plugin-side fixes relevant to the plugin stack: #73328 sidecar plugin discovery
+outside active locations + #73592 cold-start GUI plugin sync races; #71897 cache telemetry in the
+native TUI/Mini views. Desktop: large sidebar rework (#72954 permanent Sessions header, #72958
+project-group header menus, #73373 Hidden section, #73477 sessions-first hierarchy), session Pin
+(#72819/#72851/#72854/#73334), configurable prompt shortcuts (#73023), full-width file previews
+(#72826), responsiveness across large timelines/model pickers/plugin startup, and a long list of
+desktop fixes.
+
+**Issues check (our posted/watched list):** #72857 (Version 2.6.4 Navigation Feedback — the
+user-commented thread) is ACTIVE: 14 comments, updated 2026-12-19T07:55Z; the user's comment posted
+2026-12-19T05:55Z (View → Toggle Sidebar dead in Top-tabs layout); opencodejr[bot]'s 12-18 comment
+flagged #72954/#72958 as the fixes for two of the four discussed items — BOTH SHIPPED in 2.6.5's
+sidebar rework; the dead-menu-item finding itself is NOT explicitly addressed (no commit references
+#72857 or "Toggle Sidebar" in the v2.6.4...v2.6.5 diff); sibbng still iterating with @thdxr on the
+new sidebar (spacing feedback 07:55Z). #72360 (Tabs layout hides Settings — same family, cited in
+the user's comment) still open, updated 2026-12-19T19:51Z: community GUI-plugin workaround posted
+(#73606, `sidebar.section` slot + `Layout.OpenSettings()`); bot 12-17: "maintainers will consider."
+#65932 / #65822 / #69366 / #66842 / #52420: zero movement (last updates match the recorded state —
+#65932 12-08 = our own follow-up, #65822 12-09, #69366 12-15 metadata touch, #66842 idle since
+11-27, #52420 11-15).
+
+**Procedure:** backups first (2.6.1/2.6.4 precedent) → 2.6.4 binary + sha256 `e0b1bf9d…` + DB
+snapshot (575 MB, integrity ok) in Scratch `opencode-2.6.5-upgrade-2026-12-19/` →
+`opencode upgrade 2.6.5 --method curl` → live v2.6.5, new sha `fda2c78c…`. (`~/.opencode/bin/
+opencode2` inspected — a passthrough shim, left alone.)
+
+**Desktop cask: PENDING on upstream lag.** brew update FIRST (stale-tap lesson), but homebrew-cask
+git + API index still serve 2.6.4 — the release was ~10 min old at check time (historical cask lag:
+~3 h for the git repo + index lag on top); `brew upgrade --cask opencode-desktop --greedy` →
+"no newer app version was detected" (the only outdated cask is the unrelated `hex`). The VENDOR FEED
+(opencode.ai/update/api/latest/desktop/opencode/latest-mac.yml, the cask's own livecheck source)
+ALREADY serves 2.6.5 (releaseDate 21:20:53Z, arm64 dmg sha512 OdToC0b3…) — the app self-updates on
+next launch (its designed auto_updates channel). Reconcile path when the API index flips:
+`brew upgrade --cask opencode-desktop --greedy` with the app-not-running gate (the 2026-12-17
+watcher-chain pattern; a same-day flip is the historical norm). Desktop pin STAYS 2.6.4 until the
+app/cask catch up — verify-stack's desktop check reads the brew RECORD, so it stays green.
+
+Pins synced: verify-stack PIN_OPENCODE 2.6.4→2.6.5 (+ desktop-pin comment) + README ×2 + this
+entry + AGENTS.md (pin entry + #72857 watch update). The shared service + the bump session keep
+2.6.4 in memory until restart; new sessions/waves run 2.6.5.
+
+**Desktop follow-up (user choice: "Arm a cask-flip watcher"):** `opencode-desktop-cask-265-sync-watcher`
+(id aut_2906d2c5e001OxgiUe8cRZv7Cg, 30-min cadence, expires 2026-12-26) — watches the brew API index
+(formulae.brew.sh) for an opencode-desktop version past the 2.6.4 baseline; silent while at/below
+(network failure = quiet run); code action, no per-run model; version-comparison logic tested at creation
+(silent at 2.6.4/2.6.3; fires on 2.6.5/2.7.0/2.10.0/2.6.10). On flip: one-shot steer to the bump session +
+auto-stop — the user-pre-approved reconcile chain (the 2026-12-17 watcher pattern): live-state check
+(if the app already self-updated via the vendor feed → record reconcile only, NO reinstall) →
+app-not-running gate → `brew upgrade --cask opencode-desktop --greedy` → record/app/codesign/spctl verify →
+pin-sync (PIN_OPENCODE_DESKTOP + README + STACK-LOG + AGENTS.md) → verify-stack → commit (**no push** unless
+the user says so — user instruction 2026-12-19; the 12-17 chain had push) → report. The app self-update
+channel (vendor feed) already serves 2.6.5, so launching the app at any time before the flip also works;
+the watcher's job is the brew-record reconciliation either way. Record sync committed together with this
+entry (no push).
