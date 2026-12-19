@@ -2043,3 +2043,53 @@ the user says so — user instruction 2026-12-19; the 12-17 chain had push) → 
 channel (vendor feed) already serves 2.6.5, so launching the app at any time before the flip also works;
 the watcher's job is the brew-record reconciliation either way. Record sync committed together with this
 entry (no push).
+
+**2026-12-19 ~14:35 PST — opencode SHARED SERVICE restarted onto 2.6.5 (user-directed; NO machine reboot)**:
+follow-up to the bump entry above. The user had restarted the TUI (fresh `opencode --standalone` at 14:31 →
+that session runs the 2.6.5 binary), but the background `serve --service` daemon (PID 1901, Friday 09:19
+vintage) still held 2.6.4 in memory. The user asked whether a machine reboot was needed — answer: NO (the
+only live workload a reboot would disrupt was the splash engine + its warm RAM cache; Resolve was closed;
+dht-server + the service autostart are reboot-verified) — then directed a targeted process restart.
+Procedure: `opencode service status` (:49374) → lsof safety check (LISTEN :49374 + one outbound only,
+no inbound clients — nothing consuming the daemon) → **`opencode service restart`** (the canonical CLI
+path, exit 0 — NOT a raw kill). Post-restart verification: old PID 1901 gone; new **PID 43924** started
+14:35:11 with the same PPID-1 lineage and the SAME :49374 endpoint (the desktop app's connection target
+is unchanged); lsof txt = `~/.opencode/bin/opencode` (the 2.6.5 binary, exec-time
+load) → 2.6.5 in memory; auth'd `opencode api get '/api/config'` round-trip → live config (splash
+provider + LSP settings) — service healthy. Splash engine (PID 1461/1467) + warm RAM cache untouched.
+Stack now fully consistent: TUI session 2.6.5 · shared service 2.6.5 · new sessions/waves 2.6.5; the
+bump session keeps 2.6.4 until its own restart. Desktop app still self-updates from the vendor feed on
+next launch; the cask/API-index reconcile stays with `opencode-desktop-cask-265-sync-watcher`. AGENTS.md
+2.6.5 pin entry synced with the same fact.
+
+## 2026-12-19 — OpenCode Desktop cask 2.6.4 → 2.6.5 RESOLVED same evening (watcher fired; a SECOND upstream lag layer found)
+
+The cask-flip watcher (aut_2906d2c5e001OxgiUe8cRZv7Cg) fired 15:30 after the per-cask endpoint
+(formulae.brew.sh/api/cask/opencode-desktop.json) flipped to 2.6.5 — ~1 h after the release, in line
+with the historical lag. The reconcile chain then hit something new:
+
+- `brew upgrade --cask opencode-desktop --greedy` refused twice with "no newer app version was
+  detected" even though the per-cask cache said 2.6.5 (fresh etag, 304-consistent).
+- Root cause (source-traced): brew in API-mode resolves casks for upgrade from the **internal
+  aggregate bundle** (`api/internal/packages.arm64_golden_gate.jws.json` —
+  `Homebrew::API::Internal.cask_struct`), NOT the per-cask endpoint. The cached bundle was the
+  14:39:52 generation (still 2.6.4); the server had already moved to the 15:23:21 generation
+  (2.6.5) — a SECOND lag layer behind the per-cask flip. brew's 15:30 fetch had landed on the
+  14:39 generation (CDN propagation), and the next run didn't re-fetch.
+- Remedy: deleted the stale internal-bundle cache files (regenerable; the surgical equivalent of
+  what `brew update` does for the aggregate) → re-fetch pulled the 15:23 generation →
+  `brew upgrade --cask opencode-desktop --greedy` resolved 2.6.5 and upgraded cleanly
+  (app-not-running gate held; 2.6.4 app backed up to the Caskroom, old version purged).
+- Verify: record == app == cask == 2.6.5; codesign --verify --deep --strict VALID; spctl accepted
+  — Notarized Developer ID (Anomaly Innovations, Inc. 5NZ4Q7NXJ4); stapler N/A (CLT-only host).
+  Watcher auto-stopped (done, 2 runs — 15:00 silent, 15:30 fired).
+- Lesson for future desktop bumps: when the per-cask endpoint flips but `brew upgrade` refuses,
+  check the internal bundle generation (`metadata.generated_at` + the cask's `version` inside the
+  payload) before anything else; the stale-cache delete is the fix. Also: the watcher's signal
+  source (per-cask endpoint) can flip BEFORE brew's resolution source (internal bundle) — a
+  same-day second check may be needed after the first fire.
+
+Pins synced: verify-stack PIN_OPENCODE_DESKTOP 2.6.4→2.6.5 (+ comment) + README + this entry +
+AGENTS.md (pin-entry PENDING→RESOLVED + watcher entry → CLOSED LOOP). Committed, no push.
+Note: the shared service was restarted onto 2.6.5 ~14:35 (user-directed, no reboot — recorded in
+AGENTS.md by that session); the bump session itself keeps 2.6.4 until its own restart.
