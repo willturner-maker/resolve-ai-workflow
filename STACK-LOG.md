@@ -1923,3 +1923,56 @@ against the live service once the reference is correct.
 **Hardware note:** the Mac Studio has no built-in mic — input is the webcam **HC-GO-BK**
 (INNOTRIK USB), system default; Hex follows the default (`transcription_device: auto`).
 "Bill's iPhone Microphone" (Continuity) shows up as a backup input.
+
+## 2026-12-19 — davinci-resolve-mcp v11.4.0 → v11.6.0 (user-flagged sweep; THREE overnight releases in one bump) — all green FIRST PASS
+
+User-flagged "another upgrade sweep — a few new versions of mcp dropped": the maintainer shipped
+**three releases in ~2 h overnight** (01:09/01:47/02:56 PST): v11.4.1, v11.5.0, v11.6.0. All three
+release notes read in full; one checkout to the latest (v11.6.0) covers the cumulative range.
+
+- **v11.4.1 (fix, #464 @SanderYaz)**: scene-change/scene-score/black-frame readers now take
+  exponent-form times (ffmpeg prints `8.33333e-05`; they read it as 8.3 s) — the same exponent
+  family as #461 (silence splitter, 11.3.3) and #463 (mix plans, 11.3.4).
+- **v11.5.0 (new, macOS)**: `resolve_control ui_state` — whether a dialog is open in Resolve and
+  which: reads the window through the macOS **accessibility tree** (by the running Resolve's pid);
+  reports front state, window count, focused-control role, and per-modal title/static-texts/button
+  names (capped in count/length). Read-only — never clicks/types/closes (the user closes dialogs).
+  Needs the Accessibility permission ("Go to In" already uses it); elsewhere/unpermissioned →
+  `status: "unknown"` + reason. Answers the v11.3.1 gap: "scripting calls return None at once while
+  a dialog is open, and give no reason." Checked live on Studio 19.1.3.7 (Project Settings dialog:
+  buttons + 35 texts in 0.39 s; reading elements one-by-one took >6 s — whole-list reads).
+- **v11.6.0 (new, macOS)**: `resolve_control get_edit_history` + `undo_last_edit` — "take back the
+  server's own last edit." The scripting API has no undo, but API edits are named steps in Edit >
+  History ("Change Clip Color", "Append <clip>"). Workflow: read history BEFORE the edit, pass its
+  `done` list as `since`; undo clicks Edit > Undo ONLY if exactly one new step is current since that
+  reading (and named-`expect` when given); re-checks the current step inside the click script, then
+  re-reads history and reports `verified`. Safety: step names carry no authorship — a hand edit in
+  between makes two new steps → `UNDO_NOT_OURS` refusal (never takes back the editor's work); an
+  undo the history doesn't show afterwards → `UNDO_UNCONFIRMED`. Checked live on Studio 19.1.3.7
+  (API colour + append each undone + confirmed; wrong name / two steps / non-current step → nothing
+  changed).
+
+Diff v11.4.0..v11.6.0: 23 files +1050/−38 (resolve_edit_history.py +222, resolve_ui_state.py +195,
+server.py +55, media_analysis.py exponent fix, api_truth +19, tool_action_index +27, SKILL.md +18,
+tests +417 across 4 files); version-field-only elsewhere (install.py/package.json/package-lock/
+.mcp.json); resolve-advanced UNTOUCHED → **NO npm step**. Driver/wave exposure: zero — all-new
+resolve_control ACTIONS (observation + opt-in undo); the battery/driver call set untouched.
+
+Procedure (settle lesson applied): tree clean → `git checkout v11.6.0` (HEAD 0b150f77) → marker
+hand-bump 11.4.0→11.6.0 (updatedAt 2026-12-19T17:48:08Z) → stale server pairs SIGKILLed
+(pgrep|xargs) → Resolve relaunched → **5-min settle + live bridge-verify (get_version → 11.6.0,
+doubled as the sprint version check) BEFORE the battery** → **battery 65/65 ALL GREEN FIRST PASS**
+(probe_409 16/16 + probe_vision_token 33/33 + probe_output_confinement 16/16 — first-pass batteries
+are BACK; the 11.4.0 cascade did not repeat). **V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of
+v11.6.0** + V6b force=true bypass. Probes reaped their own spawns (0 orphans; the 1 surviving server
+= the session's live community server on new code — left running). **74-tool surface UNCHANGED**
+(37+18+19 live re-count — the new features are resolve_control actions, not tools; byte baseline
+expected to drift — three new action descriptions; the dedicated re-measure stays deferred).
+Teardown left only the user's two ChristmasSounds projects.
+
+Pins synced all authorities: verify-stack PIN_MCP v11.4.0→v11.6.0 + README ×3 + AGENTS.md (install
+section + bump-battery chain entry) + this entry.
+
+Cadence note: three releases in ~2 h overnight continues the maintainer's rapid pattern (4 releases
+12-14; v11.3.2→v11.3.3 re-publish; v11.3.3→v11.3.4 same night; v11.4.0→v11.6.0 now) — no
+hold-check requested this time; the user flagged the sweep directly.
