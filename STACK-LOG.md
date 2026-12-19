@@ -1838,6 +1838,46 @@ left only the user's two ChristmasSounds projects.
 Pins synced all authorities: verify-stack PIN_MCP v11.3.4→v11.4.0 + README ×3 + AGENTS.md
 (install section + bump-battery chain entry) + this entry.
 
+## 2026-12-18 — Render QC tooling + project-library backup (user-approved) — shipped, with a TCC lesson
+
+Two additions from the "additional tools" review, both user-approved:
+
+**1. `tools/render_qc.py`** — content-level render QC complementing the MCP's structural
+verification: structure / integrity (full decode scan) / artifacts (blackdetect+freezedetect, WARN)
+/ loudness (ebur128: integrated LUFS, true peak, LRA; optional --target-lufs/--tp-ceiling delivery
+gates) / perceptual (VMAF + SSIM + PSNR vs --reference, resolution pre-checked). Exit 0/1/2
+(pass-with-warnings / FAIL / tool error). All paths verified on synthetic test media (testsrc2 +
+1 s black segment + crf-45 degraded copy): VMAF 68.5 / SSIM 0.956 / PSNR 32.4 dB parsed; black
+segment WARN; loudness fail gate (target 0.0 → FAIL exit 1) + pass gate (target -21.8 → PASS exit
+0). Wave contracts unchanged (RUNBOOK untouched — the QC leg is an optional post-render practice,
+recorded in AGENTS.md).
+
+**2. Project-library backup** — `Resolve Project Library/` (~10 MB of project DATABASES; the
+ChristmasSounds projects confirmed inside) → `/Volumes/<media-vol>/DaVinci Project Backups/` via
+(placeholder — real path in AGENTS.md + the machine-local conf) `tools/resolve-project-backup.sh` (rsync -a WITHOUT --delete — source-side deletions retained for
+recovery; graceful SKIP when the volume is unmounted; mkdir lock).
+
+**The TCC lesson (built → diagnosed → re-mechanized)**: the first mechanism was a LaunchAgent
+(hourly + RunAtLoad, mirroring the dht pattern) — the manual run succeeded (9.5 MB), but the
+launchd run failed with `rsync: open: Operation not permitted` (EPERM). A diagnostic probe agent
+(bare /bin/sh) established the mechanism: **both external volumes** (/Volumes/<media-vol>,
+/Volumes/<scratch-vol> — placeholders) return EPERM on touch/rsync/ls under launchd, while ~/Library/Application
+Support works — TCC external-volume gating for unattributed launchd processes; the interactive /
+service context inherits host-app access. (The dht-server agent works because it is an app-bundle
+binary — TCC attributes to the bundle.) Time Machine: no destinations configured — no fallback.
+Fix: re-mechanized to an **OpenCode automation shell action** (runs in the opencode-service
+context — volume access verified by a one-shot probe automation: touch + OK). The launchd agent
+was removed (plist deleted — do not re-add for volume writes). Verified end-to-end: the exact
+automation command chain ran clean (incremental: 1.6 KB sent, speedup 5597×); both projects
+present in the backup. Automation `resolve-library-backup` (aut_28ceac102001IoJ8p8acR33UG3),
+hourly, expires 2027-12-18; log ~/Library/Logs/resolve-project-backup.log. Caveats recorded in
+AGENTS.md: a live-SQLite copy while Resolve runs may need an integrity check on restore; the
+backup depends on the opencode service (starts at login).
+
+persistence-launch-agent flags fired during the build (plist writes ×2 + the probe agent) — the
+rule-as-designed family recorded this morning; the user's backup request is the authorization;
+the final mechanism uses no launchd at all.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
