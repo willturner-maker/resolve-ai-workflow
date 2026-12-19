@@ -63,6 +63,21 @@ if [ ! -d "$SRC" ]; then
   exit 1
 fi
 
+# quiescence gate (user requirement 2026-12-18): back up ONLY when DaVinci Resolve
+# is closed — while the app runs, the project DBs may be mid-write (live-save); a
+# closed app means a committed, consistent state (Resolve live-saves, so closing
+# persists everything). FAIL-CLOSED: if the process check itself errors, defer
+# rather than risk a mid-write copy.
+pgrep -f "DaVinci Resolve.app/Contents/MacOS/Resolve" >/dev/null 2>&1
+pgrep_rc=$?
+if [ "$pgrep_rc" -eq 0 ]; then
+  echo "$(ts) SKIP: DaVinci Resolve is running — project DBs may be mid-write; deferred to the next run (for an immediate backup, run this script right after closing Resolve)"
+  exit 0
+elif [ "$pgrep_rc" -gt 1 ]; then
+  echo "$(ts) SKIP: Resolve process check failed (pgrep rc=$pgrep_rc) — fail-closed, deferring"
+  exit 0
+fi
+
 # lock (mkdir is atomic on APFS)
 if ! mkdir "$LOCK" 2>/dev/null; then
   lock_age=$(( $(date +%s) - $(stat -f %m "$LOCK" 2>/dev/null || echo 0) ))

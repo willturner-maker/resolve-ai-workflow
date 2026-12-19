@@ -1878,6 +1878,19 @@ persistence-launch-agent flags fired during the build (plist writes ×2 + the pr
 rule-as-designed family recorded this morning; the user's backup request is the authorization;
 the final mechanism uses no launchd at all.
 
+## 2026-12-18 — Backup quiescence gate (user request): back up only when Resolve is closed
+
+Follow-up to the backup rollout: the user asked that the script not touch the project DBs while
+Resolve is actively using them. Added a fail-closed pgrep gate to
+`tools/resolve-project-backup.sh`: `DaVinci Resolve.app/Contents/MacOS/Resolve` running (rc 0) →
+SKIP with the reason logged (deferred to the next hourly run); process-check error (rc > 1) →
+SKIP fail-closed; only rc 1 (Resolve closed) proceeds — and since Resolve live-saves, app-closed
+means every edit is already persisted (committed, consistent state). Both branches verified: a
+spoofed process matching the app's command line (exec -a) → SKIP; a real run with Resolve closed
+→ OK. Semantics: backups happen when Resolve is closed — within an hour of closing via the hourly
+automation, or immediately by running the script right after a close. The mid-write caveat now
+applies only to crash-recovery scenarios.
+
 ## 2026-12-18 — Hex 3.9.0 (local voice dictation) installed + configured; the slash-in-model-ID gotcha
 
 User-asked install of **Hex 3.9.0** (anomalyco/hex — first-party voice dictation from the
