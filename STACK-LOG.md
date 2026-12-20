@@ -2229,3 +2229,30 @@ decision is the user's; 48b confirmation wave available.** Teardown: both projec
 census scrubbed (<HOME>/<cache-vol> placeholders, JSONL valid). Records: benchmarks commit
 `faa9d81` (RECORD-agbench-48a + seal + census + re-arm verdict + driver log + dashboard regen +
 TAU2_SKIP_WAVES 48a); AGENTS.md 48a marker + the start.sh `--headless` standing gotcha.
+
+## 2026-12-20 — Muse Glimmer companion A/B (tau² + hermes) — tau² DECISIVE for Muse (+18.65 pt pass³), hermes slight Qwen4 edge; full A/B picture complete
+
+The user directed the full companion comparison after wave 48a (21/21 wave row). Dispatch
+`/tmp/muse-companions-dispatch.sh` (headless swap SERVE_MODEL=muse + revert trap — the 48a rule;
+07:14→10:33 local; tau² 196 min + hermes ~2 min; revert 17 s; engine verified back on Qwen4).
+Standalone-diagnostic convention (10th repeat): raw dirs local/untracked, out of the dashboard's
+wave-keyed TAU2 config; dedicated dir per leg (45a status-clobber avoided by construction);
+runners' own status sampling = decomposable windows (RUNBOOK §3b); sampler per-row draft counters
+(the 45a fix). **tau² 2.x (402 sims = 134×3, re-derivation AGREES ×3): pooled 0.9129/0.8881/0.8731
+vs the 10th repeat's 0.8458/0.7538/0.6866 = +6.71/+13.43/+18.65 pt — Muse wins ALL THREE DOMAINS
+decisively** (per-domain pass³ airline 0.86 vs 0.66, retail 0.79 vs 0.5588 — Qwen4's noisiest domain
+is Muse's relative strength, telecom 0.94 vs 0.80 — Qwen4's strongest still cedes); far outside the
+±3.4 pt noise at n=402. Consistency: pass¹→³ drop −4.0 pt vs Qwen4's −15.9 pt. Window draft
+acceptance 40.87% (2,505,381/6,130,521) ≈ 10th repeat's 40.89% — drafters CONVERGE on tau² (the
+wave-window split 41.53/32.87 is workload composition, not drafter quality). Wall 196 vs 46.5 min
+(4.2× — dense decode); engine deltas prefill 2.64M / decode 3.33M / cache-reuse 93.6M (99.86%).
+**hermes: defaults 14/20 = 0.70, greedy 11/20 = 0.55** (re-derivations clean) vs 45a's 0.75/0.80 —
+Qwen4 slight edge concentrated in greedy (≈2σ at n=20; defaults = noise); sampling axis moves
+OPPOSITE ways (Muse degrades on greedy, stub_pct 31; Qwen4 improves on greedy). **Full A/B picture:
+Muse decisive on tau² multi-turn tool-use, clean-band parity on the agentic wave (48a 21/21), slight
+loss on the short-task hermes gate; cost ~4× tau² wall + 2.1× decode + 3× uncached input.** The
+model card's agentic claims are corroborated where it counts most (multi-turn dialogue tool use,
+strictest metric); the stay/switch decision remains the user's — data now covers all three measured
+dimensions. Records: RECORD-agbench-48a companion section (benchmarks) + AGENTS.md 48a marker
+companion line; raw dirs bench/tau2-bench/results/2026-12-20-tau2-muse-diag +
+bench/tool-loop-gate/results/2026-12-20-muse-diag (local/untracked, two-most-recent retention).
