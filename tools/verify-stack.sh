@@ -19,7 +19,7 @@
 set -uo pipefail
 
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
-PIN_SPLASH="1.8.2"
+PIN_SPLASH="1.9.0"
 PIN_OPENCODE="2.6.5"
 PIN_OPENCODE_DESKTOP="2.6.5"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2.6.0 = first native Rune desktop; 2.6.1 = vendor-feed self-update 2026-12-17, brew record synced same day via the API-index watcher; 2026-12-17 CLI→2.6.3 same day; app self-updated to 2.6.3 on the post-bump restart; cask tap flipped to 2.6.3 later same day (watcher aut_286b1cc30001Ayul6mdMo1T4YR fired and auto-stopped); 2026-12-18 CLI→2.6.4 + cask→2.6.4 same morning via the documented bump — release 03:30 PST, brew update FIRST showed the cask already flipped, app not running → clean cask upgrade, codesign VALID + spctl notarized, brew record reconciled at 2.6.4; 2026-12-19 CLI→2.6.5 + cask→2.6.5 SAME EVENING — the cask flip needed a watcher (homebrew-cask lagged the release ~1 h) AND a second lag layer was discovered: brew API-mode cask RESOLUTION uses the internal aggregate bundle (api/internal/packages.arm64_golden_gate.jws.json — a generation BEHIND the per-cask endpoint), so `brew upgrade --greedy` refused twice ("no newer app version was detected") while the per-cask endpoint already said 2.6.5; remedy = delete the stale internal-bundle cache files (regenerable) to force a re-fetch of the newer generation → clean upgrade 2.6.4→2.6.5, app not running, codesign VALID + spctl notarized (Anomaly Innovations 5NZ4Q7NXJ4), record==app==cask==2.6.5; watcher aut_2906d2c5e001OxgiUe8cRZv7Cg fired 15:30 + auto-stopped)
 PIN_MCP="v11.6.0"           # git describe in the install dir is the authority

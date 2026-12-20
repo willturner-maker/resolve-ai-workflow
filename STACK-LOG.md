@@ -2093,3 +2093,51 @@ Pins synced: verify-stack PIN_OPENCODE_DESKTOP 2.6.4→2.6.5 (+ comment) + READM
 AGENTS.md (pin-entry PENDING→RESOLVED + watcher entry → CLOSED LOOP). Committed, no push.
 Note: the shared service was restarted onto 2.6.5 ~14:35 (user-directed, no reboot — recorded in
 AGENTS.md by that session); the bump session itself keeps 2.6.4 until its own restart.
+
+## 2026-12-19 — splash 1.8.2 → 1.9.0 (user-run upgrade after a hung-session episode; machine reboot 17:51:57) — engine green, pins synced, DECLARED STACK MOVE
+
+User-flagged: a session hung on the splash 1.9.0 upgrade (not this one — no splash-upgrade attempt in
+this session's record); the user exited it, REBOOTED the machine (kern.boottime 2026-12-19 17:51:57),
+and ran the stop.sh → brew upgrade → start.sh cycle manually. Status sweep confirmed the recovery
+end-to-end:
+
+- **Engine**: splash 1.9.0 (incoai/tap, bottled; released 2026-12-20T00:46:47Z = ~17:46 PDT) — server
+  PID 1183 (started 17:53:23) + serve-native worker PID 1219; "Ready · unsloth/Qwen4-35B-A3B-GGUF:
+  UD-Q4_K_XL · context 1024K · http://127.0.0.1:8000" at 17:53:53; /status ready + pressure normal;
+  argv **10/10 pinned flags** on the live server process; logs clean (no errors; the TTFT/decode-step
+  breakdown lines are 1.9.0's new instrumentation). The engine was serving LIVE traffic within minutes
+  of the restart (this session's own requests: cold TTFT 24.7 s on the first 224K-token prompt, then
+  0.1–0.2 s with cache reuse at 226K/230K cached tokens; decode 250–335 tok/s; tok/cycle 3.1–4.3 =
+  DFlash2 drafting active).
+- **Model identity VERIFIED** (model.json in the new resolved tree `55663a40…`): target rev `3260a77d`
+  (2-shard UD-Q4_K_XL GGUF + vision mmproj) + draft `c5a91526` (DFlash2, 0.79 GB) — both UNCHANGED from
+  the record; no weight re-download (the release's "no need to download the weights again" held).
+- **Cache namespace RE-KEYED again: `3a9bd723`** (the `108f8589` namespace is gone — dead-namespace
+  cleanup per the 12-07 precedent). Cause is DOCUMENTED in the 1.9.0 release notes: "Splash now matches
+  the reference RoPE frequencies for all target and draft models" → cache keys changed → "The persistent
+  cache starts cold once… refills automatically." First check: 3.4 GB already refilled from live traffic.
+- **Release notes read in full** (41 commits 1.8.2...1.9.0). DECLARED STACK MOVE: walls/decode/prefill
+  baselines re-base at the next wave — prefill GPU time −30–32% vs 1.8.2 (pre-release tests), faster
+  sparse attention (#1233), decode up to 299 tok/s (UD-Q4_K_M, M5 Max). Concurrency cap 8→64 with the
+  DEFAULT STAYING AT 4 (queue default 2× cap, min 32 — our pinned --queue-size=64 unchanged; adopting
+  the new flags would be a separate declared move, one variable at a time). Cache/memory: active streams
+  prioritized for KV growth under pressure + conversation state saved to SSD before reclaim (#1332/#1334),
+  packed cached tokens (#1215/#1223 — 989K replay: lookup index 84→8 MiB, build 292→115 ms), idle release
+  frees Metal buffers (#1207 — 256K-context precedent 1826→247 MiB; state buffers returned 10 s after a
+  burst), disk checks/embedding reads off the engine loop (#1256/#1257), read-ahead reservation failure
+  that "required a restart" fixed (#905).
+- **Standing checks**: #1050 (MLX 4-bit Qwen4 thinking-loop bug — the GGUF HOLD basis) STILL OPEN,
+  unchanged since 12-10 (10 comments) — GGUF HOLD STANDS. MTP watch NOT triggered (zero mtp mentions;
+  DFlash2 remains the draft). #899/#908 (the echo family we commented on) were closed 12-15 — BEFORE
+  1.9.0; the release doesn't touch them; the driver-side echo scan stays armed.
+- **New watch items**: (1) named `tool_choice` mismatches (tool type + namespace) now return HTTP 400 —
+  a new failure shape for drivers/agents (next wave = first exposure); (2) draft-acceptance re-base (44b
+  pre/post /status sampling convention); (3) walls re-base (the pure-wave band 102.8–121.5 s will move —
+  prefill −30%+); (4) the idle-release change shifts the Metal-memory/pressure profile.
+- **Sweep remainder**: no stray processes (fresh post-reboot process table — only the 1.9.0 pair);
+  opencode service up on :49374 (2.6.5 on disk; restarted 14:35 pre-reboot, autostart post); OpenCode
+  CLI/Desktop 2.6.5; MCP v11.6.0; prismor 1.91.5 HEALTHY; no splash-app cask installed (headless CLI
+  path only). verify-stack after pin sync: 17 PASS / 0 FAIL / 1 SKIP (the SKIP = Resolve not running).
+
+Pins synced: verify-stack PIN_SPLASH 1.8.2→1.9.0 + README + this entry + AGENTS.md (splash section).
+Committed, no push.
