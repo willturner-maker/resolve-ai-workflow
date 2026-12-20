@@ -24,6 +24,31 @@ Then:
 ~/resolve-vision-venv312/bin/python vision/face_probe.py --image frame.png --tile 4x4
 ```
 
+## Batch scanning: scan_video.py
+
+`face_probe.py` answers one frame at a time. `scan_video.py` is the batch
+layer over it: scene-cut + interval sampling (default 2 s, Muse's video
+rate), ffmpeg frame extraction at **native resolution**, tiled YuNet +
+SFace detection per frame, and greedy SFace identity clustering across
+frames into one JSON timeline (`scan.json`: per-frame faces with bboxes,
+identities, optional `jawOpen`; identity summary with first/last seen).
+This is the face-level pass Muse's native video ingestion cannot do — it
+downscales every frame to ≤896×896 px, so small faces in 8K wide shots are
+invisible to it. Feed Muse the `scan.json` timeline plus `--save-crops`
+representative native-res crops for identity labelling.
+
+```bash
+~/resolve-vision-venv312/bin/python vision/scan_video.py --video master.mov
+~/resolve-vision-venv312/bin/python vision/scan_video.py --video master.mov \
+    --interval 5 --no-cuts --workers 4 --mouths --save-crops
+```
+
+Identity clustering uses the measured 0.363 SFace cosine threshold (the
+`--cluster-threshold` knob); a distinct-people count is an estimate. Extracted
+frames are deleted after processing unless `--keep-frames`. Verified
+2026-12-20 on synthetic + still-frame clips (detection, clustering, crops,
+embeddings, worker pool, scene-cut path).
+
 ## Why a second venv, deliberately
 
 The MCP server keeps its own venv, and its installer/doctor path recreates that venv — so
