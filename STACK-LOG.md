@@ -2256,3 +2256,27 @@ strictest metric); the stay/switch decision remains the user's — data now cove
 dimensions. Records: RECORD-agbench-48a companion section (benchmarks) + AGENTS.md 48a marker
 companion line; raw dirs bench/tau2-bench/results/2026-12-20-tau2-muse-diag +
 bench/tool-loop-gate/results/2026-12-20-muse-diag (local/untracked, two-most-recent retention).
+
+## 2026-12-20 — DECLARED STACK MOVE: daily pin → Muse Glimmer 1.5 30B (start.sh default; Qwen4 = `--Qwen4` backup)
+
+User decision after the full 48a A/B + companion data (tau² 2.x DECISIVE for Muse +18.65 pt pass³ /
+wave 21/21 clean-band parity / hermes slight Qwen4 edge 0.70/0.55 vs 0.75/0.80; the user's accuracy-
+economics call — fewer misses = less rework than the +32% wave wall costs). **Changes**: start.sh
+daily default = `meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K` (new MODEL_MUSE constant;
+`--Qwen4` flag + lowercase alias → MODEL_QWEN4 backup, flag overrides SERVE_MODEL/default; help
+text updated; config comment carries the decision rationale); opencode.json default model →
+`splash/meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K` (pairing follows the engine — splash
+provider is dynamic, no model map to register); verify-stack.sh model case → Muse PASS (daily) +
+Qwen4 PASS (backup `--Qwen4` run), unknown slug still WARNs; README current-state synced (diagram +
+1.9.0 entry); RUNBOOK companion note (script defaults still Qwen4 slug — overrides required on a
+Muse engine until a defaults move, user's decision). **Verified**: bash -n both scripts + opencode.json
+JSON-valid + zero-side-effect dry-runs (default → Muse command; `--Qwen4`/`--qwen4` → Qwen4 command)
++ `--help` text. **Engine cutover PENDING** — the engine stays on Qwen4 for the session that made the
+switch (this session keeps working); the next `start.sh` run (default) serves Muse (~16 s, persistent
+cache warm from the 48a/companion runs); until cutover, freshly-opened sessions see a model mismatch
+(config Muse vs engine Qwen4) — cut over promptly. DECLARED STACK MOVE: wave/tau² walls re-base at
+the next Muse wave (1.8.0/1.8.1/1.8.2/1.9.0 precedent); prior Qwen4 rows unchanged. PR #636 watcher
+(Qwen4 video): purpose shifted (Muse has native video; PR #636 matters only for `--Qwen4` runs) —
+left armed, user's call to retire. Records: AGENTS.md splash-section daily-model bullet + the Muse
+evaluation bullet's SUPERSEDED note; this entry; verify-stack + README commits here; RUNBOOK note in
+benchmarks. Benchmarks repo: no other changes (script defaults intentionally untouched — flagged).

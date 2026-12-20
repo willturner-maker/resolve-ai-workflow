@@ -96,8 +96,10 @@ import json, sys
 d = json.load(sys.stdin)
 print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
   case "$model" in
+    meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K)
+      record PASS "splash model" "$model (the pinned daily-model slug since 2026-12-20)" ;;
     unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL)
-      record PASS "splash model" "$model (the pinned daily-model slug)" ;;
+      record PASS "splash model" "$model (the pinned BACKUP slug — a --Qwen4 run)" ;;
     *) record WARN "splash model" "'$model' — outside the pinned model set" ;;
   esac
   pids=$(pgrep -f "splash serve|server[.]server" 2>/dev/null || true)
