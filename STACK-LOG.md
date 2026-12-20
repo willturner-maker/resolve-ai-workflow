@@ -2141,3 +2141,25 @@ end-to-end:
 
 Pins synced: verify-stack PIN_SPLASH 1.8.2→1.9.0 + README + this entry + AGENTS.md (splash section).
 Committed, no push.
+
+## 2026-12-19 — #1050 watch RETIRED (user decision: MLX 4-bit Qwen will not be used); upstream close NOT POSSIBLE from our side
+
+User-directed after the 1.9.0 sweep: "close #1050 for us as we will not be using the MLX 4-bit Qwen."
+The close itself is NOT POSSIBLE from our side — verified, not assumed:
+
+- incoai/splash#1050 ("A problem with mlx-community/Qwen4-35B-A3B-4bit") belongs to **qinxiaoyi-stack**
+  (filed 2026-12-07; 10 comments; maintainer-confirmed 12-10). Only the author or the incoai
+  maintainers can close it.
+- willturner-maker's access to incoai/splash is **pull-only** (gh api permissions field:
+  admin/maintain/push/triage all false) — an API close attempt would 403.
+
+The SUBSTANCE is recorded locally (AGENTS.md MLX-vs-GGUF entry): the user's decision makes the
+GGUF UD-Q4_K_XL posture STANDING rather than a HOLD — no MLX move is proposed absent an explicit
+user request, and the standing per-upgrade #1050 check is RETIRED (#441's decode-penalty context
+rides along in the same entry). The upstream issue stays OPEN — it documents a real, active bug
+with community data; closing it "because we won't use it" would be inappropriate even with the
+rights. If the user still wants it closed upstream: a thread comment or a maintainer ask is the
+polite route — not recommended, and not done (no comment posted).
+
+Pins/records: AGENTS.md updated (RULE → standing posture + closure-attempt note; 1.9.0 entry
+pointer). No pin changes (no version moved). No push.
