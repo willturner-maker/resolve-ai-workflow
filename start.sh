@@ -17,10 +17,16 @@
 #                         Binds only at NEXT launch; never restart mid-session.
 #   REASONING_EFFORT=high     default when requests set none (see flags below).
 #                         Qwen4 renders high == native high (model card default;
-#                         old medium alias-renders there too).
-#   SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=20"
-#                         official Qwen point == the engine family defaults for
-#                         Qwen4 (no-op when left as-is; wire-verified).
+#                         old medium alias-renders there too). Muse Glimmer's
+#                         install record (model.json) defaults to xhigh (strength
+#                         512); we pin high (256) as the operating point — the
+#                         template strengths are low 8 / medium 32 / high 256 /
+#                         xhigh 512 (`--xhigh` or per-request to try it).
+#   SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=64"
+#                         default follows the served model's published point:
+#                         Muse Glimmer top_k 64 (MUSE_GLIMMER_SAMPLING), Qwen4
+#                         top_k 20 (QWEN_SAMPLING) — each == its engine family
+#                         defaults (no-op when left unset; explicit env wins).
 #                         Greedy A/B arm: SAMPLING_DEFAULTS="temperature=0.0".
 #   THINKING_BUDGET=32768    cap on thinking per thinking request that sets none.
 #                         Never bound at medium (largest step 2,348); xhigh consumed
@@ -40,12 +46,18 @@ set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # ── Configuration ──────────────────────────────────────────────────
-# Daily default since 2026-12-06: Qwen4-35B-A3B (agbench-34a row: 21/21 single round,
-# ~2x prefill, fastest wave walls in the series, zero unknown-tool confabs, 36.2 GB
-# resident vs Flash-Next's 49.5 GiB). The Flash-Next arm (old --flash flag) was REMOVED
-# 2026-12-09 (user decision — Qwen4-35B-A3B sufficient; Qwen4 Flash is the likely
-# successor if/when released); cross-model bench arms go through SERVE_MODEL below.
-MODEL_QWEN4="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"               # daily default
+# Daily default since 2026-12-20: Muse Glimmer 1.5 30B (GGUF INT4-Q4_K) — user decision after
+# the full 48a A/B (wave 21/21 clean-band parity with Qwen4 + tau² 2.x DECISIVE: pooled
+# +6.7/+13.4/+18.7 pt pass¹/²/³, all three domains won, consistency pass¹→³ drop −4.0 vs
+# −15.9 pt) at 1/5 total-generation tokens; accuracy economics — fewer misses = less rework
+# than the +32% wave wall costs. Qwen4-35B-A3B is the BACKUP: the `--Qwen4` flag (or
+# SERVE_MODEL) for the times it wins — knowledge/closed-book turns, short-task tool loops
+# (hermes-greedy family), max wave throughput. Prior daily default 2026-12-06..2026-12-20:
+# Qwen4-35B-A3B (agbench-34a row: 21/21 single round, ~2x prefill, fastest wave walls in the
+# series, 36.2 GB resident); the Flash-Next arm (old --flash flag) was REMOVED 2026-12-09;
+# cross-model bench arms go through SERVE_MODEL below.
+MODEL_MUSE="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K"      # daily default (2026-12-20)
+MODEL_QWEN4="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"               # backup (--Qwen4)
 
 SPLASH_PORT=8000
 DASH_PORT=8280
@@ -53,23 +65,31 @@ DASH_PORT=8280
 MAX_CACHE_DISK="${MAX_CACHE_DISK:-256G}"
 PERSISTENT_CACHE=1
 MAX_MEMORY="${MAX_MEMORY:-56G}"
-# high by default (2026-12-07 — official operating point): Qwen4's template accepts
-# low/high/xhigh and REJECTS medium — splash's medium alias-renders as native high
-# anyway (REASONING_EFFORT_ALIASES, chat_templates.py), so high == native high ==
-# the Qwen4 model card's default effort; the 34a/34b rows ran exactly this via the
-# medium->high alias.
+# high by default (2026-12-07 — official operating point for Qwen4; still the
+# right point on Muse Glimmer, 2026-12-20): Qwen4's template accepts low/high/xhigh
+# and REJECTS medium — splash's medium alias-renders as native high anyway
+# (REASONING_EFFORT_ALIASES, chat_templates.py), so high == native high == the
+# Qwen4 model card's default effort; the 34a/34b rows ran exactly this via the
+# medium->high alias. Muse Glimmer's install record (model.json) defaults to
+# xhigh (Reasoning strength 512; template strengths low 8 / medium 32 / high 256
+# / xhigh 512) — we pin high (256) as the declared operating point across waves
+# (48a ran high); `REASONING_EFFORT=xhigh` or --xhigh switches it, per-request
+# reasoning_effort overrides per call.
 REASONING_EFFORT="${REASONING_EFFORT:-high}"
-# Official Qwen sampling point (2026-12-07): what Qwen publishes for its models —
-# temperature 1.0, top_p 0.95, top_k 20 (Qwen4-35B-A3B model card, thinking mode).
-# These EQUAL the engine's family defaults (QWEN_SAMPLING in install/families.py),
-# so for the Qwen4 family the flags are behaviorally a no-op — requests
-# that leave the fields out already got exactly these values (wire-verified 2026-12-07:
-# opencode sends NO sampling fields; the family table supplies them). Value of pinning
-# them explicitly: self-documenting argv, immunity to engine-side family-table changes,
-# and one switchable place for the sampling A/B program (greedy arm:
-# SAMPLING_DEFAULTS="temperature=0.0" ./start.sh). Unset OR empty = the official
-# trio (== the family defaults — behaviorally identical for Qwen4).
-SAMPLING_DEFAULTS="${SAMPLING_DEFAULTS:-temperature=1.0 top_p=0.95 top_k=20}"
+# Published sampling point, resolved per served model below (after flag parsing):
+#   Muse Glimmer (MUSE_GLIMMER_SAMPLING, install/families.py): temperature 1.0,
+#     top_p 0.95, top_k 64 — its generation_config.json / GGUF general.sampling.*.
+#   Qwen4 family (QWEN_SAMPLING): temperature 1.0, top_p 0.95, top_k 20.
+# Both EQUAL the engine's family defaults, so the flags are behaviorally no-ops
+# there (opencode sends NO sampling fields; the family table supplies them). Value
+# of pinning them explicitly: self-documenting argv, immunity to engine-side
+# family-table changes, and one switchable place for the sampling A/B program
+# (greedy arm: SAMPLING_DEFAULTS="temperature=0.0" ./start.sh). Unset OR empty =
+# model-matched default (Muse trio for Muse, Qwen trio for Qwen4; any other
+# SERVE_MODEL leaves the engine's own family defaults in place). Fix 2026-12-20:
+# the static Qwen4 trio (top_k=20) had carried over the Muse switch and overrode
+# Muse's published top_k=64 — the default is now model-aware.
+SAMPLING_DEFAULTS="${SAMPLING_DEFAULTS:-}"
 # Budget-abiding: the engine charges for thinking it generates, not for the ceiling,
 # so a larger cap is free while unused and only bounds a runaway step. 32768 is ~14x
 # the largest single step seen at medium (2,348) and ~2x the xhigh worst case.
@@ -185,8 +205,9 @@ PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 # ── Parse flags ────────────────────────────────────────────────────
 # SERVE_MODEL env override (cross-model bench arms, e.g.
 # SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
-# Unset = daily default below; published rows stay reproducible.
-MODEL="${SERVE_MODEL:-$MODEL_QWEN4}"
+# Unset = daily default (Muse Glimmer since 2026-12-20); published rows stay reproducible.
+# The --Qwen4 flag (below) overrides both for the backup model on a given run.
+MODEL="${SERVE_MODEL:-$MODEL_MUSE}"
 DRY_RUN=0
 for arg in "$@"; do
   case "$arg" in
@@ -201,17 +222,34 @@ for arg in "$@"; do
       HEADLESS=1; OPEN_MACMON=0 ;;
     --low|--medium|--high|--xhigh) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
+    # Backup model for this run (knowledge turns, short-task loops, max throughput); the flag
+    # overrides SERVE_MODEL/default — most explicit intent wins. Lowercase alias accepted.
+    --Qwen4|--qwen4) MODEL="$MODEL_QWEN4" ;;
     -h|--help)
-      echo "Usage: $0 [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
-      echo "  Model: Qwen4-35B-A3B UD-Q4_K_XL (SERVE_MODEL=<slug> to serve a different model)"
+      echo "Usage: $0 [--Qwen4] [--low|--medium|--high|--xhigh] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
+      echo "  Model: Muse Glimmer 1.5 30B INT4-Q4_K (daily default since 2026-12-20);"
+      echo "         --Qwen4 = Qwen4-35B-A3B UD-Q4_K_XL backup; SERVE_MODEL=<slug> = any model"
       echo "  The engine serves ONE model; set opencode's model to the slug start.sh prints"
-      echo "  Thinking depth: --low | --medium (daily default) | --high | --xhigh, or REASONING_EFFORT=<value>"
+      echo "  Thinking depth: --low | --medium | --high (daily default) | --xhigh, or REASONING_EFFORT=<value>"
       echo "  --dry-run: print the fully assembled engine command + every leg's plan, start nothing"
-      echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
+      echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 SAMPLING_DEFAULTS=\"temperature=1.0 top_p=0.95 top_k=64\" EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;
     *) echo "Unknown argument: $arg (try --help)" >&2; exit 1 ;;
   esac
 done
+
+# Model-matched sampling defaults (see the SAMPLING_DEFAULTS block above):
+# the served model's published point, pinned explicitly. Resolved after flag
+# parsing so --Qwen4 gets Qwen4's trio and the default gets Muse's. An explicit
+# SAMPLING_DEFAULTS env is kept as-is; an unknown SERVE_MODEL stays empty
+# (engine family defaults apply untouched).
+if [[ -z "$SAMPLING_DEFAULTS" ]]; then
+  case "$MODEL" in
+    "$MODEL_MUSE")  SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=64" ;;
+    "$MODEL_QWEN4") SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=20" ;;
+    *)              SAMPLING_DEFAULTS="" ;;
+  esac
+fi
 
 info()  { echo "→ $*"; }
 warn()  { echo "⚠ $*"; }
