@@ -2195,3 +2195,37 @@ beating Qwen4 on agent tasks; (c) head-to-head quality data appears. Mechanism t
 gotcha made it invisible to this directory's automation.list), 0 runs yet, first due 2026-12-20
 ~02:24 PT, expires 2027-01-18. No watcher changes needed (its steer is version-agnostic; PIN_SPLASH
 now reads 1.9.0). Records: AGENTS.md splash-section evaluation entry + watch-entry status update.
+
+## 2026-12-20 — agbench-48a: Muse Glimmer A/B wave — 21/21 clean row, head-to-head data landed; attempt-1 `--headless` wedge + instrument rule
+
+The user-approved A/B (Muse Glimmer 1.5 30B INT4-Q4_K vs the 47a Qwen4 baseline — revisit trigger
+(c) of the 2026-12-19 evaluation decision) ran clean after one mechanical failure. **Attempt-1
+(23:14)**: dispatch called `start.sh` WITHOUT `--headless` — the swap served Muse Glimmer fine
+(Ready), then start.sh ran the dashboard legs and ended with `exec opencode`, which never returns
+when stdin isn't a terminal (start.sh's own `--headless` comment documents exactly this wedge) —
+the script hung before warmup/status/wave; when the wedged TUI died, start.sh exited non-zero → the
+dispatch script's revert trap fired → engine back on Qwen4 (the "switched back" the user saw). The
+user relayed the diagnosis from a live Muse Glimmer session ("the script was missing --headless")
+— correct; the revert trap had the same bug (wedged TUI + script left running — killed; the
+nohup-detached engine was never at risk). **Fix + rule recorded** (AGENTS.md standing gotcha):
+`--headless` on BOTH swap and revert legs + zero-side-effect `--dry-run` verification of the
+assembled engine command before dispatch. **Relaunch (23:34)**: 16 s swap (persistent-cache reuse
+from the throwaway :8001 serve; HF-cached weights 17.35 GB GGUF + 5.54 GB drafter), warmup GATE
+PASS (cold 34.6 s → warm 100% cached ~61,152 resident), wave 23:36→00:11 (35 min, exit 0), revert
+12 s, engine verified back on Qwen4. **Result: 21/21, grader exit 0** (selftest 73/73 pre-run;
+−16f flat GT + 16f seal hash per the derive_grader_gt_16f convention — the raw builder GT raises
+KeyError 'T1', an invocation error not an instrument defect). A/B: task-quality parity in the clean
+band (21/21 vs 20/21 — 47a's T3r2 was agent-path variance; Muse 3/3 T3 dry-run gap avoidance, the
+audio-gap family did not repeat), **1/5 total generation tokens** (out+reasoning 117,994 vs
+588,581 — reasoning −91%, output −30%) at **wall +32%** (p50 154.7 vs 117.0 s — dense decode
+2.1× slower; cold prefill 3.4× slower ≈1,767 vs 5,947 tok/s, warm TTFT comparable 0.15 s),
+uncached input 3× (1.83M vs 600K), draft acceptance 41.53% vs 32.87% (Muse DFlash2 1.71 GB —
+accepts more, decodes slower), all hygiene clean (strict-schemas 0/0, echo clean, repair-ism 0/3 —
+2nd consecutive, seal leaks 0, drift [], T8 comp_count=1 ×3, T7 ×3 gate idle). Claims: 21
+operator-reviewed (T1 draft artifact duration 108000→442 corrected per never-auto-trust; F2r3 full
+report from events.json — 4000-char truncation). **n=1 disclosed — the stay-on-Qwen4 / switch
+decision is the user's; 48b confirmation wave available.** Teardown: both projects deleted
+(list-verified; saved_project returned this time), render root cleared (47 MB agbench_2026-12-19c),
+census scrubbed (<HOME>/<cache-vol> placeholders, JSONL valid). Records: benchmarks commit
+`faa9d81` (RECORD-agbench-48a + seal + census + re-arm verdict + driver log + dashboard regen +
+TAU2_SKIP_WAVES 48a); AGENTS.md 48a marker + the start.sh `--headless` standing gotcha.
