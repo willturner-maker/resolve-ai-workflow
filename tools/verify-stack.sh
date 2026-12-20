@@ -117,6 +117,18 @@ print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
     nsamp=$(grep -o -- "--sampling-default" <<<"$procs" | wc -l | tr -d ' ')
     n_tot=$((n_tot + 1))
     if (( nsamp >= 3 )); then n_ok=$((n_ok + 1)); else miss="$miss --sampling-default(x3: $nsamp)"; fi
+    # top_k is model-matched (Muse 64, Qwen4 20) — the 2026-12-20 carryover
+    # bug shipped a count-correct but value-wrong argv; check the value.
+    topk=$(grep -oE -- "--sampling-default[= ]top_k=[0-9]+" <<<"$procs" | head -1 | grep -oE "[0-9]+$" || true)
+    case "$model" in
+      meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K) want_topk=64 ;;
+      unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL) want_topk=20 ;;
+      *) want_topk="" ;;
+    esac
+    if [[ -n "$want_topk" ]]; then
+      n_tot=$((n_tot + 1))
+      if [[ "$topk" == "$want_topk" ]]; then n_ok=$((n_ok + 1)); else miss="$miss top_k=$topk(want $want_topk for $model)"; fi
+    fi
     check_flag -- "--default-reasoning-effort[= ]high" effort
     check_flag -- "--thinking-token-budget[= ]32768" budget
     check_flag -- "--queue-size[= ]64" queue-size
