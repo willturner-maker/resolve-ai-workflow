@@ -2163,3 +2163,35 @@ polite route — not recommended, and not done (no comment posted).
 
 Pins/records: AGENTS.md updated (RULE → standing posture + closure-attempt note; 1.9.0 entry
 pointer). No pin changes (no version moved). No push.
+
+## 2026-12-19 — Muse Glimmer 1.5 30B evaluated against Qwen4 (user question) — DECISION: stay on Qwen4; PR #636 video watch continues
+
+User asked whether 1.9.0's new video functionality (Muse Glimmer-only — verified: our Qwen4 /status =
+`["text","image","pdf"]`, `http.video_frame_bytes: null`; the 41-commit changelog's only video commit
+is #1340; the docs' video machinery is Muse-Glimmer-specific) warrants moving to Muse Glimmer 1.5 30B
+(meta-models, Apache-2.0, Meta Superintelligence Labs, released 2026-12-19; dense ~29.6B incl. ~1.8B
+ViT-G/14 perception encoder; 52 layers GQA 32/2; bundled DFlash2 ~2.8B QAT drafter; QAD INT4/NVFP4;
+1M+ context; day-1 160K downloads).
+
+**Head-to-head (same hardware, M5 Max 32-core, 1.9.0 release notes):** Qwen4 UD-Q4_K_M decode 299
+tok/s vs Muse Glimmer INT4 142 tok/s (2.1×); prefill 5,947 vs 1,181 tok/s (~5×) — structural (dense
+29.6B-active vs our MoE ~3B-active), not benchmark noise. Muse Glimmer's quality claims are vs its
+OWN 1.0 (QAD: 2.0% avg loss INT4 vs its BF16) — no agent-task data vs Qwen4 exists (day-old model).
+
+**Decision: stay on Qwen4 + the vision venv.** (1) Proven 2.1×/5× gap for a capability we don't need —
+the Resolve frame-extraction + vision-venv pipeline covers our actual media tasks, and the vision venv
+is model-agnostic (stays either way; a move would ADD an alternative path, not replace it). (2)
+Migration would invalidate 46 waves + BFCL 73.49% + tau² 9-repeat baselines with zero demonstrated
+agent-task gain. (3) The Qwen4-native video path is already in motion (PR #636 revival offer).
+
+**Revisit triggers (user wants the comparison revisited in the future):** (a) PR #636 revival fails
+AND native video becomes a hard requirement; (b) community/our probes show Muse Glimmer matching/
+beating Qwen4 on agent tasks; (c) head-to-head quality data appears. Mechanism then: bounded A/B
+(one wave series on Muse Glimmer) = declared stack move. Video-feature details on record: Chat-only
+`video_url`, 64 MiB cap, ~1.8–4.5 min of 720p, 2 fps, ≤600 frames.
+
+**PR #636 video watch — CONTINUES (user-directed):** watcher confirmed ACTIVE via the DB census
+(aut_29067c867001PMb85UQWDW0Cy5, directory-scoped `/Volumes/<media-vol>` — the 12-16 list-scoping
+gotcha made it invisible to this directory's automation.list), 0 runs yet, first due 2026-12-20
+~02:24 PT, expires 2027-01-18. No watcher changes needed (its steer is version-agnostic; PIN_SPLASH
+now reads 1.9.0). Records: AGENTS.md splash-section evaluation entry + watch-entry status update.
