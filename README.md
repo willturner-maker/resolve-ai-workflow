@@ -458,7 +458,7 @@ refresh after the 21.2.2 install, superseding the 227,583 B 40a baseline that th
 description changes had outgrown un-re-measured) · **mcp-for-blender 2.6.7** (Blender **5.3.1**;
 addon protocol **22**; the protocol handshake, not `bl_info`, is the version signal) · **DrawHeadlessThings 0.5.0** (headless `dht-server` wrapping the Draw Things engine; loopback-only :7766; remote MCP `drawheadlessthings`) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
-rollback path) · **Prismor 1.91.5** security layer, user-scope hooks in observe mode
+rollback path) · **Prismor 1.92.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.2** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.5.0** · numpy **2.5.5** (the OpenCV

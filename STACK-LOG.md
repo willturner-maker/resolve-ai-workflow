@@ -2302,3 +2302,28 @@ closed then; quiescence gate defers later runs while Resolve is open); automatio
 Untracked local files in `~/benchmarks` (46a/47a probe JSONLs, muse-diag dir) pre-date the
 outage and were left untouched. Pin sync: verify-stack PIN_OPENCODE/PIN_OPENCODE_DESKTOP
 2.6.5→2.6.6, README, AGENTS.md 2.6.6 pin entry. Committed locally, not pushed.
+
+## 2026-12-21 — Prismor 1.91.5→1.92.0 + Blender MCP 2.6.7→2.7.0 (user-approved; Splash 1.9.1 held for engine restart)
+
+Freshness sweep (`verify-stack.sh --fresh`): everything else current (splash 1.9.0 in the brew
+tap — GitHub already at 1.9.1, tap remote verified; opencode 2.6.6; davinci-resolve-mcp v11.6.0;
+Resolve 21.2.2; mediapipe 1.5.0 / opencv 5.1.0.95 latest). Three newer: splash 1.9.1, prismor
+1.92.0, blender 2.7.0. Notes read in full before bumping.
+
+**Prismor 1.92.0** (PyPI/GitHub 2026-12-21T08:20Z; 9 PRs): #1316 install-check reason + 32-cap
+(shipped — verified live below), daily signed advisory feed, OSV-through-cache supply chain,
+hook time-limit + store pagination fixes. Procedure: supplychain gate ALLOW score 8 → pip exact
+pin in ~/prismor-venv → install-hooks (user/observe) → stock V2 emission (line 178) → health
+probe 7/7 HEALTHY → heuristic policy intact → stale gateways killed → dashboard restarted on
+new code (HTTP 200). **#1316 verification**: `prismor check` on a 16-pin pip install — all 16
+checked, findings name advisory IDs (GHSA-…) + evidence, no opaque "score 0/100". PIN_PRISMOR
+synced (verify-stack, README, AGENTS.md).
+
+**Blender MCP 2.7.0** (PyPI; via 2.6.8 = Tripo default-model only): new `rig_model` tool
+(Tripo/Meshy, paid/Premium, opt-in/unused), protocol **22→23**, safe_mode.py BYTE-IDENTICAL
+(1021 lines), deps unchanged. Procedure: artifact diff (no changelog) → `uvx ...@2.7.0 update`
+dry-run then live (both addon copies, .bak kept) → opencode.json pin → live Blender 5.3.1:
+protocol 23/23, up_to_date, telemetry consent false, scene read OK. PIN_BLENDER_MCP/PROTOCOL
+synced. Splash 1.9.1: Muse decode +15% (M5 Pro/NE benchmark), opt-in 4-bit KV + INT4 draft,
+no argv/cache changes — bump pending user exit/restart (stop.sh → brew update → brew upgrade
+splash → start.sh); declared stack move, walls re-base at next wave.
