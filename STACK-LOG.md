@@ -2280,3 +2280,25 @@ the next Muse wave (1.8.0/1.8.1/1.8.2/1.9.0 precedent); prior Qwen4 rows unchang
 left armed, user's call to retire. Records: AGENTS.md splash-section daily-model bullet + the Muse
 evaluation bullet's SUPERSEDED note; this entry; verify-stack + README commits here; RUNBOOK note in
 benchmarks. Benchmarks repo: no other changes (script defaults intentionally untouched — flagged).
+
+## 2026-12-20 — Post-power-outage restart sweep — all healthy; 2.6.6 pin sync only
+
+Machine up 54 min at sweep start (22:23 PST; weather power outage, full restart).
+`verify-stack.sh` first: **15 PASS / 2 FAIL / 1 SKIP** (pre-sync). The 2 FAILs were
+pin-record only — OpenCode CLI + desktop cask already live at **2.6.6** (self-updated;
+published 2026-12-20T07:28Z; notes read in full via the GitHub API: Desktop/Web perf +
+sidebar only, no breaking/migrations/plugin-contract changes). No manual upgrade performed.
+Post-sync re-run: 18 PASS / 0 FAIL / 0 SKIP (Resolve launched during the sweep).
+Verified live: splash 1.9.0 ready, pressure normal, thermal nominal, Muse Glimmer daily
+model, argv 11/11, chat smoke OK (TTFT ~0.1 s); all MCPs connected (blender, davinci-resolve,
+davinci-resolve-advanced, davinci-resolve-builtin, drawheadlessthings, prismor-brave;
+direct brave-search disabled = rollback path); Resolve launched → community
+`resolve_control get_version` Studio 21.2.2.9 / mcp 11.6.0 up to date + builtin running;
+DHT :7766 base models present; prismor 1.91.5 health HEALTHY, dashboard live; vision venv
+cv2 5.1.0 / numpy 2.5.5 / librosa 1.0.1 import-clean; both external volumes mounted,
+space fine; `start.sh --dry-run` → Muse default; project backup OK 22:11:49 (Resolve was
+closed then; quiescence gate defers later runs while Resolve is open); automation census
+4 active / 0 failures (prismor-1316, qwen4-flash, resolve-library-backup, splash-pr-636).
+Untracked local files in `~/benchmarks` (46a/47a probe JSONLs, muse-diag dir) pre-date the
+outage and were left untouched. Pin sync: verify-stack PIN_OPENCODE/PIN_OPENCODE_DESKTOP
+2.6.5→2.6.6, README, AGENTS.md 2.6.6 pin entry. Committed locally, not pushed.
