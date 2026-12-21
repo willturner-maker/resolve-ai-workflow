@@ -2327,3 +2327,16 @@ protocol 23/23, up_to_date, telemetry consent false, scene read OK. PIN_BLENDER_
 synced. Splash 1.9.1: Muse decode +15% (M5 Pro/NE benchmark), opt-in 4-bit KV + INT4 draft,
 no argv/cache changes — bump pending user exit/restart (stop.sh → brew update → brew upgrade
 splash → start.sh); declared stack move, walls re-base at next wave.
+
+## 2026-12-21 — Splash 1.9.0→1.9.1 (user-run stop/brew/start after exit; verified + pin-synced)
+
+Release 2026-12-21T09:17:53Z (notes read in full at the sweep): Muse Glimmer Q4_K decode
+up to 15% faster (M5 Pro + Neural Engine benchmark — M5 Ultra dense-model benefit unproven,
+measure at the next wave); opt-in 4-bit KV, Meta INT4 draft, `--expert-file-cache` (none
+adopted); KV-recovery/vision-warmup/NE-calibration/proxy fixes. No argv changes. Brew tap
+remote already served 1.9.1 (local `brew info` lagged at 1.9.0 until `brew update`).
+Verified live: ready, pressure normal, Muse daily model, argv 11/11 (top_k=64, queue 64,
+high, 32768), KV int8 (unchanged), loaded_model_layout sha `e3245dddb28010…` identical to
+1.9.0 — NO cache re-key; warmup gate PASS (cold 34.24 s → warm 100% cached ~61,152 resident).
+PIN_SPLASH synced (verify-stack, README, AGENTS.md splash section). DECLARED STACK MOVE:
+walls/decode re-base at the next wave. verify-stack: 17 PASS / 0 FAIL / 1 SKIP (Resolve closed).
