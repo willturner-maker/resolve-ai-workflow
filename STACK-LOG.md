@@ -2350,3 +2350,33 @@ v1.93.0 (2026-12-22T03:48Z): cloak masking + `--exec-wrap`, hook partial-progres
 web-taint experiment reverted. Procedure: supplychain gate ALLOW 8 → pip exact pin →
 install-hooks (user/observe) → stock V2 emission line 178 → health probe 7/7 HEALTHY →
 heuristic intact → gateways killed → dashboard restarted (HTTP 200). PIN_PRISMOR synced.
+
+## 2026-12-22 (pm) — Pre-Stage-3 sweep: opencode 2.6.7 + prismor 1.93.2 + davinci-resolve-mcp 11.7.0
+
+`verify-stack.sh --fresh` (25 PASS / 0 FAIL / 1 SKIP): three newer — opencode 2.6.7,
+prismor 1.93.2, davinci-resolve-mcp 11.7.0; splash 1.9.1, Resolve 21.2.2, Blender MCP
+2.7.0, mediapipe 1.5.0 / opencv 5.1.0.95 current. Notes read in full for all three.
+**Prismor 1.93.0→1.93.2** (no 1.93.1 ever shipped on PyPI; v1.93.2 fixes-only:
+hook timeout/bookkeeping, policy quoting, OpenCode load-check npm-install fix #1334):
+supplychain gate ALLOW 8 → pip exact pin → install-hooks (user/observe) → stock V2
+emission line 178 → health probe 7/7 HEALTHY → heuristic intact → gateways killed →
+dashboard restarted (HTTP 200). **OpenCode 2.6.6→2.6.7** (2026-12-22T10:06Z; patch-level,
+no breaking/migration language; `opencode run` hang fix #74358, Code Mode shell cap →
+1 MiB): backups first (2.6.6 binary + sha256 `6cf37201…` + DB snapshot integrity-ok,
+Scratch `opencode-2.6.7-upgrade-2026-12-22/`) → `opencode upgrade 2.6.7 --method curl`
+→ desktop cask via `brew update` then `brew upgrade --cask opencode-desktop --greedy`
+(app not running; no internal-bundle lag this time), codesign VALID + spctl notarized,
+record==app==cask==2.6.7. **davinci-resolve-mcp v11.6.0→v11.7.0** (HEAD 77f981d1;
+31 files +4533/−36 — opt-in Lua bridge for free 21.1 only, nothing changes for
+Studio/external scripting; v11.6.1 caption-overlap + version-thumbnail fixes ride
+along; resolve-advanced lockfiles touched → `npm ci`): checkout clean → marker
+hand-bump 11.6.0→11.7.0 (2026-12-22T18:40:35Z) → THREE stale server pairs SIGKILLed
+→ Resolve relaunched + live bridge-verify (mcp.version 11.7.0, update_action none) →
+**battery 65/65 ALL GREEN** (probe_409 16/16 + probe_vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.7.0 + V6b) + probe_output_confinement
+16/16). First probe-409 run hung 37 min: probe's `project_manager.create` wedged inside
+Resolve's scripting call after `close` failed on the launch-time Untitled Project; the
+fixture builder's `Client._rpc` has no timeout → recovered by killing the probe tree +
+SIGKILL/launch Resolve clean (fresh Untitled, zero timelines), rerun 16/16. Pins synced
+(verify-stack + README + this entry + AGENTS.md). Stage 3 prep unaffected: Harbor
+opencode-v2 pins `@opencode/cli@2.6.6` via npm, independent of these bumps.
