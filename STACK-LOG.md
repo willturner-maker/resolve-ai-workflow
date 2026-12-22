@@ -2340,3 +2340,13 @@ high, 32768), KV int8 (unchanged), loaded_model_layout sha `e3245dddb28010…` i
 1.9.0 — NO cache re-key; warmup gate PASS (cold 34.24 s → warm 100% cached ~61,152 resident).
 PIN_SPLASH synced (verify-stack, README, AGENTS.md splash section). DECLARED STACK MOVE:
 walls/decode re-base at the next wave. verify-stack: 17 PASS / 0 FAIL / 1 SKIP (Resolve closed).
+
+## 2026-12-22 — Full upgrade sweep: only Prismor 1.93.0 newer (bumped)
+
+`verify-stack.sh --fresh` + GitHub-API cross-check (splash/davinci, since the brew tap
+lagged on 1.9.1): everything else current — splash 1.9.1, opencode 2.6.6, davinci-resolve-mcp
+v11.6.0, Resolve 21.2.2, Blender MCP 2.7.0, mediapipe 1.5.0 / opencv 5.1.0.95. Prismor
+v1.93.0 (2026-12-22T03:48Z): cloak masking + `--exec-wrap`, hook partial-progress fix;
+web-taint experiment reverted. Procedure: supplychain gate ALLOW 8 → pip exact pin →
+install-hooks (user/observe) → stock V2 emission line 178 → health probe 7/7 HEALTHY →
+heuristic intact → gateways killed → dashboard restarted (HTTP 200). PIN_PRISMOR synced.
