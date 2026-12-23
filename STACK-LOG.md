@@ -2400,3 +2400,32 @@ killed → dashboard restarted (HTTP 200, `prismor status` v1.94.0) → brave ga
 respawn verified on new code. Pins synced (verify-stack PIN_PRISMOR + README + this
 entry + AGENTS.md). This session's hookd keeps 1.93.2 until session restart (established
 posture).
+
+## 2026-12-23 (morning) — Prismor 1.94.0 → 1.94.1 + davinci-resolve-mcp v11.7.0 → v11.9.0
+
+**Prismor 1.94.1** (GitHub v1.94.1 published 2026-12-23T09:21:07Z; 2 PRs: org-set PII
+masking #1368 + Claude/Codex proxy routing #1369, both N/A here). Note: the #1366 fix
+(PR #1371) merged 11:01:53Z AFTER this release — still unshipped; on 1.94.1
+`prismor check` still prints (BLOCK)/exit 2 on the quoted-grep form while `--explain`
+says "reports, never blocks" (verified live); the enforce hook was already correct
+(contextInert skip). Procedure: supplychain gate ALLOW 8 → pip exact pin →
+install-hooks (user/observe) → stock V2 line 178 → health probe 7/7 → heuristic intact
+→ gateways + dashboard recycled (HTTP 200, `prismor status` v1.94.1).
+
+**davinci-resolve-mcp v11.7.0 → v11.9.0** (notes read in full for BOTH releases):
+v11.8.0 (09:51Z) — NEW `timeline rebuild_offline` for clips taken offline by a Start TC
+change (checked-copy rebuild, original never changed; validated on Resolve Studio
+19.1.3.7 only, NOT checked on Resolve 21 — watch item, driver doesn't use it);
+v11.9.0 (12:30Z) — NEW `timeline edit_as_copy` cross dissolves (checked copy, read-back
+gate). Cumulative diff 34 files +1772/−67; resolve-advanced lockfiles UNTOUCHED → NO
+npm step. Procedure: fetch → checkout clean (HEAD 18f741bb) → marker hand-bump
+11.7.0→11.9.0 (2026-12-23T16:10:40Z) → stale servers SIGKILLed → Resolve relaunched +
+live bridge-verify (mcp.version 11.9.0) → **battery 65/65 ALL GREEN first pass**
+(probe_409 16/16 + vision_token 33/33 (V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS
+as_of v11.9.0 + V6b) + output_confinement 16/16). Pins synced (verify-stack + README +
+this entry + AGENTS.md).
+
+**Tool-updates check (same sweep):** splash 1.9.1, opencode 2.6.7 (CLI + desktop),
+Blender MCP 2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe 1.5.0, opencv 5.1.0.95 all
+latest; vision venv outdated list = flatbuffers only (deliberate hold); `brew upgrade
+libarchive` 3.8.11 → 3.8.12 (dependency-only, keg-only) → `brew outdated` clean.
