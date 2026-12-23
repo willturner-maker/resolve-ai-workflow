@@ -309,6 +309,9 @@ SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
   --default-reasoning-effort "$REASONING_EFFORT"
   --thinking-token-budget "$THINKING_BUDGET"
   --queue-size "$QUEUE_SIZE"
+  --allowed-host host.docker.internal  # Harbor/Docker trials reach the loopback
+                                       # engine via host.docker.internal (swebench-pro
+                                       # Stage 0, 2026-12-21; does not change bind)
   --shutdown-timeout 15s        # splash >= 1.7.4: first SIGTERM drains running requests up to 15 s
                                 # (stop.sh's TERM then finishes in-flight bench trials instead of
                                 # killing them; second signal still stops at once)
