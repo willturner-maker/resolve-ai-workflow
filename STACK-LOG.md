@@ -2380,3 +2380,23 @@ fixture builder's `Client._rpc` has no timeout → recovered by killing the prob
 SIGKILL/launch Resolve clean (fresh Untitled, zero timelines), rerun 16/16. Pins synced
 (verify-stack + README + this entry + AGENTS.md). Stage 3 prep unaffected: Harbor
 opencode-v2 pins `@opencode/cli@2.6.6` via npm, independent of these bumps.
+
+## 2026-12-23 — Prismor 1.93.2 → 1.94.0 (user-directed; release notes read in full)
+
+GitHub v1.94.0 published 2026-12-23T06:58:53Z; 13 PRs, fixes-only. Relevant here:
+printed/written-only text no longer stops a command (#1355/#1365 — inert-text FP family),
+package installs checked however the command is written (#1358), policy applied when
+iam.yaml is broken / a request is malformed / a fetch redirects (#1359), prompts and
+personal data kept out of the audit trail (#1360), slow judge no longer holds up
+gateway/proxy requests (#1352/#1353), block-exception now clears the block (#1354),
+inference-hook pre-checks tool calls (#1357). Cursor/Copilot/Codex/Claude hook gaps +
+multi-account hook install (#1362/#1363) and Copilot observe-start fallback (#1364) are
+N/A — OpenCode-only here; judge-reply screening (#1361) N/A — no LLM proxy, heuristic
+mode. Procedure: supplychain gate ALLOW score 8 → pip exact pin via
+~/prismor-venv/bin/pip (wrapper pip lookup missed, as before; freeze diff = 1 line,
+prismor only) → install-hooks (user/observe) → stock V2 emission single `export default`
+line 178 → health probe 7/7 HEALTHY → heuristic intact → stale gateways + dashboard
+killed → dashboard restarted (HTTP 200, `prismor status` v1.94.0) → brave gateway
+respawn verified on new code. Pins synced (verify-stack PIN_PRISMOR + README + this
+entry + AGENTS.md). This session's hookd keeps 1.93.2 until session restart (established
+posture).

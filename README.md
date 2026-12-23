@@ -445,7 +445,7 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 
 ## Verified stack
 
-Live pins, re-checked against the running workstation on **2026-12-22** (pre-Stage-3 sweep: OpenCode 2.6.7, davinci-resolve-mcp 11.7.0, Prismor 1.93.2):
+Live pins, re-checked against the running workstation on **2026-12-22** (pre-Stage-3 sweep: OpenCode 2.6.7, davinci-resolve-mcp 11.7.0, Prismor 1.93.2; Prismor 1.94.0 bumped 2026-12-23):
 
 Splash **1.9.1** (daily default `Muse Glimmer 1.5 30B INT4-Q4_K` — `meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K` since 2026-12-20, the 48a A/B decision: wave 21/21 clean-band parity + tau² 2.x decisive +18.7 pt pass³ at 1/5 total-generation tokens; `Qwen4-35B-A3B UD-Q4_K_XL` = backup via `start.sh --Qwen4`; 1M context (1,048,576), `--weights auto`, `EXTERNAL_CACHE` on the instrument-tree volume; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09; 1.9.0 bumped 2026-12-19 evening via the user's manual stop/brew/start cycle after a hung-session episode + machine reboot — cache namespace re-keyed `3a9bd723` (RoPE-frequency fix: cold once, auto-refill, no weight re-download); DECLARED STACK MOVE: walls/decode/prefill baselines re-base at the next wave — prefill GPU time −30–32% vs 1.8.2; #1050 unchanged, GGUF HOLD stands) ·
 OpenCode **v2.6.7** harness + **OpenCode Desktop 2.6.7** (both bumped 2026-12-22 pre-Stage-3 sweep: CLI via `opencode upgrade 2.6.7 --method curl` after backups (2.6.6 binary + DB snapshot); desktop cask via `brew update` + `brew upgrade --cask --greedy`, app not running, codesign VALID + spctl notarized, no internal-bundle lag this time; release 2026-12-22T10:06Z, patch-level; prior: 2.6.6 pin-synced 2026-12-20 post-power-outage sweep — already live via self-update) (brew cask `opencode-desktop`; 2.6.0 was the first **native Rust/Rune** build — Electron dropped, `beta` channel retired; 2.6.1 arrived via the app's vendor-feed self-update 2026-12-17, brew record synced the same day; auto-connects to the shared service — sessions shared with the TUI; companion pin tracks the CLI: bump both together, user rule 2026-12-16) · community
@@ -458,7 +458,7 @@ refresh after the 21.2.2 install, superseding the 227,583 B 40a baseline that th
 description changes had outgrown un-re-measured) · **mcp-for-blender 2.6.7** (Blender **5.3.1**;
 addon protocol **22**; the protocol handshake, not `bl_info`, is the version signal) · **DrawHeadlessThings 0.5.0** (headless `dht-server` wrapping the Draw Things engine; loopback-only :7766; remote MCP `drawheadlessthings`) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
-rollback path) · **Prismor 1.93.2** security layer, user-scope hooks in observe mode
+rollback path) · **Prismor 1.94.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.2** ·
 ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.5.0** · numpy **2.5.5** (the OpenCV
