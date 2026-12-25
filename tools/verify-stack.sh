@@ -19,12 +19,12 @@
 set -uo pipefail
 
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
-PIN_SPLASH="1.9.1"
+PIN_SPLASH="1.9.2"
 PIN_OPENCODE="2.6.7"
 PIN_OPENCODE_DESKTOP="2.6.7"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2026-12-22 sweep: CLI→2.6.7 via `opencode upgrade 2.6.7 --method curl` after backups (2.6.6 binary + sha256 + DB snapshot, Scratch opencode-2.6.7-upgrade-2026-12-22/) + cask→2.6.7 same sweep via `brew update` then `brew upgrade --cask --greedy` (app not running; no internal-bundle lag this time), codesign VALID + spctl notarized, record==app==cask==2.6.7; release 2026-12-22T10:06Z, patch-level, no breaking/migration language; notable: `opencode run` hang fix #74358 (2 s grace on queued unwoken prompts) + Code Mode tools.shell cap → 1 MiB. Earlier hops: 2.6.6 post-power-outage self-update 2026-12-20; 2.6.5 CLI + watcher-fired cask reconcile 2026-12-19 (internal-bundle lag layer); 2.6.4 same-morning cask bump 2026-12-18; 2.6.3 vendor-feed self-update 2026-12-17)
-PIN_MCP="v11.9.0"           # git describe in the install dir is the authority
+PIN_MCP="v11.14.0"          # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.2"
-PIN_PRISMOR="1.94.1"
+PIN_PRISMOR="1.95.0"
 PIN_BLENDER_MCP="2.7.0"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
 PIN_BLENDER_PROTOCOL="23"     # ADDON_PROTOCOL_VERSION in the addon file
 PIN_CV2="5.1.0.95"
@@ -129,15 +129,16 @@ print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
       n_tot=$((n_tot + 1))
       if [[ "$topk" == "$want_topk" ]]; then n_ok=$((n_ok + 1)); else miss="$miss top_k=$topk(want $want_topk for $model)"; fi
     fi
-    check_flag -- "--default-reasoning-effort[= ]high" effort
-    check_flag -- "--thinking-token-budget[= ]32768" budget
-    check_flag -- "--queue-size[= ]64" queue-size
-    check_flag -- "--shutdown-timeout[= ]15" shutdown-timeout
-    check_flag -- "--weights[= ]auto" weights
-    check_flag -- "--persistent-cache" persistent-cache
-    check_flag -- "--max-memory" max-memory
-    check_flag -- "--max-cache-disk" max-cache-disk
-    check_flag -- "--cache-dir" cache-dir
+    check_flag "--default-reasoning-effort[= ]high" effort
+    check_flag "--thinking-token-budget[= ]32768" budget
+    check_flag "--queue-size[= ]64" queue-size
+    check_flag "--shutdown-timeout[= ]15" shutdown-timeout
+    check_flag "--weights[= ]auto" weights
+    check_flag "--activations[= ]auto" activations
+    check_flag "--persistent-cache" persistent-cache
+    check_flag "--max-memory" max-memory
+    check_flag "--max-cache-disk" max-cache-disk
+    check_flag "--cache-dir" cache-dir
     if [[ -z "$miss" ]]; then
       record PASS "splash argv" "$n_ok/$n_tot pinned flags present on the live process"
     else

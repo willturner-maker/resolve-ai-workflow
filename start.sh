@@ -301,6 +301,7 @@ info "  max-memory=$MAX_MEMORY  max-cache-disk=$MAX_CACHE_DISK  persistent-cache
 info "  cache-dir=${EXTERNAL_CACHE:-<home default>}"
 info "  default-reasoning-effort=$REASONING_EFFORT  thinking-token-budget=$THINKING_BUDGET  sampling-defaults=${SAMPLING_DEFAULTS:-<family defaults>}"
 info "  queue-size=$QUEUE_SIZE (splash default 32; beyond this the frontend returns 503)"
+info "  activations=auto (splash 1.9.2 default; INT8 prefill + Muse decode)"
 
 SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
   --max-cache-disk "$MAX_CACHE_DISK"
@@ -315,10 +316,15 @@ SERVE_ARGS=(serve --model "$MODEL" --port "$SPLASH_PORT"
   --shutdown-timeout 15s        # splash >= 1.7.4: first SIGTERM drains running requests up to 15 s
                                 # (stop.sh's TERM then finishes in-flight bench trials instead of
                                 # killing them; second signal still stops at once)
-  --weights auto)               # splash >= 1.7.4: BF16-lossless load of F32 tensors (memory +
+  --weights auto               # splash >= 1.7.4: BF16-lossless load of F32 tensors (memory +
                                 # decode wins). Byte-neutral on the 1.7.4 transition probe set
                                 # (benchmarks: splash-1.7.4-transition epoch arm, 2026-11-28).
                                 # Moves the cache namespace: persistent SSD cache refills once.
+  --activations auto)          # splash 1.9.2: new default — INT8 prefill (Qwen4 + Muse)
+                                # and INT8 decode for some Muse checkpoints; PPL +0.06% Muse
+                                # / +0.30% Qwen4 vs BF16 (within measurement uncertainty).
+                                # Pinned explicitly so a future default flip can't move the
+                                # stack silently. --activations bf16 restores the 1.9.1 path.
 [[ $PERSISTENT_CACHE -eq 1 ]] && SERVE_ARGS+=(--persistent-cache)
 [[ -n "$EXTERNAL_CACHE" ]] && SERVE_ARGS+=(--cache-dir "$EXTERNAL_CACHE")
 for _sd in $SAMPLING_DEFAULTS; do SERVE_ARGS+=(--sampling-default "$_sd"); done

@@ -2429,3 +2429,93 @@ this entry + AGENTS.md).
 Blender MCP 2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe 1.5.0, opencv 5.1.0.95 all
 latest; vision venv outdated list = flatbuffers only (deliberate hold); `brew upgrade
 libarchive` 3.8.11 → 3.8.12 (dependency-only, keg-only) → `brew outdated` clean.
+
+## 2026-12-24 (morning) — Prismor 1.94.1 → 1.94.2 + davinci-resolve-mcp v11.9.0 → v11.11.0
+
+**Prismor 1.94.2** (GitHub v1.94.2 published 2026-12-23T19:14:07Z; 8 PRs). Headline:
+**the #1366 fix SHIPPED — PR #1371 (`prismor check` contextInert verdict, @eust-w) —
+VERIFIED live: the quoted-grep form now prints (WARN) and exits 1, not (BLOCK)/exit 2.**
+Also: Codex config without [features] table (#1372), dashboard Agent friction card
+timeout fix (#1373), PRISMOR_HOME relocation import fix (#1374), data-boundary
+enforcement when policy omits `enabled` (#1376), cloak env guard follows shell not
+text (#1377), capture settings/tool time + refused calls (#1378); Claude/Codex
+routing N/A. Procedure: supplychain gate ALLOW 8 → pip exact pin → install-hooks
+(user/observe) → stock V2 line 178 → health probe 7/7 → heuristic intact →
+gateways + dashboard recycled (HTTP 200, `prismor status` v1.94.2).
+
+**davinci-resolve-mcp v11.9.0 → v11.11.0** (notes read in full for BOTH releases):
+v11.10.0 (16:25Z) — NEW `timeline edit_as_copy` clip speed (forward/backward/freeze/
+ramps, checked copy; validated on Resolve Studio 19.1.3.7 only, NOT checked on Resolve
+21 — watch item); v11.11.0 (22:08Z) — linked sound now speeds together with the clip
+(pitch tracks speed, freeze is silent). Cumulative diff 20 files +1155/−56;
+resolve-advanced lockfiles UNTOUCHED → NO npm step. Procedure: fetch → checkout clean
+(HEAD 809ba2a0) → marker hand-bump 11.9.0→11.11.0 (2026-12-24T05:42:18Z) → stale
+servers SIGKILLed → Resolve relaunched + live bridge-verify (mcp.version 11.11.0) →
+**battery 65/65 ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.11.0 + V6b) + output_confinement
+16/16). Pins synced (verify-stack + README + this entry + AGENTS.md).
+
+**Tool sweep (same pass):** splash 1.9.1, opencode 2.6.7 (CLI + desktop), Blender MCP
+2.7.0 / protocol 23, Brave 2.2.0, pyright 1.1.414, bash-language-server 5.8.1,
+vscode-langservers-extracted 4.10.0, @opencode-ai/plugin 1.19.6, uv 0.14.0, mediapipe
+1.5.0, opencv 5.1.0.95 all latest; Blender 5.3.1 current (5.4 still alpha); DHTServer
+0.5.0 latest; LSP plugin HEAD e055c98 == upstream; vision venv outdated = flatbuffers
+only (deliberate hold); `brew upgrade curl-impersonate` 2.4.2 → 2.5.0 → `brew outdated`
+clean. `verify-stack.sh --fresh`: 25 PASS / 0 FAIL / 1 SKIP (Resolve app down at first
+run; bridge-verified up during the MCP battery).
+
+## 2026-12-25 (morning) — splash 1.9.1 → 1.9.2 + Prismor 1.94.2 → 1.95.0 + davinci-resolve-mcp v11.11.0 → v11.14.0
+
+**Splash 1.9.2** (brew; released 2026-12-25T14:56:28Z; full release notes read in
+full): **DECLARED STACK MOVE** — performance + activation-precision change, outputs
+can differ even at temperature 0. Headline: Qwen4 prefill +43% at 128K and Muse
+Glimmer code +42% on 32-core M5 Max vs 1.9.1 (M5 Max: Muse coding 246 tok/s,
+8K prefill 1,618 tok/s; M5 Pro: 155 / 1,060). **Activation precision: Qwen4 + Muse
+now default to `--activations auto`** — INT8 prefill (Q4_K/Q5_K/IQ formats) and, for
+some Muse checkpoints, INT8 decode; PPL vs BF16 +0.30% Qwen4 UD-Q4_K_M /
++0.06% Muse INT4-Q4_K (within measurement uncertainty). `start.sh` now pins
+`--activations auto` EXPLICITLY (verify-stack argv 11/11 → 12/12) so a future
+default flip can't move the stack silently; `--activations bf16` restores the 1.9.1
+path. Also: better cache reuse across turns, vision affine-quantized MLX towers
+(Qwen4 24% less GPU time on 1024²), Muse/Inkling-2-Mini full context with SSD
+cache, `timings.prompt_n` now excludes cached tokens (+ `cache_n`), status schema
+v9, tool_search client-side support, Muse 1.3 GB less memory on INT4 GGUF.
+Upgrade notes: every persistent cache starts empty once (first start up to 2 min,
+kernel compile); `--persistent-cache` stores recent reply tokens unencrypted in
+`splash-replies`; allocation pre-counting can refuse starts that 1.9.1 took.
+Binary verified: `splash --version` 1.9.2. **Engine restart PENDING** — the user
+runs stop.sh → start.sh after this session (post-restart: re-verify 12/12 argv +
+warmup gate; baselines re-base at the next wave).
+
+**Prismor 1.95.0** (GitHub v1.95.0 published 2026-12-25T09:05:31Z; 12 PRs —
+supply-chain manifest/lockfile malware checks #1412, rules stop fewer calls over
+words in notes/commit messages/script strings #1413, clearer block/approval
+messages #1415, hook skill-scan fixes #1416/#1419, Copilot CLI system-install
+#1421 N/A; dashboard animations/perf N/A to hooks). Procedure: supplychain gate
+ALLOW 8 → pip exact pin → install-hooks (user/observe) → stock V2 emission
+line 178 → health probe 7/7 HEALTHY → heuristic intact → gateways + dashboard
+recycled (HTTP 200, `prismor status` v1.95.0).
+
+**davinci-resolve-mcp v11.11.0 → v11.14.0** (notes read in full for all three
+releases): v11.12.0 — `resolve_control ui_state` now works on Windows (N/A here);
+v11.13.0 — NEW `media_pool create_smart_bin`/`list_smart_bins` (macOS,
+Accessibility + English menus; validated on Studio 19.1.3.7 only); v11.14.0 — NEW
+`resolve_control close_dialog` (macOS, Accessibility-gated, Cancel only) +
+control-panel startup timeout 4 s → 20 s. Cumulative diff 38 files +1890/−168
+from v11.11.0; resolve-advanced lockfiles touched → `npm ci` done (0
+vulnerabilities). Procedure: fetch → checkout clean (HEAD 075e1cbc) → marker
+hand-bump 11.11.0→11.14.0 (2026-12-25T16:08:02Z) → stale servers SIGKILLed →
+`npm ci` → Resolve relaunched + live bridge-verify (mcp.version 11.14.0) →
+**battery 65/65 ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33
+(V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.14.0 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry +
+AGENTS.md). OrbStack cask upgraded 2.2.5 → 2.3.1 (Docker 29.10.2 after relaunch);
+`brew outdated` clean.
+
+**Addendum (same sweep):** `tools/verify-stack.sh` argv audit was vacuous —
+`check_flag -- "..." label` passed `--` as the regex (matching any `--` in the
+argv), so all 9 flag-presence checks always passed. Fixed all 10 call sites
+(drop the extra `--` token); the sampling-default count and top_k checks were
+already independent. Post-fix, pre-restart audit correctly reports
+11/12 — missing: activations (live process still 1.9.1). The 12/12 should
+land on the user's stop.sh → start.sh restart.
