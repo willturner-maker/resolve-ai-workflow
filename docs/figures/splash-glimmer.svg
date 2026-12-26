@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<rect width="1200" height="420" fill="#0a1120"/>
+<text x="48" y="46" fill="#93a3bb" font-size="15" letter-spacing="3" font-weight="600">SPLASH 1.9.2 · Muse GLIMMER 1.5 30B INT4-Q4_K · M5 ULTRA</text>
+<text x="48" y="92" fill="#e6ecf5" font-size="34" font-weight="800">Decode &amp; prefill, measured</text>
+<text x="48" y="126" fill="#93a3bb" font-size="18">Controlled probe, temp 0, reasoning low, 256-token outputs · 25 rows, all clean</text>
+<!-- decode bars -->
+<text x="48" y="172" fill="#34d399" font-size="20" font-weight="700">Decode (batch 1)</text>
+<g font-size="17" fill="#e6ecf5">
+<text x="48" y="206">Short · 410 tokens</text><rect x="260" y="188" width="440" height="26" rx="6" fill="#34d399"/><text x="712" y="206" font-weight="700">232–268 tok/s</text>
+<text x="48" y="248">Medium · 6,955 tokens</text><rect x="260" y="230" width="420" height="26" rx="6" fill="#34d399"/><text x="692" y="248" font-weight="700">219–263 tok/s</text>
+<text x="48" y="290">Long · 109,673 tokens</text><rect x="260" y="272" width="310" height="26" rx="6" fill="#34d399"/><text x="582" y="290" font-weight="700">168–179 tok/s</text>
+</g>
+<!-- prefill bars -->
+<text x="48" y="352" fill="#8fb4f0" font-size="20" font-weight="700">Prefill (cold) — flat across lengths</text>
+<g font-size="17" fill="#e6ecf5">
+<text x="48" y="386">1,642–2,002 tok/s</text><rect x="260" y="368" width="620" height="26" rx="6" fill="#8fb4f0"/><text x="892" y="386" fill="#93a3bb">Neural Engine ~18% of FFN rows</text>
+</g>
+<text x="48" y="414" fill="#93a3bb" font-size="16">Warm TTFT 27–30 ms at every length (prefix cached) · draft acceptance 0.30–0.42 batch 1 · batch 4: 167–194 tok/s aggregate</text>
+</svg>
