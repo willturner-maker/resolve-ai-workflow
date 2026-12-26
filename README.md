@@ -16,24 +16,7 @@ no API keys for the editor path.
 
 People kept asking how the setup works; this repo is the answer, as scripts.
 
-```
-┌─────────────────────────────  one Mac Studio (Apple Silicon)  ─────────────────────────────┐
-│                                                                                           │
-│  Splash (brew) ── serves Muse Glimmer 1.5 30B on :8000   ←→  splash-dashboard on :8280    │
-│      │  OpenAI-compat + Anthropic-compat; persistent SSD prefix cache                     │
-│      ▼                                                                                    │
-│  OpenCode     (opencode — the agent IS the model you run locally)                         │
-│      │  MCP (stdio)                                                                       │
-│      ├── davinci-resolve            community Python MCP  — live editing/render/guardrails │
-│      ├── davinci-resolve-advanced   community Node MCP    — offline DB/DRX/DRT/QC          │
-│      ├── DaVinci Resolve            official Blackmagic MCP (ships in Studio 21.1+)       │
-│      ├── brave-search (optional)    official Brave MCP    — web research (paid key)       │
-│      ▼                                                                                    │
-│  DaVinci Resolve Studio 21.2  ←── EXR title sequences rendered by headless Blender        │
-│      ▲                                       (Cycles on Metal, film_transparent)          │
-│      └── ffmpeg/ffprobe — QC read-backs, sequence encoding, frame extraction              │
-└───────────────────────────────────────────────────────────────────────────────────────────┘
-```
+![Stack diagram — one Mac Studio: Splash engine, OpenCode agent, six MCP servers, Resolve Studio](docs/figures/stack-diagram.svg)
 
 *Data never leaves the machine except through the optional Brave Search leg.*
 
@@ -54,7 +37,7 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 
 | Tool | Benefit |
 |---|---|
-| **Splash 1.8.2** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default `Qwen4-35B-A3B UD-Q4_K_XL` (2026-12-07; 1M context (1,048,576), `--weights auto`; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09 — historical rows keep it) behind OpenAI *and* Anthropic-compatible APIs; persistent KV cache on the instrument-tree volume (`EXTERNAL_CACHE`, 2026-12-07 — external tier measured no-degradation in the 36a window). Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–48k by that same path, and the cache now survives engine upgrades — warm gate pass-1 ~100% cached). Sealed 1.7.5 ladder (2026-12-02, provably clean tenancy): single-stream w1 **356.3 tok/s**, decode plateau **866–873 tok/s** across widths 8–32 (peak 873.5 at w4/w8), prefill **3,344–3,438 tok/s**; live-traffic TTFT p50 ~354 ms; KV budget trip at width 40 (14.2×) on `kv_demotions_refused` is the 1.7.5 active-cache-management marker. 1.7.5 ships the tool-call fix that closed our filed #899: the tool-call-as-text echo family went from 6.8%/request to **0/408** live-agent requests. (1.7.0-era figures — TTFT 110–118 ms warm, w1 219.8, plateau 479–494 — stay in `STACK-LOG.md` as history.) Also hosts a built-in chat UI on :8000. |
+| **Splash 1.9.2** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default `Muse Glimmer 1.5 30B INT4-Q4_K` (since 2026-12-20, the 48a A/B decision; `Qwen4-35B-A3B UD-Q4_K_XL` is the backup via `start.sh --Qwen4`); 1M context (1,048,576), `--weights auto`, `--activations auto` (1.9.2 default: INT8 prefill + Muse decode; PPL +0.06% vs BF16), DFlash2 speculative decoding behind OpenAI *and* Anthropic-compatible APIs; persistent KV cache on the instrument-tree volume (`EXTERNAL_CACHE`, 2026-12-07 — external tier measured no-degradation in the 36a window). Persistent disk prefix-cache reuses a fresh session's shared prefix at ~99.7% (measured 2026-11-17: 9,664 of 9,690 tokens served to a *different* session, 125 ms; production agent prefixes run ~20–48k by that same path, and the cache now survives engine upgrades — warm gate pass-1 ~100% cached). Sealed 1.7.5 ladder (2026-12-02, provably clean tenancy): single-stream w1 **356.3 tok/s**, decode plateau **866–873 tok/s** across widths 8–32 (peak 873.5 at w4/w8), prefill **3,344–3,438 tok/s**; live-traffic TTFT p50 ~354 ms; KV budget trip at width 40 (14.2×) on `kv_demotions_refused` is the 1.7.5 active-cache-management marker. 1.7.5 ships the tool-call fix that closed our filed #899: the tool-call-as-text echo family went from 6.8%/request to **0/408** live-agent requests. (1.7.0-era figures — TTFT 110–118 ms warm, w1 219.8, plateau 479–494 — stay in `STACK-LOG.md` as history.) Also hosts a built-in chat UI on :8000. |
 | **OpenCode v2.6.7** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`; per-session sealed tool pools via `OPENCODE_CONFIG` (probes-verified), `--standalone` private server per trial. |
 | **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 11.14.0) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers (since 5.7.14 the marker tools state the count-from-timeline-start frame convention and flag out-of-range keys — our filed #415), Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
 | **`davinci-resolve-advanced` MCP** (same project, pinned 11.14.0) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
@@ -327,25 +310,27 @@ nothing reports as stale.
 The stack ships with its own benchmark practice — full docs, scripts and raw
 JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
 
-- **Agentic correctness** (resolve-agentic suite): 21 graded sessions per wave (7 briefs × 3
+- **Agentic correctness** (resolve-agentic suite): 21 graded sessions per wave (6 briefs × 3
   trials), graded only from independent read-backs of Resolve state — never from the model's
-  own report. Current Qwen4 series: **six consecutive fully-clean waves** (34b, 35b, 36a,
-  37a, 38a, 39a — all 21/21 single-round), latest (39a, 2026-12-09) on MCP 5.14.34 +
-  splash 1.8.0 + opencode 2.5.0 — the first wave on those pins, BFCL scope+ leg included
-  (72.56% = TIE vs the 73.49% anchor). The live stack has since moved again — MCP 5.14.39 +
-  prismor 1.89.0 (2026-12-10 sweep bump, both bump-battery-verified) — the next wave
-  will be the first on those pins.
-  Earlier-era rows stay quoted separately in `STACK-LOG.md` — never blended.
+  own report. Current series (34–48b): **17 of 19 waves fully clean (21/21)**; latest
+  (48b, 2026-12-20) on MCP 11.6.0 + splash 1.9.0 + opencode 2.6.6, first wave on the
+  Muse Glimmer daily default. The live stack has since moved again — splash 1.9.2 +
+  MCP 11.14.0 + Prismor 1.95.0 (2026-12-25 sweep) — the next wave will be the first on
+  those pins. Earlier-era rows stay quoted separately in `STACK-LOG.md` — never blended.
+- **SWE-bench Pro** (Harbor, containerised, fail-to-pass + pass-to-pass): Stage 4 —
+  **Glimmer 88/92 (95.7%) vs Qwen4 86/92 (93.5%)** across Python/JS-TS/Go (k=1, n=2);
+  Python and JS-TS exact ties, Go separated on 1800 s timeouts only. Stage 3: 46/48 vs
+  43/48 on the Ansible subset. Full records in the
+  [benchmarks repo](https://github.com/willturner-maker/benchmarks).
 - **BFCL v4 function-calling** (official Berkeley suite, local serving): the scope+ 22-category
   run lands **73.49% — board rank 2/109** on the 2026-11-24 snapshot (behind Claude-Opus-4-5,
   ahead of Claude-Sonnet-4-5; honest band 2–8 under the disclosed web-search provider
-  mismatch).
+  mismatch). 39a: 72.56% = TIE vs the anchor.
 - **Two cross-machine suites** — another machine can diff against its own rows with just an
   OpenAI-compatible endpoint: the **hermes tool-loop gate** (third-party script, scored from
-  the observed call trace; current 0.85/0.75 defaults/greedy) and **τ²-bench**
-  (environment-graded — reward from database end-state, not a judge; 2.x baseline + first
-  repeat: airline 0.81/0.77 · retail 0.77/0.75 · telecom 0.91/0.94, all inside binomial
-  noise; the frozen 1.x series never compares to 2.x).
+  the observed call trace; 48b: 0.60 / 0.60 defaults/greedy) and **τ²-bench**
+  (environment-graded — reward from database end-state, not a judge; 2.x repeats pooled
+  0.7985–0.8433 pass¹, all inside binomial noise; the frozen 1.x series never compares to 2.x).
 - **Retired instruments stay documented**: Terminal-Bench 4.1 retired 2026-11-27 — at local
   decode speeds the agent horizon binds before capability does. Retirement carries a
   pre-committed re-entry rule, not a deletion.
@@ -353,13 +338,13 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s, warm ~1.2–1.3 s
   (~93–100 fps), stable run to run single-tenant.
-- **Engine** (Splash **1.8.2** since 2026-12-15, daily default Qwen4-35B-A3B UD-Q4_K_XL):
-  1.7.8 wave-window measurements — **99.9% prefix-cache hit rate**, decode median ~151 tok/s,
-  42.4% draft acceptance (RadixArk DFlash2); external-SSD KV tier **no degradation** — are
-  1.7.8-era history. Upstream claims **16.5% faster Qwen4 agent decode** on the new engine
-  (Inco fine-tuned DFlash2 draft — auto-paired at the 1.8.0 restart, fresh prefix cache); the
-  new wave-window baseline lands at the next dispatch. The sealed 1.7.5 ladder (w1 356.3 /
-  plateau 866–873 tok/s) and 1.7.0-era figures stay quoted as history in `STACK-LOG.md`.
+- **Engine** (Splash **1.9.2** since 2026-12-25, daily default Muse Glimmer 1.5 30B
+  INT4-Q4_K): controlled decode/prefill probe — batch-1 decode 168–268 tok/s (length-dependent,
+  ~173 at 110k context), cold prefill 1,642–2,002 tok/s, warm TTFT 27–30 ms; draft acceptance
+  41.5% (wave window) on the bundled DFlash2. 1.7.8-era figures (99.9% prefix-cache hit rate,
+  decode median ~151 tok/s) stay quoted as history in `STACK-LOG.md`. The sealed 1.7.5 ladder
+  (w1 356.3 / plateau 866–873 tok/s) and 1.7.0-era figures stay quoted as history in
+  `STACK-LOG.md`.
 
 Version-to-version reruns are scripted (`ladder_kv.py` runs both concurrency methods in one
 pass), which is how upgrades get trusted — including the time an upstream bug we filed (#343)
@@ -445,7 +430,7 @@ above ~0.98, the engine is warm and the next pass is the one you publish.
 
 ## Verified stack
 
-Live pins, re-checked against the running workstation on **2026-12-22** (pre-Stage-3 sweep: OpenCode 2.6.7, davinci-resolve-mcp 11.7.0, Prismor 1.93.2; Prismor 1.94.0 bumped 2026-12-23; Prismor 1.94.1 + davinci-resolve-mcp 11.9.0 bumped 2026-12-23; Prismor 1.94.2 + davinci-resolve-mcp 11.11.0 bumped 2026-12-24; splash 1.9.2 + Prismor 1.95.0 + davinci-resolve-mcp 11.14.0 bumped 2026-12-25):
+Live pins, re-checked against the running workstation on **2026-12-25** (pre-Stage-3 sweep: OpenCode 2.6.7, davinci-resolve-mcp 11.7.0, Prismor 1.93.2; Prismor 1.94.0 bumped 2026-12-23; Prismor 1.94.1 + davinci-resolve-mcp 11.9.0 bumped 2026-12-23; Prismor 1.94.2 + davinci-resolve-mcp 11.11.0 bumped 2026-12-24; splash 1.9.2 + Prismor 1.95.0 + davinci-resolve-mcp 11.14.0 bumped 2026-12-25):
 
 Splash **1.9.2** (daily default `Muse Glimmer 1.5 30B INT4-Q4_K` — `meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K` since 2026-12-20, the 48a A/B decision: wave 21/21 clean-band parity + tau² 2.x decisive +18.7 pt pass³ at 1/5 total-generation tokens; `Qwen4-35B-A3B UD-Q4_K_XL` = backup via `start.sh --Qwen4`; 1M context (1,048,576), `--weights auto`, `EXTERNAL_CACHE` on the instrument-tree volume; the `Qwen3.8-Flash-Next IQ3_S` arm was removed 2026-12-09; 1.9.0 bumped 2026-12-19 evening via the user's manual stop/brew/start cycle after a hung-session episode + machine reboot — cache namespace re-keyed `3a9bd723` (RoPE-frequency fix: cold once, auto-refill, no weight re-download); DECLARED STACK MOVE: walls/decode/prefill baselines re-base at the next wave — prefill GPU time −30–32% vs 1.8.2; #1050 unchanged, GGUF HOLD stands) ·
 OpenCode **v2.6.7** harness + **OpenCode Desktop 2.6.7** (both bumped 2026-12-22 pre-Stage-3 sweep: CLI via `opencode upgrade 2.6.7 --method curl` after backups (2.6.6 binary + DB snapshot); desktop cask via `brew update` + `brew upgrade --cask --greedy`, app not running, codesign VALID + spctl notarized, no internal-bundle lag this time; release 2026-12-22T10:06Z, patch-level; prior: 2.6.6 pin-synced 2026-12-20 post-power-outage sweep — already live via self-update) (brew cask `opencode-desktop`; 2.6.0 was the first **native Rust/Rune** build — Electron dropped, `beta` channel retired; 2.6.1 arrived via the app's vendor-feed self-update 2026-12-17, brew record synced the same day; auto-connects to the shared service — sessions shared with the TUI; companion pin tracks the CLI: bump both together, user rule 2026-12-16) · community
@@ -455,12 +440,12 @@ history rewrite ≥2025-03-27 in the v5.7.11 release) · the built-in
 Resolve MCP (19 tools since the Resolve 21.2.1 app install — wave surface 37+18+19 = **74 tools**)
 alongside it (surface baseline **246,913 B** — re-measured at the 2026-12-14 tool-surface
 refresh after the 21.2.2 install, superseding the 227,583 B 40a baseline that the v8/v9
-description changes had outgrown un-re-measured) · **mcp-for-blender 2.6.7** (Blender **5.3.1**;
-addon protocol **22**; the protocol handshake, not `bl_info`, is the version signal) · **DrawHeadlessThings 0.5.0** (headless `dht-server` wrapping the Draw Things engine; loopback-only :7766; remote MCP `drawheadlessthings`) · Brave Search fronted by the **Prismor MCP
+description changes had outgrown un-re-measured) · **mcp-for-blender 2.7.0** (Blender **5.3.1**;
+addon protocol **23**; the protocol handshake, not `bl_info`, is the version signal) · **DrawHeadlessThings 0.5.0** (headless `dht-server` wrapping the Draw Things engine; loopback-only :7766; remote MCP `drawheadlessthings`) · Brave Search fronted by the **Prismor MCP
 gateway** (`brave-search__*` namespaced tools; the direct registration stays disabled as the
 rollback path) · **Prismor 1.95.0** security layer, user-scope hooks in observe mode
 ([`mcp/security-layer.md`](mcp/security-layer.md)) · DaVinci Resolve Studio **21.2.2** ·
-ffmpeg **9.1** · whisper.cpp · macmon **0.12.2** · vision add-on on Python 3.12 with
+ffmpeg **9.1** · whisper.cpp · macmon **0.12.3** · vision add-on on Python 3.12 with
 opencv + opencv-contrib **5.1.0.95** · mediapipe **1.5.0** · numpy **2.5.5** (the OpenCV
 wheel-watch rules live in [`vision/README.md`](vision/README.md)) ·
 macOS **27.3** arm64 · M5 Ultra 64-core GPU, 96 GB unified.

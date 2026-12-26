@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<rect width="1200" height="560" fill="#0a1120"/>
+<text x="48" y="46" fill="#93a3bb" font-size="15" letter-spacing="3" font-weight="600">ONE MAC STUDIO (APPLE SILICON)</text>
+<!-- Splash engine -->
+<rect x="48" y="72" width="520" height="104" rx="14" fill="#0f1c33" stroke="#3d5a86" stroke-width="2"/>
+<text x="72" y="106" fill="#8fb4f0" font-size="24" font-weight="800">Splash 1.9.2 — local LLM engine</text>
+<text x="72" y="136" fill="#e6ecf5" font-size="18">Muse Glimmer 1.5 30B INT4-Q4_K (daily) · Qwen4 backup</text>
+<text x="72" y="162" fill="#93a3bb" font-size="17">OpenAI-compat + Anthropic-compat · DFlash2 · SSD prefix cache · :8000</text>
+<!-- dashboard -->
+<rect x="640" y="72" width="512" height="104" rx="14" fill="#12203a" stroke="#223350" stroke-width="2"/>
+<text x="664" y="106" fill="#e6ecf5" font-size="24" font-weight="800">splash-dashboard · :8280</text>
+<text x="664" y="136" fill="#93a3bb" font-size="17">KV residency · cache hit rate · admission pacing</text>
+<text x="664" y="162" fill="#93a3bb" font-size="17">Prometheus :9090 · Grafana :3000 (opt-in)</text>
+<!-- arrow splash -> opencode -->
+<path d="M 308 176 L 308 214" stroke="#34d399" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<!-- OpenCode -->
+<rect x="48" y="216" width="1104" height="76" rx="14" fill="#0e2233" stroke="#34d399" stroke-width="2"/>
+<text x="72" y="252" fill="#34d399" font-size="26" font-weight="800">OpenCode 2.6.7</text>
+<text x="330" y="252" fill="#e6ecf5" font-size="19">the agent — plans, edits through MCP, verifies by read-back</text>
+<text x="72" y="280" fill="#93a3bb" font-size="17">Prismor hooks screen tool I/O in observe mode (user scope)</text>
+<!-- MCP servers row -->
+<g font-size="19" fill="#e6ecf5">
+<rect x="48" y="316" width="340" height="76" rx="12" fill="#0f1c33" stroke="#3d5a86" stroke-width="2"/>
+<text x="68" y="348" font-weight="700" fill="#8fb4f0">davinci-resolve · 11.14.0</text>
+<text x="68" y="376" fill="#93a3bb" font-size="16">live editing / render / guardrails</text>
+<rect x="420" y="316" width="340" height="76" rx="12" fill="#0f1c33" stroke="#3d5a86" stroke-width="2"/>
+<text x="440" y="348" font-weight="700" fill="#8fb4f0">davinci-resolve-advanced</text>
+<text x="440" y="376" fill="#93a3bb" font-size="16">offline DB / DRX / DRT / QC</text>
+<rect x="792" y="316" width="360" height="76" rx="12" fill="#0f1c33" stroke="#3d5a86" stroke-width="2"/>
+<text x="812" y="348" font-weight="700" fill="#8fb4f0">ResolveMCP (built-in)</text>
+<text x="812" y="376" fill="#93a3bb" font-size="16">19 tools · ships in Studio 21.2.2</text>
+<rect x="48" y="408" width="340" height="76" rx="12" fill="#0f1c33" stroke="#34d399" stroke-width="2"/>
+<text x="68" y="440" font-weight="700" fill="#34d399">prismor-brave gateway</text>
+<text x="68" y="468" fill="#93a3bb" font-size="16">Brave search · injection-scanned</text>
+<rect x="420" y="408" width="340" height="76" rx="12" fill="#0f1c33" stroke="#34d399" stroke-width="2"/>
+<text x="440" y="440" font-weight="700" fill="#34d399">blender · 2.7.0</text>
+<text x="440" y="468" fill="#93a3bb" font-size="16">headless Blender 5.3.1 · protocol 23</text>
+<rect x="792" y="408" width="360" height="76" rx="12" fill="#0f1c33" stroke="#34d399" stroke-width="2"/>
+<text x="812" y="440" font-weight="700" fill="#34d399">drawheadlessthings · :7766</text>
+<text x="812" y="468" fill="#93a3bb" font-size="16">local image generation · loopback only</text>
+</g>
+<!-- connectors opencode -> mcp row -->
+<path d="M 600 292 L 600 316" stroke="#93a3bb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M 218 292 L 218 316 M 218 292 L 590 292" stroke="#93a3bb" stroke-width="2" fill="none"/>
+<path d="M 590 292 L 590 316" stroke="#93a3bb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<path d="M 972 292 L 972 316" stroke="#93a3bb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<!-- bottom outputs -->
+<rect x="48" y="504" width="1104" height="40" rx="10" fill="#12203a"/>
+<text x="72" y="531" fill="#e6ecf5" font-size="18">DaVinci Resolve Studio 21.2.2  ←  EXR title sequences from headless Blender  ·  ffmpeg/ffprobe QC read-backs  ·  vision add-on (OpenCV / MediaPipe)</text>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#34d399"/></marker></defs>
+</svg>

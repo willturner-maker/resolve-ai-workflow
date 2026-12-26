@@ -18,7 +18,7 @@ manufacture the media it inserts.
 - Apple Silicon GPU works: Cycles enumerates the Metal device (verified:
   `Apple M5 Ultra (GPU - 64 cores)`), Workbench/EEVEE/Cycles all available.
 
-## The pipeline (all verified on Blender 5.2.3 LTS + Resolve 21.2)
+## The pipeline (all verified on Blender 5.3.1 + Resolve 21.2.2)
 
 1. **Render transparent EXR sequence** — see `exr_title_demo.py` (runs clean end to
    end: 48/48 EXRs). Timing reality: 48 f @ 1080p 32spp ≈ 98 s; UHD 60 f ≈ 426 s;

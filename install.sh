@@ -139,7 +139,7 @@ fi
 # ── 6. Blender (optional but recommended for titles/stings) ────────────────
 if [[ ! -d /Applications/Blender.app ]]; then
   log "Blender not found. Install 4.x/5.x LTS from blender.org (or: brew install --cask blender)."
-  log "The headless title pipeline in blender/ was verified on Blender 5.2.3 LTS."
+  log "The headless title pipeline in blender/ was verified on Blender 5.3.1."
 fi
 
 # ── 7. Vision add-on (opt-in: --vision) ────────────────────────────────────
