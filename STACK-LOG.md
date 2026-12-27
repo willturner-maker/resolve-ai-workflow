@@ -2519,3 +2519,94 @@ argv), so all 9 flag-presence checks always passed. Fixed all 10 call sites
 already independent. Post-fix, pre-restart audit correctly reports
 11/12 — missing: activations (live process still 1.9.1). The 12/12 should
 land on the user's stop.sh → start.sh restart.
+
+## 2026-12-26 (morning) — davinci-resolve-mcp v11.14.0 → v11.15.0; OrbStack reinstall pending (user sudo)
+
+**davinci-resolve-mcp v11.15.0** (published 2026-12-26T17:53:24Z; notes read in
+full): NEW `media_pool_item multicam_inspect` (read-only angle/source coverage
+check via temporary project export) + `media_pool rebuild_multicam` (21.1+,
+checked copy, preview + confirmation, original untouched). Validation:
+inspection run on Studio 19.1.3.7 macOS; rebuild verified by contributor on
+21.2.2.9 Windows. Diff 24 files, resolve-advanced lockfiles touched → `npm ci`
+done (0 vulnerabilities). Procedure: fetch → checkout clean (HEAD f53a3ed5) →
+marker hand-bump 11.14.0→11.15.0 (2026-12-26T18:55:18Z) → stale servers
+SIGKILLed → `npm ci` → Resolve relaunched + live bridge-verify
+(mcp.version 11.15.0) → **battery 65/65 ALL GREEN first pass** (probe_409
+16/16 + vision_token 33/33 (V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS
+as_of v11.15.0 + V6b) + output_confinement 16/16). Pins synced (verify-stack
++ README + this entry + AGENTS.md).
+
+**Tool sweep (same pass):** splash 1.9.2, opencode 2.6.7 (CLI + desktop),
+Prismor 1.95.0, Blender MCP 2.7.0 / protocol 23, Brave 2.2.0, pyright
+1.1.414, bash-language-server 5.8.1, vscode-langservers-extracted 4.10.0,
+@opencode-ai/plugin 1.19.6, uv 0.14.0, mediapipe 1.5.0, opencv 5.1.0.95 all
+latest; DHTServer 0.5.0 latest; LSP plugin HEAD e055c985 == upstream; vision
+venv outdated = flatbuffers only (deliberate hold); fake-bpy 20261226 is a
+daily rolling stub (skip). `verify-stack.sh --fresh`: 25 PASS / 0 FAIL /
+1 SKIP (Resolve app down at first run; bridge-verified up during the battery).
+**OrbStack cask 2.3.1,25406 → 2.3.1,25428 FAILED non-interactively**: the
+upgrade purged the app but the reinstall needs `sudo` (ownership of
+`/usr/local/bin/docker`) — `brew reinstall --cask orbstack` in a terminal
+with a password is required; OrbStack app is currently absent and Docker is
+down. MCP battery is unaffected (Resolve is native, not containerised).
+
+## 2026-12-26 (sprint sweep) — davinci-resolve-mcp v11.15.0 → v11.15.4
+
+Scheduled automation (`davinci-resolve-mcp-sprint-sweep`, fired 13:57 PT).
+Notes read in full for all four releases (all fixes-only, no breaking changes):
+v11.15.1 (18:58Z) — multicam All Channels + separate audio file now refuses
+(Windows problem-reporter crash); v11.15.2 (19:52Z) — EDL dissolves beginning
+before the cut no longer written late; v11.15.3 (21:12Z) — FCP7 XML / Premiere
+names that look numeric kept as written; v11.15.4 (21:47Z) — `editorial`
+`turnover_changelist` reports renames again when a similarly named clip overlaps.
+Diff: resolve-advanced lockfiles UNTOUCHED → NO npm step. Procedure: fetch →
+checkout clean (HEAD b04d63f1) → marker hand-bump 11.15.0→11.15.4
+(2026-12-26T21:59:01Z) → stale servers SIGKILLed → Resolve relaunched + live
+bridge-verify (mcp.version 11.15.4) → **battery 65/65 ALL GREEN first pass**
+(probe_409 16/16 + vision_token 33/33 (V6 mode=refuse VISION_TOKEN_REQUIRED
+HOLDS as_of v11.15.4 + V6b) + output_confinement 16/16). Pins synced
+(verify-stack + README + this entry + AGENTS.md).
+
+Also this sweep: everything else current (splash 1.9.2, opencode 2.6.7,
+prismor 1.95.0, Blender MCP 2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe
+1.5.0, opencv 5.1.0.95; brew outdated clean). New since last sweep:
+**DrawHeadlessThings v0.6.0** (21:53Z) — claims the LTX-2 / LTX-2.3
+SIGTRAP crash is fixed (our #2; runs without a live preview, `preview_png_base64`
+stays null; engine 6c1dd09 → 91469a8) but "has not been run against a full
+LTX-2.3 generation yet" — DHTServer not yet upgraded; verify by re-running
+the smoke test after installing 0.6.0.
+
+## 2026-12-27 (sweep) — davinci-resolve-mcp v11.15.4 → v11.16.0 + DHTServer 0.5.0 → 0.6.0
+
+**davinci-resolve-mcp v11.16.0** (notes read in full for all three releases):
+v11.15.5 (22:16Z) — Node 24+ uses built-in SQLite, better-sqlite3 no longer
+loaded (we run Node 26.15.1, where the add-on was already missing); v11.16.0
+(23:22Z) — NEW `fairlight` `inspect_limiters`/`set_limiter_ceiling` on exported
+`.drp` (advanced server, checked copy; Studio 21.2.2.9, one stereo track/bus
+limit) + conform QC numeric-name fix + Lua bridge request-number fix. Diff 46
+files; resolve-advanced lockfiles touched → `npm ci` done (0 vulnerabilities).
+Procedure: fetch → checkout clean (HEAD 9c31906c) → marker hand-bump
+11.15.4→11.16.0 (2026-12-27T00:51:33Z) → stale servers SIGKILLed → `npm ci`
+→ Resolve relaunched + live bridge-verify (mcp.version 11.16.0) → **battery
+65/65 ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.16.0 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry +
+AGENTS.md).
+
+**DHTServer 0.5.0 → 0.6.0** (published 2026-12-26T21:53:23Z): claims the
+LTX-2 / LTX-2.3 SIGTRAP crash (our issue #2) is fixed — runs without a live
+preview (`preview_png_base64` stays null); engine 6c1dd09 → 91469a8. Installed
+from the signed DMG (sha256 verified `8411a421…`, codesign VALID, spctl
+"accepted — Notarized Developer ID"), LaunchAgent bootout/bootstrap, :7766
+answering on 0.6.0. **Full LTX-2.3 generation verification pending** — the
+maintainer notes it has not been run against a full LTX-2.3 generation yet.
+All else current: splash 1.9.2, opencode 2.6.7, prismor 1.95.0, Blender MCP
+2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe 1.5.0, opencv 5.1.0.95; brew
+outdated clean after `brew upgrade dav1d` + `imagemagick` (see sweep note).
+
+**DHTServer 0.6.0 LTX verification (same sweep):** full LTX-2.3 generation
+SUCCEEDED — 768×512, 8 steps, seed 424242: 144 s cold (first run, model load),
+47 s warm; ffprobe: H.264 768×512 25 fps, 73 frames, 2.92 s, 3.63 MB. The
+SIGTRAP crash is fixed in 0.6.0 (runs without a live preview, as the release
+notes said). Saved to the publishing-images folder as `ltx-smoke-2026-12-27.mp4`.
+Note: 0.6.0 video responses use a `videos` key with `data` inside, not `images`.
