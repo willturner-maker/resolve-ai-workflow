@@ -20,6 +20,7 @@ opencode.json
 pyrightconfig.json
 
 # Prismor-bundled Claude-Code skill bundle + its instruction pointer
-# (generated install artifacts; the live copies live in ~/.claude/skills/)
+# (generated install artifacts; the live skill copies live in
+# ~/.config/opencode/skills/ — see Scratch/claude-cleanup-2026-12-29/)
 .claude/
 CLAUDE.md
