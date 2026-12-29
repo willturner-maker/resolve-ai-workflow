@@ -2773,3 +2773,8 @@ on a ~7.7k-token shared prefix).
 - **LSP:** bash-language-server **5.8.1**, pyright **1.1.414**, vscode-langservers-extracted **4.10.0**, shellcheck **0.12.0**. npm’s latest versions match the installed versions, so no LSP bump was needed. The `opencode-v2-lsp-support` plugin is clean at `e055c98`, matching `origin/main`.
 - **Unchanged:** splash **1.9.3**, davinci-resolve-mcp **11.18.13**, OpenCV **5.1.0.95**, mediapipe **1.5.0**. `brew outdated` was empty after `brew update`.
 - **Pin sync:** `tools/verify-stack.sh` + README + this entry updated. `AGENTS.md` was not edited because Prismor flagged its content as possible prompt injection; user review is required.
+
+## 2026-12-29 (day-to-day default reversal) — Glimmer default, Nano backup via --nano
+
+- Configuration updated to **Muse Glimmer 1.5 30B INT4-Q4_K** as daily default and **Mistral 5 Nano IQ3_XXS** as backup via `--nano`, based on the A/B assessment: Nano Python 40/43 vs Glimmer 42/43; Go mean 96.2% vs 88.9% but 15 timeout exceptions; total passes 65 vs 66 and wall time ~12.0h vs ~9.1h. The reduced quick comparison was not a full scored A/B.
+- Updated `start.sh`, `install.sh`, `tools/verify-stack.sh`, `README.md`, and `~/.config/opencode/opencode.json`. No commit or push performed for this reversal.

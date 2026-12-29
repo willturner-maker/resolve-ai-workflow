@@ -37,7 +37,7 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 
 | Tool | Benefit |
 |---|---|
-| **Splash 1.9.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default **Mistral 5 Nano IQ3_XXS** (user decision 2026-12-28; Muse Glimmer 1.5 30B INT4-Q4_K is the backup via `start.sh --muse`). 1M context, DFlash2 speculative decoding, OpenAI + Anthropic-compatible APIs, persistent SSD prefix cache on the instrument-tree volume. Historical Muse Glimmer measurements on this M5 Ultra: decode **168–268 tok/s** (length-dependent), cold prefill **1,642–2,002 tok/s**, warm TTFT **27–30 ms**. Full chart below; history (1.7.5 ladder, #899 fix) is in `STACK-LOG.md`. |
+| **Splash 1.9.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default **Muse Glimmer 1.5 30B INT4-Q4_K** (user decision 2026-12-29; Mistral 5 Nano IQ3_XXS is the backup via `start.sh --nano`). 1M context, DFlash2 speculative decoding, OpenAI + Anthropic-compatible APIs, persistent SSD prefix cache on the instrument-tree volume. Historical Muse Glimmer measurements on this M5 Ultra: decode **168–268 tok/s** (length-dependent), cold prefill **1,642–2,002 tok/s**, warm TTFT **27–30 ms**. Full chart below; history (1.7.5 ladder, #899 fix) is in `STACK-LOG.md`. |
 | **OpenCode v2.7.0** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`; per-session sealed tool pools via `OPENCODE_CONFIG` (probes-verified), `--standalone` private server per trial. |
 | **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 11.18.13) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers (since 5.7.14 the marker tools state the count-from-timeline-start frame convention and flag out-of-range keys — our filed #415), Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
 | **`davinci-resolve-advanced` MCP** (same project, pinned 11.18.13) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
@@ -340,7 +340,7 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s, warm ~1.2–1.3 s
   (~93–100 fps), stable run to run single-tenant.
-- **Engine** (Splash **1.9.3** since 2026-12-28, daily default Mistral 5 Nano IQ3_XXS): historical Muse Glimmer controlled decode/prefill probe — batch-1 decode 168–268 tok/s (length-dependent,
+- **Engine** (Splash **1.9.3** since 2026-12-28, daily default Muse Glimmer 1.5 30B INT4-Q4_K): controlled decode/prefill probe — batch-1 decode 168–268 tok/s (length-dependent,
   ~173 at 110k context), cold prefill 1,642–2,002 tok/s, warm TTFT 27–30 ms; draft acceptance
   41.5% (wave window) on the bundled DFlash2. 1.7.8-era figures (99.9% prefix-cache hit rate,
   decode median ~151 tok/s) stay quoted as history in `STACK-LOG.md`. The sealed 1.7.5 ladder
@@ -438,7 +438,7 @@ snapshot.
 
 | Component | Pin | Note |
 |---|---|---|
-| Splash | **1.9.3** | Daily default: Mistral 5 Nano IQ3_XXS (`--activations auto`); Muse Glimmer 1.5 30B INT4-Q4_K backup via `start.sh --muse`; 1M context |
+| Splash | **1.9.3** | Daily default: Muse Glimmer 1.5 30B INT4-Q4_K (`--activations auto`); Mistral 5 Nano IQ3_XXS backup via `start.sh --nano`; 1M context |
 | OpenCode (CLI + Desktop) | **CLI v2.7.0 · Desktop v2.6.7** | CLI bumped; Desktop cask has no newer release |
 | davinci-resolve-mcp | **11.18.13** | `git describe` in the install dir is the authority |
 | Resolve MCP (built-in) | 19 tools | Wave surface 37+18+19 = **74 tools** (246,913 B baseline) |

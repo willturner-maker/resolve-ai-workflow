@@ -204,16 +204,16 @@ chmod +x "$HOME/bin/start.sh" "$HOME/bin/stop.sh"
 grep -q 'HOME/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zprofile
 ok "Launcher installed (start.sh / stop.sh in ~/bin)"
 
-# ── 10. OpenCode config for Splash / Mistral 5 Nano + MCP permissions ────
+# ── 10. OpenCode config for Splash / Muse Glimmer + MCP permissions ────
 # Preserve unrelated providers, MCP servers, plugins, and other global config;
 # the default model and provider display name are declared explicitly below.
 # V2 shape: providers.<name>.{package,settings,models} — NOT the V1 provider/npm shape.
-# Daily default: Mistral 5 Nano IQ3_XXS; Muse Glimmer 1.5 is the backup via --muse.
+# Daily default: Muse Glimmer 1.5 30B INT4-Q4_K; Mistral 5 Nano is the backup via --nano.
 # Modalities declare what the TUI may attach.
 log "Merging Splash provider + model default into ~/.config/opencode/opencode.json..."
 mkdir -p "$HOME/.config/opencode"
-MODEL_ID="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS" \
-BACKUP_MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
+MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
+BACKUP_MODEL_ID="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS" \
 OPENCODE_CONFIG_PATH="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
 import json, os
 path = os.environ["OPENCODE_CONFIG_PATH"]; model = os.environ["MODEL_ID"]
@@ -223,14 +223,14 @@ if os.path.exists(path):
     try: data = json.load(open(path))
     except Exception: data = {}
 prov = data.setdefault("providers", {}).setdefault("splash", {})
-prov["name"] = "Splash (Mistral 5 Nano)"
+prov["name"] = "Splash (Muse Glimmer 1.5 30B)"
 prov.setdefault("package", "aisdk:@ai-sdk/openai-compatible")
 prov.setdefault("settings", {}).setdefault("baseURL", "http://127.0.0.1:8000/v1")
 prov.setdefault("settings", {}).setdefault("apiKey", "none")
 models = prov.setdefault("models", {})
 for mid, name, inputs in (
-    (model, "Mistral 5 Nano IQ3_XXS", ["text", "image", "pdf"]),
-    (backup, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
+    (model, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
+    (backup, "Mistral 5 Nano IQ3_XXS", ["text", "image", "pdf"]),
 ):
     entry = models.setdefault(mid, {"name": name, "limit": {"context": 1048576, "output": 65536}})
     entry.setdefault("modalities", {"input": inputs, "output": ["text"]})
@@ -277,7 +277,7 @@ echo "Next steps:"
 echo "  1. Open a NEW terminal, then:  start.sh"
 echo "     (first run downloads the model — tens of GB; keep the terminal open)"
 echo "  2. Dashboard:  http://127.0.0.1:8280   Engine chat UI: http://127.0.0.1:8000"
-echo "  3. Inside OpenCode: /models  →  confirm Splash/Mistral 5 Nano is selected (or --muse backup)"
+echo "  3. Inside OpenCode: /models  →  confirm Splash/Muse Glimmer is selected (or --nano backup)"
 echo "  4. Ask: 'what is the current timeline and its items?' — expect read-only answers."
 echo "  5. Stop cleanly:  stop.sh"
 echo

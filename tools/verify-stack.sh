@@ -97,9 +97,9 @@ d = json.load(sys.stdin)
 print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
   case "$model" in
     ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS)
-      record PASS "splash model" "$model (daily default Nano IQ3_XXS)" ;;
+      record PASS "splash model" "$model (backup via --nano)" ;;
     meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K)
-      record PASS "splash model" "$model (backup via --muse)" ;;
+      record PASS "splash model" "$model (daily default Glimmer 1.5)" ;;
     *) record WARN "splash model" "'$model' — outside the pinned model set" ;;
   esac
   pids=$(pgrep -f "splash serve|server[.]server" 2>/dev/null || true)

@@ -38,10 +38,10 @@ set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # ── Configuration ──────────────────────────────────────────────────
-# Daily default: Mistral 5 Nano IQ3_XXS (user decision 2026-12-28).
-# Muse Glimmer 1.5 30B is the backup via --muse (or SERVE_MODEL).
-MODEL_NANO="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS"  # daily default
-MODEL_MUSE="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K"                 # backup (--muse)
+# Daily default: Muse Glimmer 1.5 30B INT4-Q4_K (user decision 2026-12-29).
+# Mistral 5 Nano IQ3_XXS is the backup via --nano (or SERVE_MODEL).
+MODEL_MUSE="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K"                 # daily default
+MODEL_NANO="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS"  # backup (--nano)
 
 SPLASH_PORT=8000
 DASH_PORT=8280
@@ -49,8 +49,8 @@ DASH_PORT=8280
 MAX_CACHE_DISK="${MAX_CACHE_DISK:-256G}"
 PERSISTENT_CACHE=1
 MAX_MEMORY="${MAX_MEMORY:-56G}"
-# Nano defaults to high; supported efforts are low/high/max. Muse Glimmer also
-# accepts medium/xhigh. Per-request reasoning_effort overrides per call.
+# Muse Glimmer defaults to high; supported efforts are low/medium/high/xhigh.
+# Nano supports low/high/max. Per-request reasoning_effort overrides per call.
 REASONING_EFFORT="${REASONING_EFFORT:-high}"
 # Sampling defaults are resolved after flag parsing: Muse Glimmer uses its
 # published top_k=64 point; Nano and other SERVE_MODEL values leave the engine
@@ -172,8 +172,8 @@ PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 # SERVE_MODEL env override (cross-model bench arms, e.g.
 # SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
 # Unset = daily default (Mistral 5 Nano IQ3_XXS); published rows stay reproducible.
-# The --muse flag (below) overrides both for the backup model on a given run.
-MODEL="${SERVE_MODEL:-$MODEL_NANO}"
+# The --nano flag (below) overrides both for the backup model on a given run.
+MODEL="${SERVE_MODEL:-$MODEL_MUSE}"
 DRY_RUN=0
 for arg in "$@"; do
   case "$arg" in
@@ -189,13 +189,13 @@ for arg in "$@"; do
     --low|--medium|--high|--xhigh|--max) REASONING_EFFORT="${arg#--}" ;;
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     # Backup model for this run; the flag overrides SERVE_MODEL/default.
-    --muse) MODEL="$MODEL_MUSE" ;;
+    --nano) MODEL="$MODEL_NANO" ;;
     -h|--help)
-      echo "Usage: $0 [--muse] [--low|--medium|--high|--xhigh|--max] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
-      echo "  Model: Mistral 5 Nano IQ3_XXS (daily default);"
-      echo "         --muse = Muse Glimmer 1.5 30B INT4-Q4_K backup; SERVE_MODEL=<slug> = any model"
+      echo "Usage: $0 [--nano] [--low|--medium|--high|--xhigh|--max] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
+      echo "  Model: Muse Glimmer 1.5 30B INT4-Q4_K (daily default);"
+      echo "         --nano = Mistral 5 Nano IQ3_XXS backup; SERVE_MODEL=<slug> = any model"
       echo "  The engine serves ONE model; set opencode's model to the slug start.sh prints"
-      echo "  Thinking depth: Nano --low | --high | --max; Muse also --medium | --xhigh, or REASONING_EFFORT=<value>"
+      echo "  Thinking depth: Muse --low | --medium | --high | --xhigh; Nano --low | --high | --max, or REASONING_EFFORT=<value>"
       echo "  --dry-run: print the fully assembled engine command + every leg's plan, start nothing"
       echo "  Env overrides: MAX_MEMORY=56G MAX_CACHE_DISK=256G QUEUE_SIZE=64 SAMPLING_DEFAULTS=\"temperature=1.0 top_p=0.95 top_k=64\" EXTERNAL_CACHE=/path RESOLVE_AI_PROJECT=~/resolve-ai-workflow PRISMOR_BIN=<path> PRISMOR_DASH_PORT=7070"
       exit 0 ;;

@@ -1,7 +1,7 @@
 #!/bin/bash
 # stop.sh (installed as ~/bin/stop.sh, linked at ~/stop.sh)
 # Cleanly shuts down Splash, the dashboard, and related processes.
-# Model-agnostic: it stops whichever model is running; start.sh --muse selects the backup.
+# Model-agnostic: it stops whichever model is running; start.sh --nano selects the backup.
 
 set -euo pipefail
 
