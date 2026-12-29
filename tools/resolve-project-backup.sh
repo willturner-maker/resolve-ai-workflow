@@ -30,6 +30,14 @@
 #   doesn't propagate).
 # - Destination volume unmounted / not configured -> graceful SKIP (exit 0);
 #   the hourly interval retries.
+# - Change-detection gate (2026-12-29): after the quiescence gate, an
+#   itemized dry-run predicts exactly what the real `rsync -a` would
+#   transfer (size+mtime — no --checksum, so detection and copy stay in
+#   parity). If no `>f` file lines appear, the library is unchanged since
+#   the last backup (Resolve never opened, or opened without touching a
+#   project DB) and the run SKIPs without the write pass. Directory-only
+#   metadata changes (`cd`) do not count. If the dry-run itself errors,
+#   fall through to the real rsync rather than risk skipping a needed copy.
 # - mkdir-based lock (stale locks > 1 h are reclaimed).
 # - CAVEAT: while Resolve runs, project DBs may be mid-write; a copy taken then
 #   can be inconsistent and needs Resolve's integrity check on restore.
@@ -89,6 +97,20 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   mkdir "$LOCK" 2>/dev/null || { echo "$(ts) SKIP: lock held (stale)"; exit 0; }
 fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+# change-detection gate (read-only dry-run; see design notes). Only `>f`
+# lines mean a file would actually transfer; `cd` dir-metadata lines do not.
+# Dry-run failure falls through to the real rsync — never skip on a
+# detection error.
+dry_list="${TMPDIR:-/tmp}/resolve-project-backup.dry.$$"
+if rsync -a --dry-run --itemize-changes --out-format='%i %n' "$SRC/" "$DEST/Resolve Project Library/" >"$dry_list" 2>/dev/null; then
+  if ! grep -q '^>f' "$dry_list"; then
+    rm -f "$dry_list"
+    echo "$(ts) SKIP: no changes — project library unchanged since last backup (dry-run: 0 files would transfer)"
+    exit 0
+  fi
+fi
+rm -f "$dry_list"
 
 mkdir -p "$DEST/Resolve Project Library"
 echo "$(ts) START: Resolve project library -> $DEST"
