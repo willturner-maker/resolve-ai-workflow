@@ -18,3 +18,8 @@ compare/models
 opencode.json
 .venv/
 pyrightconfig.json
+
+# Prismor-bundled Claude-Code skill bundle + its instruction pointer
+# (generated install artifacts; the live copies live in ~/.claude/skills/)
+.claude/
+CLAUDE.md
