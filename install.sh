@@ -204,16 +204,16 @@ chmod +x "$HOME/bin/start.sh" "$HOME/bin/stop.sh"
 grep -q 'HOME/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zprofile
 ok "Launcher installed (start.sh / stop.sh in ~/bin)"
 
-# ── 10. OpenCode config for Splash / Muse Glimmer + MCP permissions ────
-# MERGE-ONLY: preserves existing providers, MCP servers (the community installer
-# already wrote them), plugins, and anything else in the global config.
+# ── 10. OpenCode config for Splash / Mistral 5 Nano + MCP permissions ────
+# Preserve unrelated providers, MCP servers, plugins, and other global config;
+# the default model and provider display name are declared explicitly below.
 # V2 shape: providers.<name>.{package,settings,models} — NOT the V1 provider/npm shape.
-# Daily default since 2026-12-20: Muse Glimmer (video-capable); Qwen4-35B-A3B
-# stays as the backup entry. Modalities declare what the TUI may attach.
+# Daily default: Mistral 5 Nano IQ3_XXS; Muse Glimmer 1.5 is the backup via --muse.
+# Modalities declare what the TUI may attach.
 log "Merging Splash provider + model default into ~/.config/opencode/opencode.json..."
 mkdir -p "$HOME/.config/opencode"
-MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
-BACKUP_MODEL_ID="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL" \
+MODEL_ID="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS" \
+BACKUP_MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
 OPENCODE_CONFIG_PATH="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
 import json, os
 path = os.environ["OPENCODE_CONFIG_PATH"]; model = os.environ["MODEL_ID"]
@@ -223,18 +223,18 @@ if os.path.exists(path):
     try: data = json.load(open(path))
     except Exception: data = {}
 prov = data.setdefault("providers", {}).setdefault("splash", {})
-prov.setdefault("name", "Splash (Muse Glimmer 1.5 30B)")
+prov["name"] = "Splash (Mistral 5 Nano)"
 prov.setdefault("package", "aisdk:@ai-sdk/openai-compatible")
 prov.setdefault("settings", {}).setdefault("baseURL", "http://127.0.0.1:8000/v1")
 prov.setdefault("settings", {}).setdefault("apiKey", "none")
 models = prov.setdefault("models", {})
 for mid, name, inputs in (
-    (model, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
-    (backup, "Qwen4-35B-A3B UD-Q4_K_XL", ["text", "image", "pdf"]),
+    (model, "Mistral 5 Nano IQ3_XXS", ["text", "image", "pdf"]),
+    (backup, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
 ):
     entry = models.setdefault(mid, {"name": name, "limit": {"context": 1048576, "output": 65536}})
     entry.setdefault("modalities", {"input": inputs, "output": ["text"]})
-data.setdefault("model", f"splash/{model}")
+data["model"] = f"splash/{model}"
 # The MCP servers are deliberately guarded (dry-run defaults, confirm tokens,
 # auto-archiving destructive ops), so most users auto-approve their tools.
 perms = data.setdefault("permissions", [])
@@ -277,7 +277,7 @@ echo "Next steps:"
 echo "  1. Open a NEW terminal, then:  start.sh"
 echo "     (first run downloads the model — tens of GB; keep the terminal open)"
 echo "  2. Dashboard:  http://127.0.0.1:8280   Engine chat UI: http://127.0.0.1:8000"
-echo "  3. Inside OpenCode: /models  →  confirm Splash/Muse Glimmer is selected"
+echo "  3. Inside OpenCode: /models  →  confirm Splash/Mistral 5 Nano is selected (or --muse backup)"
 echo "  4. Ask: 'what is the current timeline and its items?' — expect read-only answers."
 echo "  5. Stop cleanly:  stop.sh"
 echo

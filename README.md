@@ -37,10 +37,10 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 
 | Tool | Benefit |
 |---|---|
-| **Splash 1.9.2** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default **Muse Glimmer 1.5 30B INT4-Q4_K** (since 2026-12-20; `Qwen4-35B-A3B UD-Q4_K_XL` is the backup via `start.sh --Qwen4`). 1M context, DFlash2 speculative decoding, OpenAI + Anthropic-compatible APIs, persistent SSD prefix cache on the instrument-tree volume. Measured on this M5 Ultra: decode **168–268 tok/s** (length-dependent), cold prefill **1,642–2,002 tok/s**, warm TTFT **27–30 ms**. Full chart below; history (1.7.5 ladder, #899 fix) is in `STACK-LOG.md`. |
-| **OpenCode v2.6.7** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`; per-session sealed tool pools via `OPENCODE_CONFIG` (probes-verified), `--standalone` private server per trial. |
-| **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 11.16.0) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers (since 5.7.14 the marker tools state the count-from-timeline-start frame convention and flag out-of-range keys — our filed #415), Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
-| **`davinci-resolve-advanced` MCP** (same project, pinned 11.16.0) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
+| **Splash 1.9.3** ([incoai/tap](https://github.com/incoai/splash), brew) | Local LLM engine — daily default **Mistral 5 Nano IQ3_XXS** (user decision 2026-12-28; Muse Glimmer 1.5 30B INT4-Q4_K is the backup via `start.sh --muse`). 1M context, DFlash2 speculative decoding, OpenAI + Anthropic-compatible APIs, persistent SSD prefix cache on the instrument-tree volume. Historical Muse Glimmer measurements on this M5 Ultra: decode **168–268 tok/s** (length-dependent), cold prefill **1,642–2,002 tok/s**, warm TTFT **27–30 ms**. Full chart below; history (1.7.5 ladder, #899 fix) is in `STACK-LOG.md`. |
+| **OpenCode v2.7.0** ([opencode.ai](https://opencode.ai)) | The agentic operator. Reads the timeline, plans edits, executes them through MCP with dry-run/confirm-token discipline, verifies via read-backs, renders, grades its own output with ffprobe. Nothing leaves the machine. Replaced Claude Code on 2026-11-16 on measured evidence — see `HARNESS-MIGRATION.md`; per-session sealed tool pools via `OPENCODE_CONFIG` (probes-verified), `--standalone` private server per trial. |
+| **Community `davinci-resolve` MCP** ([samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp), pinned 11.18.13) | The hands: 37 action-dispatch tools over the whole scripting API — media pool, timelines, ripple edits with dry-run plans, markers (since 5.7.14 the marker tools state the count-from-timeline-start frame convention and flag out-of-range keys — our filed #415), Fusion comps, render queue + **verified outputs** (ffprobe cross-check of every render), and a live `api_truth` knowledge base of verified Resolve API quirks. Destructive ops auto-archive timelines first; since 5.7.7 confirm tokens bind to the timeline they were issued for (cross-timeline redemption refused) — the fix for the multi-agent current-theft hazard we filed as #408. |
+| **`davinci-resolve-advanced` MCP** (same project, pinned 11.18.13) | The forensic layer: 18 tools — closed-`Project.db` reads/writes (captions, speed ramps), `.drx` grade XML, DRT timelines, FCPXML/EDL/AAF conform, deliverable-QC specs — all without Resolve running. |
 | **Official ResolveMCP** (bundled in Resolve Studio 21.1+) | Blackmagic's own surface — **19 tools since the 21.2.1 app install** (`get_docs` replaces `get_scripting_docs`; new `describe_timeline`/`describe_grade`): canonical and versioned with the app, so its surface drifts with app upgrades; useful cross-check and fallback. Combined wave surface across the three servers: **74 tools, ~198–208 KB joined**. |
 | **Brave Search MCP** (opt-in: official `@brave/brave-search-mcp-server`, MIT — gateway-fronted on this workstation) | The research leg — the only one that costs money: live fact-checks no model can know, like whether a new Resolve build changed an API behaviour or whether an upstream release has wheels on PyPI yet. Priced **$5 per 1,000 queries**, with **$5 of free credit applied automatically every month** (~1,000 free queries; card required at signup even for free use). The only leg where queries leave the machine — search strings get the same scrubbing discipline as commit messages, and results come back through the Prismor gateway's local scan. Setup, pricing details, a plan-bound-key gotcha and the gateway route in [`mcp/mcp-config.md`](mcp/mcp-config.md). |
 | **Prismor security layer** (version-pinned; observe mode) | The injection/exfiltration guard: agent-session hooks screening tool I/O, plus the MCP gateway fronting the Brave leg with a local heuristic scan of every external result. Policy, upgrade discipline and the plugin contract in [`mcp/security-layer.md`](mcp/security-layer.md). |
@@ -53,7 +53,7 @@ People kept asking how the setup works; this repo is the answer, as scripts.
 | **Vision add-on** (opt-in: `install.sh --vision`, see [`vision/`](vision/)) | Face-level signals off Resolve: OpenCV YuNet + SFace for detection/identity and MediaPipe for landmarks, in their own Python 3.12 venv. 90 faces detected on one 8.1K frame in 0.29 s (0.96 s with embeddings, 0.0 s model init), 83 of them landed 478 landmarks + 52 ARKit blendshapes in another 0.3 s — so "whose mouth was open during this solo" becomes a JSON query. Opt-in because it's a second venv (~560 MB + ~52 MB models); every weight it installs has a stated licence. |
 | **macmon** (brew) | Zero-overhead Apple GPU/memory/ANE telemetry in a second terminal — watch unified-memory pressure while Resolve renders and the engine serves, which is how the 56 GB memory budget below was chosen. |
 
-![Muse Glimmer decode & prefill on Splash 1.9.2](docs/figures/splash-glimmer.svg)
+![Muse Glimmer decode & prefill on Splash 1.9.3](docs/figures/splash-glimmer.svg)
 
 ### Which Resolve MCP to use
 
@@ -316,8 +316,8 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   trials), graded only from independent read-backs of Resolve state — never from the model's
   own report. Current series (34–48b): **17 of 19 waves fully clean (21/21)**; latest
   (48b, 2026-12-20) on MCP 11.6.0 + splash 1.9.0 + opencode 2.6.6, first wave on the
-  Muse Glimmer daily default. The live stack has since moved again — splash 1.9.2 +
-  MCP 11.14.0 + Prismor 1.95.0 (2026-12-25 sweep) — the next wave will be the first on
+  Muse Glimmer daily default. The live stack has since moved again — splash 1.9.3 +
+  MCP 11.18.13 + Prismor 1.96.0 (2026-12-29 sweep) — the next wave will be the first on
   those pins. Earlier-era rows stay quoted separately in `STACK-LOG.md` — never blended.
 - **SWE-bench Pro** (Harbor, containerised, fail-to-pass + pass-to-pass): Stage 4 —
   **Glimmer 88/92 (95.7%) vs Qwen4 86/92 (93.5%)** across Python/JS-TS/Go (k=1, n=2);
@@ -340,8 +340,7 @@ JSONL at **https://github.com/willturner-maker/benchmarks**. Headlines:
   ~130 ms, output verification ~40 ms, timeline-set ~100 ms.
 - **Render probe** (121-frame UHD H.264 from an 8K source): cold ~3.1 s, warm ~1.2–1.3 s
   (~93–100 fps), stable run to run single-tenant.
-- **Engine** (Splash **1.9.2** since 2026-12-25, daily default Muse Glimmer 1.5 30B
-  INT4-Q4_K): controlled decode/prefill probe — batch-1 decode 168–268 tok/s (length-dependent,
+- **Engine** (Splash **1.9.3** since 2026-12-28, daily default Mistral 5 Nano IQ3_XXS): historical Muse Glimmer controlled decode/prefill probe — batch-1 decode 168–268 tok/s (length-dependent,
   ~173 at 110k context), cold prefill 1,642–2,002 tok/s, warm TTFT 27–30 ms; draft acceptance
   41.5% (wave window) on the bundled DFlash2. 1.7.8-era figures (99.9% prefix-cache hit rate,
   decode median ~151 tok/s) stay quoted as history in `STACK-LOG.md`. The sealed 1.7.5 ladder
@@ -439,15 +438,15 @@ snapshot.
 
 | Component | Pin | Note |
 |---|---|---|
-| Splash | **1.9.2** | Daily default: Muse Glimmer 1.5 30B INT4-Q4_K (`--activations auto`); Qwen4-35B-A3B UD-Q4_K_XL backup via `start.sh --Qwen4`; 1M context |
-| OpenCode (CLI + Desktop) | **v2.6.7** | Bump both together (user rule 2026-12-16) |
-| davinci-resolve-mcp | **11.16.0** | `git describe` in the install dir is the authority |
+| Splash | **1.9.3** | Daily default: Mistral 5 Nano IQ3_XXS (`--activations auto`); Muse Glimmer 1.5 30B INT4-Q4_K backup via `start.sh --muse`; 1M context |
+| OpenCode (CLI + Desktop) | **CLI v2.7.0 · Desktop v2.6.7** | CLI bumped; Desktop cask has no newer release |
+| davinci-resolve-mcp | **11.18.13** | `git describe` in the install dir is the authority |
 | Resolve MCP (built-in) | 19 tools | Wave surface 37+18+19 = **74 tools** (246,913 B baseline) |
 | DaVinci Resolve Studio | **21.2.2** | |
-| Blender | **5.3.1** | mcp-for-blender **2.7.0**, addon protocol **23** |
+| Blender | **5.3.1** | mcp-for-blender **2.7.1**, addon protocol **23** |
 | DrawHeadlessThings | **0.5.0** | `dht-server`, loopback-only :7766 |
 | Brave Search | via Prismor gateway | Direct registration disabled (rollback path) |
-| Prismor | **1.95.0** | User-scope hooks, observe mode ([`mcp/security-layer.md`](mcp/security-layer.md)) |
+| Prismor | **1.96.0** | User-scope hooks, enforce mode ([`mcp/security-layer.md`](mcp/security-layer.md)) |
 | ffmpeg · whisper.cpp · macmon | **9.1** · — · **0.12.3** | |
 | Vision add-on (Python 3.12) | OpenCV **5.1.0.95** · MediaPipe **1.5.0** · NumPy **2.5.5** | Wheel-watch rules in [`vision/README.md`](vision/README.md) |
 | Host | macOS **27.3** arm64 | M5 Ultra, 64-core GPU, 96 GB unified |

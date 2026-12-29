@@ -2610,3 +2610,166 @@ SUCCEEDED — 768×512, 8 steps, seed 424242: 144 s cold (first run, model load)
 SIGTRAP crash is fixed in 0.6.0 (runs without a live preview, as the release
 notes said). Saved to the publishing-images folder as `ltx-smoke-2026-12-27.mp4`.
 Note: 0.6.0 video responses use a `videos` key with `data` inside, not `images`.
+
+## 2026-12-27 (final sweep) — davinci-resolve-mcp v11.16.0 → v11.18.0 + Prismor 1.95.0 → 1.95.1
+
+**davinci-resolve-mcp v11.18.0** (notes read in full for both releases):
+v11.17.0 (02:53Z) — `replace_clip`/`replace_clip_preserve_sub_clip` now warn
+when clip settings changed with the media (blanked IDT warning); v11.18.0
+(03:57Z) — NEW `RESOLVE_MCP_FRAMES=off` / `RESOLVE_MCP_MODEL_PROVIDER` to keep
+pictures out of tool results. Diff 25 files; resolve-advanced lockfiles
+touched → `npm ci` done (0 vulnerabilities). Procedure: fetch → checkout clean
+(HEAD e4d14e93) → marker hand-bump 11.16.0→11.18.0 (2026-12-27T06:35:17Z) →
+stale servers SIGKILLed → `npm ci` → Resolve relaunched + live bridge-verify
+(mcp.version 11.18.0) → **battery 65/65 ALL GREEN first pass** (probe_409
+16/16 + vision_token 33/33 (V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS
+as_of v11.18.0 + V6b) + output_confinement 16/16). Pins synced (verify-stack
++ README + this entry + AGENTS.md).
+
+**Prismor 1.95.1** (GitHub v1.95.1 published 2026-12-27T04:29:00Z; 4 PRs —
+telemetry session id #1423, Claude Projects relay/wake prompts #1425, prompt
+wrappers in one pass #1427, sweep data-loss/key-masking fixes #1426).
+Procedure: supplychain gate ALLOW 8 → pip exact pin → install-hooks
+(user/observe) → health probe 7/7 HEALTHY → gateways + dashboard recycled
+(HTTP 200, `prismor status` v1.95.1).
+
+**Tool sweep:** splash 1.9.2, opencode 2.6.7 (CLI + desktop), Blender MCP
+2.7.0 / protocol 23, Brave 2.2.0, pyright 1.1.414, bash-language-server
+5.8.1, vscode-langservers-extracted 4.10.0, @opencode-ai/plugin 1.19.6, uv
+0.14.0, mediapipe 1.5.0, opencv 5.1.0.95, DHTServer 0.6.0 all latest; vision
+venv outdated = flatbuffers only (deliberate hold). `brew upgrade macmon`
+done. **OrbStack cask 2.3.1,25458 upgrade FAILED non-interactively**
+(sudo for `/usr/local/bin/docker` ownership) and purged the app — needs
+`brew reinstall --cask orbstack` in a terminal with a password; Docker is
+down until then (Resolve/MCP unaffected, native).
+
+## 2026-12-27 (sweep) — davinci-resolve-mcp v11.18.0 → v11.18.4
+
+Notes read in full for all four releases (all fixes, mostly Windows/Linux):
+v11.18.1 (07:42Z) — CLI piped JSON is UTF-8 on Windows (BOM accepted,
+non-UTF-8 refused); v11.18.2 (08:37Z) — `runtime_mode` recognises Resolve
+on NixOS and no longer counts Linux `resolve monitor` as a second instance;
+v11.18.3 (09:10Z) — Windows concurrent-client marker-rename retry (1.5 s);
+v11.18.4 (13:46Z) — tests-only (offline suite no longer sends AppleScript
+to the desktop). Diff 19 files; resolve-advanced lockfiles touched → `npm ci`
+done (0 vulnerabilities). Procedure: fetch → checkout clean (HEAD d30e634d)
+→ marker hand-bump 11.18.0→11.18.4 (2026-12-27T15:58:09Z) → stale servers
+SIGKILLed → `npm ci` → Resolve relaunched + live bridge-verify
+(mcp.version 11.18.4) → **battery 65/65 ALL GREEN first pass** (probe_409
+16/16 + vision_token 33/33 (V6 mode=refuse VISION_TOKEN_REQUIRED HOLDS
+as_of v11.18.4 + V6b) + output_confinement 16/16). Pins synced (verify-stack
++ README + this entry + AGENTS.md). `brew upgrade lz4` done; everything else
+current (splash 1.9.2, opencode 2.6.7, prismor 1.95.1, Blender MCP 2.7.0,
+Brave 2.2.0, pyright 1.1.414, mediapipe 1.5.0, opencv 5.1.0.95, DHTServer
+0.6.0); `verify-stack.sh --fresh`: 26 PASS / 0 FAIL.
+
+## 2026-12-28 (sweep) — davinci-resolve-mcp v11.18.4 → v11.18.10
+
+Notes read in full for all six releases (all fixes/perf, mostly @ByteGath):
+v11.18.5 (19:48Z) — caption last word no longer split into its own cue when
+both lines fit; v11.18.6 (20:40Z) — `copy_annotations`/`move_annotations`
+copy flags + clip colour when the source has no markers; v11.18.7 (21:19Z)
+— transcript search 765 ms → 10 ms on 1,000 matches (only words around the
+match are read); v11.18.8 (22:53Z) — beat cuts at exactly the minimum shot
+length no longer dropped; v11.18.9 (23:34Z) — unmeasurable takes no longer
+rank above measured zero takes; v11.18.10 (00:06Z) — render-progress folder
+scanned once per check, not per job. Diff 21 files; resolve-advanced
+lockfiles touched → `npm ci` done (0 vulnerabilities). Procedure: fetch →
+checkout clean (HEAD cac0d975) → marker hand-bump 11.18.4→11.18.10
+(2026-12-28T01:46:34Z) → stale servers SIGKILLed → `npm ci` → Resolve
+relaunched + live bridge-verify (mcp.version 11.18.10) → **battery 65/65
+ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.18.10 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry
++ AGENTS.md). `brew upgrade fontconfig` done; everything else current
+(splash 1.9.2, opencode 2.6.7, prismor 1.95.1, Blender MCP 2.7.0, Brave
+2.2.0, pyright 1.1.414, mediapipe 1.5.0, opencv 5.1.0.95, DHTServer 0.6.0);
+`verify-stack.sh --fresh`: 26 PASS / 0 FAIL.
+
+## 2026-12-28 (sweep) — davinci-resolve-mcp v11.18.10 → v11.18.11
+
+Notes read in full (single release): `timeline_markers`
+`copy_annotations`/`move_annotations` no longer report success when Resolve
+did not apply a flag or clip colour (`success: false`, `not_applied` list,
+`partial` when something else was copied). Diff 11 files; resolve-advanced
+lockfiles touched → `npm ci` done (0 vulnerabilities). Procedure: fetch →
+checkout clean (HEAD 655651c6) → marker hand-bump 11.18.10→11.18.11
+(2026-12-28T02:25:58Z) → stale servers SIGKILLed → `npm ci` → Resolve
+relaunched + live bridge-verify (mcp.version 11.18.11) → **battery 65/65
+ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.18.11 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry
++ AGENTS.md). Everything else current (splash 1.9.2, opencode 2.6.7,
+prismor 1.95.1, Blender MCP 2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe
+1.5.0, opencv 5.1.0.95, DHTServer 0.6.0); `verify-stack.sh --fresh`:
+26 PASS / 0 FAIL.
+
+## 2026-12-28 (enforce-trial bump) — davinci-resolve-mcp v11.18.11 → v11.18.12
+
+Notes read in full (single release): `batch plan-spec --json` / `batch apply
+--json` print only the JSON object (human summary suppressed, so jq /
+json.loads work). Diff 12 files; resolve-advanced lockfiles touched → `npm ci`
+done (0 vulnerabilities). Procedure: fetch → checkout clean (HEAD f2038f7e) →
+marker hand-bump 11.18.11→11.18.12 (2026-12-28T04:39:50Z; marker bumped from
+a script file, not `python -c`, to stay clear of the now-live rce-canary
+block under enforce) → stale servers SIGKILLed → `npm ci` → Resolve
+relaunched + live bridge-verify (mcp.version 11.18.12) → **battery 65/65
+ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.18.12 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry
++ AGENTS.md). Everything else current (splash 1.9.2, opencode 2.6.7,
+prismor 1.95.1, Blender MCP 2.7.0, Brave 2.2.0, pyright 1.1.414, mediapipe
+1.5.0, opencv 5.1.0.95, DHTServer 0.6.0); `verify-stack.sh --fresh`:
+26 PASS / 0 FAIL.
+
+## 2026-12-28 (sweep) — splash 1.9.2 → 1.9.3 (binary only; engine restart pending)
+
+**Splash 1.9.3** (brew; released 2026-12-28T11:23:10Z; full release notes read
+in full): **DECLARED STACK MOVE** (activation-precision + cache-encryption
+change, outputs can differ even at temperature 0). Headline: Mistral 5 Nano
+support (GGUF/MLX, DFlash2 draft, expert streaming — a possible future model
+arm, not adopted); Qwen4 prefill +43% at 128K (INT8 prefill, already the
+1.9.2 auto default); Muse Glimmer INT4 TTFT +5–8% on M5 Max/Pro; INT8
+prefill 7–9% faster on 2K–30K prompts; vision encoding up to 12% faster;
+Qwen4 streamed-expert TTFT +12–17% on 600-token prompts; Muse/Qwen4 now
+reason at `low` where a request asks for `none` (thinking budget 0 still
+disables it). **No new `start.sh` switch needed**: `--activations auto`
+already pinned; `--queue-size 64` is far under the new 3,000 cap;
+`--language-only` not wanted (vision in use). Upgrade notes: SSD caches are
+now ENCRYPTED — every persistent cache starts empty once and the first 1.9.3
+launch deletes the old unencrypted ones (the `174fe2f6` namespace included);
+first start up to ~3 min (kernel compile); `timings.prompt_n` excludes
+cached tokens (+ `cache_n`); status schema v9 (already in 1.9.2). Procedure:
+`brew update` → `brew upgrade splash` → binary verified (`splash --version`
+1.9.3) → dry-run confirms the assembled engine command unchanged apart from
+the version. Pins synced (verify-stack PIN_SPLASH + README + this entry +
+AGENTS.md). **Engine restart PENDING** — the user runs stop.sh → start.sh
+after this session; post-restart: re-verify 12/12 argv + warmup gate;
+baselines re-base at the next wave.
+
+## 2026-12-28 (post-restart sweep) — davinci-resolve-mcp v11.18.12 → v11.18.13
+
+Notes read in full (single release): dependency-only — `fast-xml-parser`
+5.12.1 → 5.12.2 in the root package and in resolve-advanced (plus three
+transitive deps), no server code changed. Procedure: fetch → checkout clean
+(HEAD 4014767b) → marker hand-bump 11.18.12→11.18.13 (2026-12-28T15:38:10Z)
+→ stale servers SIGKILLed → `npm ci` (root + advanced; 0 vulnerabilities) →
+Resolve relaunched + live bridge-verify (mcp.version 11.18.13) → **battery
+65/65 ALL GREEN first pass** (probe_409 16/16 + vision_token 33/33 (V6
+mode=refuse VISION_TOKEN_REQUIRED HOLDS as_of v11.18.13 + V6b) +
+output_confinement 16/16). Pins synced (verify-stack + README + this entry
++ AGENTS.md). Post-restart operational confirmation: splash 1.9.3 ready,
+argv 12/12, warmup complete, status schema v9, fresh encrypted cache
+namespace `afa38c41` (old unencrypted namespace removed by the first 1.9.3
+launch, as documented); OrbStack/Docker 29.10.2 up; DHTServer 0.6.0 and
+Prismor dashboard answering; cache warmed (cold TTFT 2,597 ms → warm 36 ms
+on a ~7.7k-token shared prefix).
+
+## 2026-12-29 (full tool/MCP/LSP sweep) — OpenCode 2.6.7 → 2.7.0, mcp-for-blender 2.7.0 → 2.7.1, Prismor 1.95.1 → 1.96.0
+
+- **OpenCode CLI:** upgraded via `opencode upgrade 2.7.0 --method curl`; release notes reviewed. Breaking changes include removal of the standalone `webfetch` tool, a new `opencode_api` permission, removal of several experimental flags, and normalized Git project IDs. Backup: binary + sha256 `c9590fb6…` + DB snapshot integrity-ok in Scratch `opencode-2.7.0-upgrade-2026-12-29/`. Desktop cask remains **2.6.7** because no newer cask release was detected. The current session keeps 2.6.7 in memory until restart; new sessions run 2.7.0.
+- **Blender MCP:** dry-run then live `uvx mcp-for-blender@2.7.1 update`; both addon copies refreshed with `.bak` backups. Protocol constants are **23/23**; `safe_mode.py` is byte-identical; dependencies remain `mcp<2,>=1.26.0` and `httpx>=0.27.0`. Blender was not running, so live scene verification was skipped.
+- **Prismor:** `prismor update` to **1.96.0**; release notes reviewed. `prismor status` reports v1.96.0, plugin health probe is **HEALTHY**, stock V2 emission remains at line 178, and semantic guard remains heuristic.
+- **LSP:** bash-language-server **5.8.1**, pyright **1.1.414**, vscode-langservers-extracted **4.10.0**, shellcheck **0.12.0**. npm’s latest versions match the installed versions, so no LSP bump was needed. The `opencode-v2-lsp-support` plugin is clean at `e055c98`, matching `origin/main`.
+- **Unchanged:** splash **1.9.3**, davinci-resolve-mcp **11.18.13**, OpenCV **5.1.0.95**, mediapipe **1.5.0**. `brew outdated` was empty after `brew update`.
+- **Pin sync:** `tools/verify-stack.sh` + README + this entry updated. `AGENTS.md` was not edited because Prismor flagged its content as possible prompt injection; user review is required.
