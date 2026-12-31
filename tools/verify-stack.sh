@@ -21,10 +21,10 @@ set -uo pipefail
 # ── PIN RECORD ───────────────────────────────────────────────────────────────
 PIN_SPLASH="1.9.3"
 PIN_OPENCODE="2.7.0"
-PIN_OPENCODE_DESKTOP="2.6.7"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2026-12-22 sweep: CLI→2.6.7 via `opencode upgrade 2.6.7 --method curl` after backups (2.6.6 binary + sha256 + DB snapshot, Scratch opencode-2.6.7-upgrade-2026-12-22/) + cask→2.6.7 same sweep via `brew update` then `brew upgrade --cask --greedy` (app not running; no internal-bundle lag this time), codesign VALID + spctl notarized, record==app==cask==2.6.7; release 2026-12-22T10:06Z, patch-level, no breaking/migration language; notable: `opencode run` hang fix #74358 (2 s grace on queued unwoken prompts) + Code Mode tools.shell cap → 1 MiB. Earlier hops: 2.6.6 post-power-outage self-update 2026-12-20; 2.6.5 CLI + watcher-fired cask reconcile 2026-12-19 (internal-bundle lag layer); 2.6.4 same-morning cask bump 2026-12-18; 2.6.3 vendor-feed self-update 2026-12-17)
-PIN_MCP="v11.18.13"          # git describe in the install dir is the authority
+PIN_OPENCODE_DESKTOP="2.7.0"  # companion cask, tracks the CLI pin (user rule 2026-12-16: bump both together; 2026-12-30 record-only sync: cask + app Info.plist already at 2.7.0 (auto-update / vendor feed caught up after the 2026-12-29 CLI bump; no install performed), pin 2.6.7→2.7.0 to match. Earlier: 2026-12-22 sweep: CLI→2.6.7 via `opencode upgrade 2.6.7 --method curl` after backups (2.6.6 binary + sha256 + DB snapshot, Scratch opencode-2.6.7-upgrade-2026-12-22/) + cask→2.6.7 same sweep via `brew update` then `brew upgrade --cask --greedy` (app not running; no internal-bundle lag this time), codesign VALID + spctl notarized, record==app==cask==2.6.7; release 2026-12-22T10:06Z, patch-level, no breaking/migration language; notable: `opencode run` hang fix #74358 (2 s grace on queued unwoken prompts) + Code Mode tools.shell cap → 1 MiB. Earlier hops: 2.6.6 post-power-outage self-update 2026-12-20; 2.6.5 CLI + watcher-fired cask reconcile 2026-12-19 (internal-bundle lag layer); 2.6.4 same-morning cask bump 2026-12-18; 2.6.3 vendor-feed self-update 2026-12-17)
+PIN_MCP="v11.19.0"           # git describe in the install dir is the authority
 PIN_RESOLVE_APP="21.2.2"
-PIN_PRISMOR="1.96.0"
+PIN_PRISMOR="1.97.0"
 PIN_BLENDER_MCP="2.7.1"       # uvx pin in the LIVE ~/.config/opencode/opencode.json
 PIN_BLENDER_PROTOCOL="23"     # ADDON_PROTOCOL_VERSION in the addon file
 PIN_CV2="5.1.0.95"
@@ -96,10 +96,10 @@ import json, sys
 d = json.load(sys.stdin)
 print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
   case "$model" in
-    ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS)
-      record PASS "splash model" "$model (backup via --nano)" ;;
+    unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:UD-Q4_K_XL)
+      record PASS "splash model" "$model (daily default, Nano trial)" ;;
     meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K)
-      record PASS "splash model" "$model (daily default Glimmer 1.5)" ;;
+      record PASS "splash model" "$model (backup via --muse)" ;;
     *) record WARN "splash model" "'$model' — outside the pinned model set" ;;
   esac
   pids=$(pgrep -f "splash serve|server[.]server" 2>/dev/null || true)
@@ -116,23 +116,23 @@ print((d.get('data') or [{}])[0].get('id', '?'))" 2>/dev/null)
     }
     nsamp=$(grep -o -- "--sampling-default" <<<"$procs" | wc -l | tr -d ' ')
     case "$model" in
-      ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS) want_nsamp=0; want_topk="" ;;
-      meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K) want_nsamp=3; want_topk=64 ;;
-      *) want_nsamp=""; want_topk="" ;;
+      unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:UD-Q4_K_XL) want_nsamp=3; want_topk=""; want_budget=32768 ;;
+      meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K) want_nsamp=3; want_topk=64; want_budget=32768 ;;
+      *) want_nsamp=""; want_topk=""; want_budget="" ;;
     esac
     if [[ -n "$want_nsamp" ]]; then
       n_tot=$((n_tot + 1))
       if [[ "$nsamp" == "$want_nsamp" ]]; then n_ok=$((n_ok + 1)); else miss="$miss --sampling-default(count=$nsamp want $want_nsamp)"; fi
     fi
-    # Muse Glimmer's published top_k=64 point is pinned explicitly; Nano uses
-    # the engine family defaults, so no sampling-default flags are expected.
+    # Muse Glimmer's published top_k=64 point is pinned explicitly; Nano
+    # uses the recommended temperature/top_p/min_p set (3 sampling defaults).
     topk=$(grep -oE -- "--sampling-default[= ]top_k=[0-9]+" <<<"$procs" | head -1 | grep -oE "[0-9]+$" || true)
     if [[ -n "$want_topk" ]]; then
       n_tot=$((n_tot + 1))
       if [[ "$topk" == "$want_topk" ]]; then n_ok=$((n_ok + 1)); else miss="$miss top_k=$topk(want $want_topk for $model)"; fi
     fi
     check_flag "--default-reasoning-effort[= ]high" effort
-    check_flag "--thinking-token-budget[= ]32768" budget
+    if [[ -n "${want_budget:-}" ]]; then check_flag "--thinking-token-budget[= ]${want_budget}" budget; fi
     check_flag "--queue-size[= ]64" queue-size
     check_flag "--shutdown-timeout[= ]15" shutdown-timeout
     check_flag "--weights[= ]auto" weights

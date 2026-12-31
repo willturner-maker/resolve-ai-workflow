@@ -38,28 +38,40 @@ set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # ── Configuration ──────────────────────────────────────────────────
-# Daily default: Muse Glimmer 1.5 30B INT4-Q4_K (user decision 2026-12-29).
-# Mistral 5 Nano IQ3_XXS is the backup via --nano (or SERVE_MODEL).
-MODEL_MUSE="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K"                 # daily default
-MODEL_NANO="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS"  # backup (--nano)
+# Daily default (TRIAL from 2026-12-30): Mistral 5 Nano UD-Q4_K_XL
+# (agbench-49a 21/21, SWE-bench Pro 92/92; tau² weaker than Muse — see
+# RECORD-agbench-49a). Muse Glimmer 1.5 30B INT4-Q4_K is the backup via
+# --muse. Prior default was Muse (2026-12-29 reversal, then this trial).
+# Nano arm: unsloth Q4 (native MXFP4 experts) — swapped from the ISTA-DASLab
+# IQ3_XXS arm 2026-12-29 (IQ3_XXS compressed experts to ~3 bits).
+MODEL_MUSE="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K"                 # backup (--muse)
+MODEL_NANO="unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:UD-Q4_K_XL"          # daily default
 
 SPLASH_PORT=8000
 DASH_PORT=8280
 
 MAX_CACHE_DISK="${MAX_CACHE_DISK:-256G}"
 PERSISTENT_CACHE=1
+_MAX_MEMORY_EXPLICIT="${MAX_MEMORY+x}"
 MAX_MEMORY="${MAX_MEMORY:-56G}"
+# Nano needs 64G for the full 1M context (49a measured at 64G: bound=model);
+# Glimmer's 56G default stands. Applied only when MAX_MEMORY was not set.
 # Muse Glimmer defaults to high; supported efforts are low/medium/high/xhigh.
 # Nano supports low/high/max. Per-request reasoning_effort overrides per call.
 REASONING_EFFORT="${REASONING_EFFORT:-high}"
 # Sampling defaults are resolved after flag parsing: Muse Glimmer uses its
-# published top_k=64 point; Nano and other SERVE_MODEL values leave the engine
+# published top_k=64 point; Nano uses the recommended temperature=1.0 /
+# top_p=1.0 / min_p=0.005 set; other SERVE_MODEL values leave the engine
 # family defaults in place. An explicit SAMPLING_DEFAULTS env wins.
 SAMPLING_DEFAULTS="${SAMPLING_DEFAULTS:-}"
 # Budget-abiding: the engine charges for thinking it generates, not for the ceiling,
 # so a larger cap is free while unused and only bounds a runaway step. 32768 is ~14x
 # the largest single step seen at medium (2,348) and ~2x the xhigh worst case.
+_THINKING_BUDGET_EXPLICIT="${THINKING_BUDGET+x}"
 THINKING_BUDGET="${THINKING_BUDGET:-32768}"   # caps runaway thinking; 16384->32768 on 2026-11-19: medium peaks ~2.4k/step (never bound), but xhigh once consumed all 16k (16,385 tok) and long written instructions need the headroom
+# Nano uses the same 32768 thinking ceiling as the default/Muse arm.
+# Request caps remain a separate setting and must be matched for A/B comparisons.
+# Applied only when THINKING_BUDGET unset.
 # Requests admitted at once, running or waiting; anything past this gets HTTP 503
 # (frontend_overloaded). Splash default is 32, and the 2026-11-19 KV run proved that is
 # the binding ceiling for concurrent-load work: w32 admitted, w33 refused instantly with
@@ -171,9 +183,9 @@ PROJECT_DIR="${RESOLVE_AI_PROJECT:-$HOME/resolve-ai-workflow}"
 # ── Parse flags ────────────────────────────────────────────────────
 # SERVE_MODEL env override (cross-model bench arms, e.g.
 # SERVE_MODEL=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M start.sh --headless).
-# Unset = daily default (Mistral 5 Nano IQ3_XXS); published rows stay reproducible.
+# Unset = daily default (Mistral 5 Nano UD-Q4_K_XL, trial); published rows stay reproducible.
 # The --nano flag (below) overrides both for the backup model on a given run.
-MODEL="${SERVE_MODEL:-$MODEL_MUSE}"
+MODEL="${SERVE_MODEL:-$MODEL_NANO}"
 DRY_RUN=0
 for arg in "$@"; do
   case "$arg" in
@@ -190,10 +202,11 @@ for arg in "$@"; do
     --effort=*) REASONING_EFFORT="${arg#--effort=}" ;;
     # Backup model for this run; the flag overrides SERVE_MODEL/default.
     --nano) MODEL="$MODEL_NANO" ;;
+    --muse) MODEL="$MODEL_MUSE" ;;
     -h|--help)
-      echo "Usage: $0 [--nano] [--low|--medium|--high|--xhigh|--max] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
-      echo "  Model: Muse Glimmer 1.5 30B INT4-Q4_K (daily default);"
-      echo "         --nano = Mistral 5 Nano IQ3_XXS backup; SERVE_MODEL=<slug> = any model"
+      echo "Usage: $0 [--nano|--muse] [--low|--medium|--high|--xhigh|--max] [--no-macmon] [--no-metrics] [--no-prismor] [--headless] [--dry-run]"
+      echo "  Model: Mistral 5 Nano UD-Q4_K_XL (daily default, trial);"
+      echo "         --muse = Muse Glimmer 1.5 30B INT4-Q4_K; --nano = Nano; SERVE_MODEL=<slug> = any model"
       echo "  The engine serves ONE model; set opencode's model to the slug start.sh prints"
       echo "  Thinking depth: Muse --low | --medium | --high | --xhigh; Nano --low | --high | --max, or REASONING_EFFORT=<value>"
       echo "  --dry-run: print the fully assembled engine command + every leg's plan, start nothing"
@@ -210,8 +223,15 @@ done
 if [[ -z "$SAMPLING_DEFAULTS" ]]; then
   case "$MODEL" in
     "$MODEL_MUSE")  SAMPLING_DEFAULTS="temperature=1.0 top_p=0.95 top_k=64" ;;
+    "$MODEL_NANO")  SAMPLING_DEFAULTS="temperature=1.0 top_p=1.0 min_p=0.005" ;;
     *)              SAMPLING_DEFAULTS="" ;;
   esac
+fi
+if [[ "$MODEL" == "$MODEL_NANO" && -z "${_THINKING_BUDGET_EXPLICIT:-}" ]]; then
+  THINKING_BUDGET=32768
+fi
+if [[ "$MODEL" == "$MODEL_NANO" && -z "${_MAX_MEMORY_EXPLICIT:-}" ]]; then
+  MAX_MEMORY=64G
 fi
 
 info()  { echo "→ $*"; }

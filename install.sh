@@ -208,12 +208,12 @@ ok "Launcher installed (start.sh / stop.sh in ~/bin)"
 # Preserve unrelated providers, MCP servers, plugins, and other global config;
 # the default model and provider display name are declared explicitly below.
 # V2 shape: providers.<name>.{package,settings,models} — NOT the V1 provider/npm shape.
-# Daily default: Muse Glimmer 1.5 30B INT4-Q4_K; Mistral 5 Nano is the backup via --nano.
+# Daily default (trial): Mistral 5 Nano UD-Q4_K_XL; Muse Glimmer is the backup via --muse.
 # Modalities declare what the TUI may attach.
 log "Merging Splash provider + model default into ~/.config/opencode/opencode.json..."
 mkdir -p "$HOME/.config/opencode"
-MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
-BACKUP_MODEL_ID="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ3_XXS" \
+MODEL_ID="unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:UD-Q4_K_XL" \
+BACKUP_MODEL_ID="meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K" \
 OPENCODE_CONFIG_PATH="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
 import json, os
 path = os.environ["OPENCODE_CONFIG_PATH"]; model = os.environ["MODEL_ID"]
@@ -229,8 +229,8 @@ prov.setdefault("settings", {}).setdefault("baseURL", "http://127.0.0.1:8000/v1"
 prov.setdefault("settings", {}).setdefault("apiKey", "none")
 models = prov.setdefault("models", {})
 for mid, name, inputs in (
-    (model, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
-    (backup, "Mistral 5 Nano IQ3_XXS", ["text", "image", "pdf"]),
+    (model, "Mistral 5 Nano UD-Q4_K_XL", ["text", "image"]),
+    (backup, "Muse Glimmer 1.5 30B INT4-Q4_K", ["text", "image", "video", "pdf"]),
 ):
     entry = models.setdefault(mid, {"name": name, "limit": {"context": 1048576, "output": 65536}})
     entry.setdefault("modalities", {"input": inputs, "output": ["text"]})
